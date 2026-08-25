@@ -1,0 +1,5 @@
+*.ex4 binary
+*.mq4 -text
+*.set -text
+*.htm -text
+*.gif binary
