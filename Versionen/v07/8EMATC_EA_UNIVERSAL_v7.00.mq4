@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                   8EMATC_EA_UNIVERSAL_v6.00.mq4  |
+//|                                   8EMATC_EA_UNIVERSAL_v7.00.mq4  |
 //|                   8 EMA Trend Continuation EA (MT4) - UNIVERSAL  |
-//|                                                            v6.00 |
+//|                                                            v7.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "6.00"
-#property description "-8EMATC-EA-V.600-UNIVERSAL-"
+#property version   "7.00"
+#property description "-8EMATC-EA-V.700-UNIVERSAL-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 2 (GBPUSD)-"
 #property strict
 
@@ -161,6 +161,17 @@ enum ENUM_ATRSL_MODE
    ATRSL_ENTRY_OPEN  = 1, // 1 - Anker EINSTIEG, ATR eingefroren: SL steht fest
    ATRSL_ENTRY_LIVE  = 2, // 2 - Anker EINSTIEG, ATR laufend: SL folgt dem ATR
    ATRSL_PRICE_LIVE  = 3  // 3 - Anker AKTUELLER PREIS, ATR laufend: Trailing
+  };
+
+//--- Woran das ATR-Modus-Kuerzel haengt. Der SL/TP-Manager nutzt
+//--- Modus 0: das Kuerzel steht direkt hinter der ATR-Zeile, deren
+//--- Pixelbreite dafuer gemessen wird. Modus 1 haengt es starr an den
+//--- [SET]-Button - dabei schneidet eine zu kleine Breite den Text ab.
+enum ENUM_ATRSL_MODEPOS
+  {
+   MODEPOS_AFTER_TEXT  = 0, // 0 - direkt hinter der ATR-Zeile (Breite wird gemessen)
+   MODEPOS_BEFORE_BTN  = 1, // 1 - vom [SET]-Button aus nach links (feste Breite)
+   MODEPOS_FROM_LEFT   = 2  // 2 - von der linken Dashboard-Kante aus
   };
 
 enum ENUM_PARTIAL_TYPE2
@@ -787,7 +798,7 @@ input bool   Dashboard_LogKeepOnTop = false; // [DASHBOARD] jedes Neuaufbauen in
 input int    Dashboard_X        = 20;        // [DASHBOARD] X-Position (Pixel von links)
 input int    Dashboard_Y        = 20;        // [DASHBOARD] Y-Position (Pixel von oben)
 input int    Dashboard_Width    = 405;       // [DASHBOARD] Breite in Pixeln
-input int    Dashboard_Height   = 760;       // [DASHBOARD] Hoehe in Pixeln
+input int    Dashboard_Height   = 718;       // [DASHBOARD] Hoehe in Pixeln
 input int    Dashboard_Height_Min = 28;      // [DASHBOARD] Hoehe im eingeklappten Zustand
 input color  Dashboard_BGColor  = clrBlack;  // [DASHBOARD] Hintergrundfarbe
 input color  Dashboard_BorderColor = clrGold;// [DASHBOARD] Rahmenfarbe
@@ -1054,6 +1065,7 @@ input string Text_DashboardATRApply = "[SET]";           // [ATR-ANZEIGE] Beschr
 input color  Color_DashboardATRApply = clrGold;          // [ATR-ANZEIGE] Farbe des Buttons
 input color  Color_DashboardATRApplyOn = clrLime;        // [ATR-ANZEIGE] Farbe des Buttons wenn uebernommen
 input bool   ATRSL_Mode_OwnLabel = true;                 // [ATR-ANZEIGE] Modus-Kuerzel in eigenem Label? (umgeht MT4s Zeichengrenze)
+input ENUM_ATRSL_MODEPOS ATRSL_Mode_Anchor = MODEPOS_AFTER_TEXT; // [ATR-ANZEIGE] Woran das Modus-Kuerzel haengt
 input int    ATRSL_Mode_Width    = 62;                   // [ATR-ANZEIGE] Breite des Modus-Labels in Pixeln
 input int    ATRSL_Mode_X_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label horizontal verschieben
 input int    ATRSL_Mode_Y_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label vertikal verschieben
@@ -1207,7 +1219,7 @@ input string Text_DashboardSep3 = "-----------------------------";      // [MATR
 input color  Color_DashboardSep3 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
 input int    Size_DashboardSep3 = 8;                                    // [MATRIX] Schriftgroesse dieser Trennlinie
 input bool   Show_DbMatrix = true;                    // [MATRIX] Timeframe-Matrix einblenden?
-input string Text_DbMatrixHead = "-TF------Struktur--EMA8--Gesamt";     // [MATRIX] Kopfzeile der Matrix
+input string Text_DbMatrixHead = " TF      Struktur EMA8  Gesamt";      // [MATRIX] Kopfzeile (Spaltenbreiten wie die Zeilen darunter)
 input color  Color_DbMatrixHead = clrSilver;          // [MATRIX] Farbe der Kopfzeile
 input int    Size_DbMatrix = 8;                       // [MATRIX] Schriftgroesse der Matrix
 input string Text_DbMatrixSyntheticMark = "*";        // [MATRIX] Zeichen hinter synthetischen Timeframes
@@ -1251,8 +1263,8 @@ input int    LeverageValueOffset  = 225;  // [OFFSET] Leverage-Wert
 input int    TradeValueOffset     = 50;   // [OFFSET] Handel-Zustand (On/Off)
 input int    ModeLabelOffset      = 70;   // [OFFSET] Modus-Label
 input int    SuffixValueOffset    = 40;   // [OFFSET] Suffix-Wert
-input int    StrictLabelOffset    = 105;  // [OFFSET] Strict-Mode-Beschriftung
-input int    StrictValueOffset    = 190;  // [OFFSET] Strict-Mode-Wert
+input int    StrictLabelOffset    = 65;   // [OFFSET] Strict-Mode-Beschriftung
+input int    StrictValueOffset    = 145;  // [OFFSET] Strict-Mode-Wert
 input int    TSLabelOffset        = 115;  // [OFFSET] TS-Label in der BE/TS-Zeile
 input int    StatsProfitOffset    = 215;  // [OFFSET] Profit-Wert in der Trade-Stats-Zeile
 input int    BERRLabelOffset      = 90;   // [OFFSET] BE-RR-Label
@@ -1268,12 +1280,12 @@ input int    EstLossPctValueOffset= 165;  // [OFFSET] Est.Loss-Prozent-Wert
 input int    EstProfitValueOffset = 55;   // [OFFSET] Est.Profit-Geldwert
 input int    EstProfitPctLabelOffset = 135; // [OFFSET] Est.Profit-Prozent-Label
 input int    EstProfitPctValueOffset = 165; // [OFFSET] Est.Profit-Prozent-Wert
-input int    TradesValueOffset    = 95;   // [OFFSET] Wert "offene Trades"
-input int    RiskLabelOffset      = 130;  // [OFFSET] Risiko-Beschriftung
-input int    RiskValueOffset      = 185;  // [OFFSET] Risiko-Wert
+input int    TradesValueOffset    = 88;   // [OFFSET] Wert "offene Trades"
+input int    RiskLabelOffset      = 122;  // [OFFSET] Risiko-Beschriftung
+input int    RiskValueOffset      = 168;  // [OFFSET] Risiko-Wert
 input int    EquityValueOffset    = 55;   // [OFFSET] Equity-Wert
-input int    FreeMarginLabelOffset= 140;  // [OFFSET] Beschriftung freie Margin
-input int    FreeMarginValueOffset= 185;  // [OFFSET] Wert freie Margin
+input int    FreeMarginLabelOffset= 115;  // [OFFSET] Beschriftung freie Margin
+input int    FreeMarginValueOffset= 155;  // [OFFSET] Wert freie Margin
 input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
 input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
 input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
@@ -4614,10 +4626,23 @@ void ATR_UpdateLine()
    SetText("ATROVF", tailPart, lineCol, Size_DashboardATR);
    SetText("ATR",    headPart, lineCol, Size_DashboardATR);
 
+   //--- Modus-Kuerzel positionieren: erst der Ankerpunkt, dann die Offsets.
+   //--- Standard ist "direkt hinter der ATR-Zeile" - genau wie im Manager.
+   //--- Dafuer wird die tatsaechliche Pixelbreite des Textes gemessen, statt
+   //--- eine feste Breite anzunehmen, an der das Kuerzel sonst abschneidet.
    if(Show_DashboardATRSLMode && ATRSL_Mode_OwnLabel)
      {
-      int mw = ATRSL_Mode_Width; if(mw < 0) mw = 0;
-      int modeX = Dashboard_X + Dashboard_Width - ATR_Button_Width - ATR_Button_RightGap - mw;
+      int lineEndX = lx + headW;
+      if(tailPart != "") lineEndX += DashboardTextWidth(tailPart, Size_DashboardATR);
+
+      int modeX = lineEndX;
+      if(ATRSL_Mode_Anchor == MODEPOS_BEFORE_BTN)
+        {
+         int mw = ATRSL_Mode_Width; if(mw < 0) mw = 0;
+         modeX = Dashboard_X + Dashboard_Width - ATR_Button_Width - ATR_Button_RightGap - mw;
+        }
+      else if(ATRSL_Mode_Anchor == MODEPOS_FROM_LEFT) modeX = Dashboard_X;
+
       ObjectSetInteger(0, DB_PREFIX + "ATRMODE", OBJPROP_XDISTANCE, modeX + ATRSL_Mode_X_Offset);
       ObjectSetInteger(0, DB_PREFIX + "ATRMODE", OBJPROP_YDISTANCE, ly + ATRSL_Mode_Y_Offset);
      }
@@ -4737,9 +4762,10 @@ void DrawDashboard()
      {
       SetLabel("ATR",     x, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
       SetLabel("ATROVF",  x, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
-      int mw = ATRSL_Mode_Width; if(mw < 0) mw = 0;
+      //--- Startposition; die endgueltige setzt ATR_UpdateLine, sobald die
+      //--- Pixelbreite der ATR-Zeile bekannt ist.
+      SetLabel("ATRMODE", x, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
       int btnX = Dashboard_X + Dashboard_Width - ATR_Button_Width - ATR_Button_RightGap;
-      SetLabel("ATRMODE", btnX - mw, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
       CreateBtn("ATRBTN", Text_DashboardATRApply, btnX, y + lh * r - 2, ATR_Button_Width, 14,
                 Color_DashboardATRApply, clrBlack, 7);
       r++;
