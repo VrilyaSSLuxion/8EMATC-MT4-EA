@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                         8EMATC_EA_BTC_v5.00.mq4  |
-//|                     8 EMA Trend Continuation EA (MT4) - BITCOIN  |
-//|                                                            v5.00 |
+//|                                   8EMATC_EA_UNIVERSAL_v6.00.mq4  |
+//|                   8 EMA Trend Continuation EA (MT4) - UNIVERSAL  |
+//|                                                            v6.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,9 +17,9 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "5.00"
-#property description "-8EMATC-EA-V.500-BITCOIN-"
-#property description "-Grundgeruest SL/TP-Manager V.134 Slot 1 (BTCUSD)-"
+#property version   "6.00"
+#property description "-8EMATC-EA-V.600-UNIVERSAL-"
+#property description "-Grundgeruest SL/TP-Manager V.134 Slot 2 (GBPUSD)-"
 #property strict
 
 //+------------------------------------------------------------------+
@@ -225,11 +225,11 @@ enum ENUM_POPUP_STYLE
 //+------------------------------------------------------------------+
 
 input string Note_01 = "  ===== 1. 8EMA - ALLGEMEIN =====  ";       // ------------------------------
-input int              InpMagic          = 801;                 // [8EMA] Magic Number
-input string           InpComment        = "8EMATC_BTC";               // [8EMA] Order-Kommentar
+input int              InpMagic          = 802;                 // [8EMA] Magic Number
+input string           InpComment        = "8EMATC_UNI";               // [8EMA] Order-Kommentar
 input ENUM_TF_EXT      InpSignalTf       = TFX_CURRENT;             // [8EMA] Signal-Timeframe
 input int              InpSlippage       = 30;                      // [8EMA] Slippage (Points)
-input double           InpMaxSpreadPips  = 1618.0;                     // [8EMA] Max. Spread in Pips (0 = aus)
+input double           InpMaxSpreadPips  = 3.0;                     // [8EMA] Max. Spread in Pips (0 = aus)
 input bool             InpNewBarOnly     = true;                    // [8EMA] Signale nur bei neuer Kerze pruefen
 
 input string Note_02 = "  ===== 2. 8EMA - TIMEFRAME-ALIGNMENT =====  "; // ------------------------------
@@ -329,14 +329,14 @@ input ENUM_ENTRY_SL_MODE InpEntrySlMode  = ESL_MANAGER;             // [ENTRY-SL
 input int              InpSwingLookback  = 10;                      // [ENTRY-SL] Kerzen fuer Swing High/Low
 input double           InpSlBufferPips   = 1.5;                     // [ENTRY-SL] SL-Puffer in Pips
 input double           InpAtrSlMult      = 1.0;                     // [ENTRY-SL] ATR-Faktor fuer den SL
-input double           InpSlFixedPips    = 6000;                    // [ENTRY-SL] Fester SL in Pips
+input double           InpSlFixedPips    = 50;                    // [ENTRY-SL] Fester SL in Pips
 input int              InpAtrPeriod      = 14;                      // [ENTRY-SL] ATR-Periode der Einstiegsrechnung
 
 input string Note_12 = "  ===== 12. 8EMA - TAKE PROFIT BEIM EINSTIEG =====  "; // ------------------------------
 input ENUM_ENTRY_TP_MODE InpEntryTpMode  = ETP_MANAGER;             // [ENTRY-TP] TP-Berechnung beim Einstieg
 input double           InpRiskReward     = 3.0;                     // [ENTRY-TP] Risk-Reward-Verhaeltnis
 input double           InpAtrTpMult      = 3.0;                     // [ENTRY-TP] ATR-Faktor fuer den TP
-input double           InpTpFixedPips    = 120000;                    // [ENTRY-TP] Fester TP in Pips
+input double           InpTpFixedPips    = 1000;                    // [ENTRY-TP] Fester TP in Pips
 
 input string Note_13 = "  ===== 13. 8EMA - CHART-PFEILE =====  ";   // ------------------------------
 input bool             InpDrawEntryArrows= true;                    // [PFEILE] Einstiegspfeile zeichnen
@@ -365,10 +365,10 @@ input bool   Stages_Active = true;   // [STUFEN] 10 BE-/10 TS-Stufen aktiv? (fal
 input string Note_BE01 = "  === BE-STUFE 1 (1.5R -> SL 1% vom SL, 25% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE01_Enabled     = true;   // [BE1] Stufe aktivieren?
 input bool   BE01_UseATR      = true;   // [BE1] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE01_TrigFixed   = 9000;   // [BE1] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE01_TrigFixed   = 75;   // [BE1] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE01_TrigATR     = 1.50;   // [BE1] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE01_SLFixed     = 60;   // [BE1] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
-input double BE01_SLATR       = 0.01;   // [BE1] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
+input double BE01_SLFixed     = 1;   // [BE1] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE01_SLATR       = 0.02;   // [BE1] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE01_PartialOn   = true;   // [BE1] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE01_PartialType = PART2_PERCENT; // [BE1] Teil-Schluss in Prozent oder feste Lotgroesse?
 input double BE01_PartialVal  = 25;   // [BE1] Teil-Schluss-Wert (Prozent: 20 = 20% | Lot: 0.02 = 0.02 Lots)
@@ -376,9 +376,9 @@ input double BE01_PartialVal  = 25;   // [BE1] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE02 = "  === BE-STUFE 2 (2R -> SL 1R, 20% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE02_Enabled     = true;   // [BE2] Stufe aktivieren?
 input bool   BE02_UseATR      = true;   // [BE2] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE02_TrigFixed   = 12000;   // [BE2] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE02_TrigFixed   = 100;   // [BE2] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE02_TrigATR     = 2.00;   // [BE2] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE02_SLFixed     = 6000;   // [BE2] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE02_SLFixed     = 50;   // [BE2] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE02_SLATR       = 1.00;   // [BE2] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE02_PartialOn   = true;   // [BE2] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE02_PartialType = PART2_PERCENT; // [BE2] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -387,9 +387,9 @@ input double BE02_PartialVal  = 20;   // [BE2] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE03 = "  === BE-STUFE 3 (3R -> SL 2R, 15% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE03_Enabled     = true;   // [BE3] Stufe aktivieren?
 input bool   BE03_UseATR      = true;   // [BE3] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE03_TrigFixed   = 18000;   // [BE3] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE03_TrigFixed   = 150;   // [BE3] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE03_TrigATR     = 3.00;   // [BE3] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE03_SLFixed     = 12000;   // [BE3] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE03_SLFixed     = 100;   // [BE3] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE03_SLATR       = 2.00;   // [BE3] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE03_PartialOn   = true;   // [BE3] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE03_PartialType = PART2_PERCENT; // [BE3] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -398,9 +398,9 @@ input double BE03_PartialVal  = 15;   // [BE3] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE04 = "  === BE-STUFE 4 (4R -> SL 3R, 15% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE04_Enabled     = true;   // [BE4] Stufe aktivieren?
 input bool   BE04_UseATR      = true;   // [BE4] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE04_TrigFixed   = 24000;   // [BE4] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE04_TrigFixed   = 200;   // [BE4] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE04_TrigATR     = 4.00;   // [BE4] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE04_SLFixed     = 18000;   // [BE4] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE04_SLFixed     = 150;   // [BE4] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE04_SLATR       = 3.00;   // [BE4] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE04_PartialOn   = true;   // [BE4] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE04_PartialType = PART2_PERCENT; // [BE4] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -409,9 +409,9 @@ input double BE04_PartialVal  = 15;   // [BE4] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE05 = "  === BE-STUFE 5 (5R -> SL 4R, 10% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE05_Enabled     = true;   // [BE5] Stufe aktivieren?
 input bool   BE05_UseATR      = true;   // [BE5] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE05_TrigFixed   = 30000;   // [BE5] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE05_TrigFixed   = 250;   // [BE5] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE05_TrigATR     = 5.00;   // [BE5] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE05_SLFixed     = 24000;   // [BE5] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE05_SLFixed     = 200;   // [BE5] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE05_SLATR       = 4.00;   // [BE5] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE05_PartialOn   = true;   // [BE5] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE05_PartialType = PART2_PERCENT; // [BE5] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -489,102 +489,102 @@ input double BE10_PartialVal  = 20;   // [BE10] Teil-Schluss-Wert (Prozent: 20 =
 input string Note_TS01 = "  === TRAILING-STUFE 1 ===  "; // ------------------------------
 input bool   TS01_Enabled    = true;   // [TS1] Stufe aktivieren?
 input bool   TS01_UseATR     = true;   // [TS1] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS01_StartFixed = 30001;   // [TS1] Start in Pips Gewinn (nur bei UseATR = false)
-input double TS01_StartATR   = 5.01;   // [TS1] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS01_GapFixed   = 6000;   // [TS1] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS01_StartFixed = 251;   // [TS1] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS01_StartATR   = 5.02;   // [TS1] Start als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS01_GapFixed   = 50;   // [TS1] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS01_GapATR     = 1.00;   // [TS1] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS01_StepFixed  = 60;   // [TS1] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS01_StepATR    = 0.01;   // [TS1] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS01_StepFixed  = 1;   // [TS1] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS01_StepATR    = 0.02;   // [TS1] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS02 = "  === TRAILING-STUFE 2 ===  "; // ------------------------------
 input bool   TS02_Enabled    = true;   // [TS2] Stufe aktivieren?
 input bool   TS02_UseATR     = true;   // [TS2] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS02_StartFixed = 36000;   // [TS2] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS02_StartFixed = 300;   // [TS2] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS02_StartATR   = 6.00;   // [TS2] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS02_GapFixed   = 4800;   // [TS2] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS02_GapFixed   = 40;   // [TS2] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS02_GapATR     = 0.80;   // [TS2] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS02_StepFixed  = 60;   // [TS2] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS02_StepATR    = 0.01;   // [TS2] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS02_StepFixed  = 1;   // [TS2] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS02_StepATR    = 0.02;   // [TS2] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS03 = "  === TRAILING-STUFE 3 ===  "; // ------------------------------
 input bool   TS03_Enabled    = true;   // [TS3] Stufe aktivieren?
 input bool   TS03_UseATR     = true;   // [TS3] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS03_StartFixed = 42000;   // [TS3] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS03_StartFixed = 350;   // [TS3] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS03_StartATR   = 7.00;   // [TS3] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS03_GapFixed   = 3600;   // [TS3] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS03_GapFixed   = 30;   // [TS3] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS03_GapATR     = 0.60;   // [TS3] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS03_StepFixed  = 60;   // [TS3] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS03_StepATR    = 0.01;   // [TS3] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS03_StepFixed  = 1;   // [TS3] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS03_StepATR    = 0.02;   // [TS3] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS04 = "  === TRAILING-STUFE 4 ===  "; // ------------------------------
 input bool   TS04_Enabled    = true;   // [TS4] Stufe aktivieren?
 input bool   TS04_UseATR     = true;   // [TS4] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS04_StartFixed = 48000;   // [TS4] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS04_StartFixed = 400;   // [TS4] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS04_StartATR   = 8.00;   // [TS4] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS04_GapFixed   = 2400;   // [TS4] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS04_GapFixed   = 20;   // [TS4] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS04_GapATR     = 0.40;   // [TS4] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS04_StepFixed  = 60;   // [TS4] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS04_StepATR    = 0.01;   // [TS4] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS04_StepFixed  = 1;   // [TS4] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS04_StepATR    = 0.02;   // [TS4] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS05 = "  === TRAILING-STUFE 5 ===  "; // ------------------------------
 input bool   TS05_Enabled    = true;   // [TS5] Stufe aktivieren?
 input bool   TS05_UseATR     = true;   // [TS5] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS05_StartFixed = 54000;   // [TS5] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS05_StartFixed = 450;   // [TS5] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS05_StartATR   = 9.00;   // [TS5] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS05_GapFixed   = 1200;   // [TS5] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS05_GapFixed   = 10;   // [TS5] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS05_GapATR     = 0.20;   // [TS5] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS05_StepFixed  = 60;   // [TS5] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS05_StepATR    = 0.01;   // [TS5] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS05_StepFixed  = 1;   // [TS5] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS05_StepATR    = 0.02;   // [TS5] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS06 = "  === TRAILING-STUFE 6 ===  "; // ------------------------------
 input bool   TS06_Enabled    = true;   // [TS6] Stufe aktivieren?
 input bool   TS06_UseATR     = true;   // [TS6] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS06_StartFixed = 60000;   // [TS6] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS06_StartFixed = 500;   // [TS6] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS06_StartATR   = 10.00;   // [TS6] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS06_GapFixed   = 1080;   // [TS6] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS06_GapFixed   = 9;   // [TS6] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS06_GapATR     = 0.18;   // [TS6] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS06_StepFixed  = 60;   // [TS6] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS06_StepATR    = 0.01;   // [TS6] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS06_StepFixed  = 1;   // [TS6] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS06_StepATR    = 0.02;   // [TS6] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS07 = "  === TRAILING-STUFE 7 ===  "; // ------------------------------
 input bool   TS07_Enabled    = true;   // [TS7] Stufe aktivieren?
 input bool   TS07_UseATR     = true;   // [TS7] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS07_StartFixed = 66000;   // [TS7] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS07_StartFixed = 550;   // [TS7] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS07_StartATR   = 11.00;   // [TS7] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS07_GapFixed   = 960;   // [TS7] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS07_GapFixed   = 8;   // [TS7] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS07_GapATR     = 0.16;   // [TS7] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS07_StepFixed  = 60;   // [TS7] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS07_StepATR    = 0.01;   // [TS7] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS07_StepFixed  = 1;   // [TS7] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS07_StepATR    = 0.02;   // [TS7] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS08 = "  === TRAILING-STUFE 8 ===  "; // ------------------------------
 input bool   TS08_Enabled    = true;   // [TS8] Stufe aktivieren?
 input bool   TS08_UseATR     = true;   // [TS8] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS08_StartFixed = 72000;   // [TS8] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS08_StartFixed = 600;   // [TS8] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS08_StartATR   = 12.00;   // [TS8] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS08_GapFixed   = 840;   // [TS8] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS08_GapFixed   = 7;   // [TS8] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS08_GapATR     = 0.14;   // [TS8] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS08_StepFixed  = 60;   // [TS8] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS08_StepATR    = 0.01;   // [TS8] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS08_StepFixed  = 1;   // [TS8] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS08_StepATR    = 0.02;   // [TS8] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS09 = "  === TRAILING-STUFE 9 ===  "; // ------------------------------
 input bool   TS09_Enabled    = true;   // [TS9] Stufe aktivieren?
 input bool   TS09_UseATR     = true;   // [TS9] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS09_StartFixed = 78000;   // [TS9] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS09_StartFixed = 650;   // [TS9] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS09_StartATR   = 13.00;   // [TS9] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS09_GapFixed   = 720;   // [TS9] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS09_GapFixed   = 6;   // [TS9] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS09_GapATR     = 0.12;   // [TS9] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS09_StepFixed  = 60;   // [TS9] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS09_StepATR    = 0.01;   // [TS9] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS09_StepFixed  = 1;   // [TS9] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS09_StepATR    = 0.02;   // [TS9] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS10 = "  === TRAILING-STUFE 10 ===  "; // ------------------------------
 input bool   TS10_Enabled    = true;   // [TS10] Stufe aktivieren?
 input bool   TS10_UseATR     = true;   // [TS10] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS10_StartFixed = 84000;   // [TS10] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS10_StartFixed = 700;   // [TS10] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS10_StartATR   = 14.00;   // [TS10] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS10_GapFixed   = 600;   // [TS10] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS10_GapFixed   = 5;   // [TS10] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS10_GapATR     = 0.10;   // [TS10] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS10_StepFixed  = 60;   // [TS10] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS10_StepATR    = 0.01;   // [TS10] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS10_StepFixed  = 1;   // [TS10] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS10_StepATR    = 0.02;   // [TS10] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 //--- Die allgemeinen Teil-Schluss-Optionen stehen bewusst HINTER den
 //--- Stufen: erst kommt, WANN ein Teil geschlossen wird (BE-Stufen oben),
@@ -615,10 +615,10 @@ input bool   CycleOrder_StagesFirst = false; // [MANAGER] false = Geld-Schluesse
 input int    CleanupIntervalSec  = 300;    // [MANAGER] Abstand der Aufraeumlaeufe in Sekunden
 
 input string Note_SLTP = "  ===== 17. MANAGER - SL/TP (FESTE PIPS) =====  "; // ------------------------------
-input double SL_Pips      = 6000;   // [ALT-SL] fester SL in Pips. Gilt nur bei ATRSL_Mode = 0 und SL_UseATR = false
+input double SL_Pips      = 50;   // [ALT-SL] fester SL in Pips. Gilt nur bei ATRSL_Mode = 0 und SL_UseATR = false
 input bool   SL_UseATR    = false;  // [ALT-SL] SL aus dem ATR. Wird ignoriert, solange ATRSL_Mode ungleich 0 ist
 input double SL_ATR_Mult  = 1.0;    // [ALT-SL] Faktor dazu. Nur wirksam bei SL_UseATR = true UND ATRSL_Mode = 0
-input double TP_Pips      = 120000; // [ALT-TP] fester TP in Pips. Gilt nur bei ATRTP_Active = false und TP_UseATR = false
+input double TP_Pips      = 1000; // [ALT-TP] fester TP in Pips. Gilt nur bei ATRTP_Active = false und TP_UseATR = false
 input bool   TP_UseATR    = false;  // [ALT-TP] TP aus dem ATR. Wird ignoriert, solange ATRTP_Active greift
 input double TP_ATR_Mult  = 20.0;   // [ALT-TP] Faktor dazu. Nur wirksam bei TP_UseATR = true UND ATRSL_Mode = 0
 
@@ -647,8 +647,8 @@ input double ATRTP_Mult   = 20.0;  // [ATR-TP] TP = dieser Faktor x 1 R (20 = TP
 
 input string Note_AbsLevels = "  ===== 21. MANAGER - ABSOLUTE KURSMARKEN STATT PIPS =====  "; // ------------------------------
 input bool   AbsLevels_Active   = false;  // [KURSMARKEN] SL/TP als festen Kurs setzen? Ueberschreibt ATR-SL, Stufen, Kerzen- und EMA-SL
-input double AbsLevels_SL_Price = 50000;      // [KURSMARKEN] absoluter SL-Kurs (0 = aus)
-input double AbsLevels_TP_Price = 150000;      // [KURSMARKEN] absoluter TP-Kurs (0 = aus)
+input double AbsLevels_SL_Price = 1.03265;      // [KURSMARKEN] absoluter SL-Kurs (0 = aus)
+input double AbsLevels_TP_Price = 2.115;      // [KURSMARKEN] absoluter TP-Kurs (0 = aus)
 input bool   AbsLevels_UseBE    = false;  // [KURSMARKEN] BE-Stufen samt Teil-Schluessen weiterlaufen lassen?
 input ENUM_ABS_STAGES AbsLevels_MaxBEStages = ABSST_5;  // [KURSMARKEN] bis zu welcher BE-Stufe darf gearbeitet werden? 0 = alle
 input bool   AbsLevels_UseTS    = false;  // [KURSMARKEN] Trailing-Stufen weiterlaufen lassen?
@@ -704,11 +704,11 @@ input string Note_Overshoot = "  ===== 27. MANAGER - SL-OVERSHOOT-SCHUTZ =====  
 input bool   Overshoot_Active         = true;  // [OVERSHOOT] Schutz aktiv? Market-Schluss, wenn kein wirksamer SL da ist
 input int    Overshoot_GraceSeconds   = 180;   // [OVERSHOOT] Gnadenfrist in Sekunden ohne wirksamen SL
 input bool   Overshoot_HardMax_Active = true;  // [OVERSHOOT] harte Notbremse aktiv? (sofort)
-input double Overshoot_HardMax_Pips   = 18000; // [OVERSHOOT] Notbremse-Schwelle in Pips Verlust
+input double Overshoot_HardMax_Pips   = 150; // [OVERSHOOT] Notbremse-Schwelle in Pips Verlust
 input ENUM_OS_SLREF   Overshoot_SLRef   = OSREF_EFFECTIVE; // [OVERSHOOT] Bezugswert der Gnadenfrist
 input ENUM_OS_HARDREF Overshoot_HardRef = OSHARD_ATR;      // [OVERSHOOT] Bezugswert der Notbremse
 input double Overshoot_HardMax_ATR    = 3.0;   // [OVERSHOOT] Notbremse als Vielfaches des ATR (nur bei HardRef = 1)
-input double Overshoot_SLPips         = 6000;  // [OVERSHOOT] eigener Bezugswert in Pips (nur bei SLRef = 2)
+input double Overshoot_SLPips         = 50;  // [OVERSHOOT] eigener Bezugswert in Pips (nur bei SLRef = 2)
 input bool   Overshoot_DebugLog       = false; // [OVERSHOOT] detailliertes Logging
 
 input string Note_CloseAll = "  ===== 28. MANAGER - ALLE POSITIONEN SCHLIESSEN =====  "; // ------------------------------
@@ -723,12 +723,12 @@ input double SingleSL_Loss       = 50.0;   // [SCHLIESSEN] Maximalverlust je Ord
 
 input string Note_Legacy = "  ===== 29. MANAGER - LEGACY BE/TS (nur wenn Stufen aus) =====  "; // ------------------------------
 input bool   BE_Active    = true;   // [LEGACY] einfaches Break-Even (nur wenn Stages_Active = false)
-input int    BE_Trigger   = 9000;   // [LEGACY] BE-Ausloeser in Pips
-input int    BE_Shift     = 60;     // [LEGACY] BE-Verschiebung in Pips
+input int    BE_Trigger   = 75;   // [LEGACY] BE-Ausloeser in Pips
+input int    BE_Shift     = 1;     // [LEGACY] BE-Verschiebung in Pips
 input bool   TS_Active    = true;   // [LEGACY] einfacher Trailing Stop (nur wenn Stages_Active = false)
-input int    TS_Trigger   = 18000;  // [LEGACY] TS-Ausloeser in Pips
-input int    TS_Distance  = 6000;   // [LEGACY] TS-Abstand in Pips
-input int    TS_Step      = 60;     // [LEGACY] TS-Schrittweite in Pips
+input int    TS_Trigger   = 150;  // [LEGACY] TS-Ausloeser in Pips
+input int    TS_Distance  = 50;   // [LEGACY] TS-Abstand in Pips
+input int    TS_Step      = 1;     // [LEGACY] TS-Schrittweite in Pips
 
 //+------------------------------------------------------------------+
 //| ####################################################################
@@ -766,9 +766,15 @@ input bool   TimeFilter_Log    = false;             // [ZEIT] abgelehnte Einstie
 //| #                                                                  #
 //| #   TEIL 6  -  DASHBOARD                                           #
 //| #                                                                  #
-//| #   Aufbau, Farben, Schriftgroessen, Texte und Abstaende sind 1:1  #
-//| #   aus dem SL/TP-Manager V.134 uebernommen. Jede Zeile laesst     #
-//| #   sich einzeln abschalten, umbenennen und einfaerben.            #
+//| #   Der obere Block ist 1:1 der SL/TP-Manager V.134: Kopfzeile,    #
+//| #   Button-Leiste, Slot-Zeile, BE/TS, Price, Range, Spread, ATR    #
+//| #   mit [SET], Trade-Stats, Winrate, Drawdown, Floating, Est.Loss  #
+//| #   und Est.Profit.                                                #
+//| #                                                                  #
+//| #   Darunter der 8-EMA-Block mit allem, was der Manager NICHT      #
+//| #   kennt: Entry-Modus, Trend, EMA8, Status, Timeframe-Matrix und  #
+//| #   die Gesamt-Statistik. Bewusst ohne Doppelungen - Spread, ATR,  #
+//| #   BE/TS, Floating und Trade-Stats stehen nur oben.               #
 //| #                                                                  #
 //| ####################################################################
 //+------------------------------------------------------------------+
@@ -781,17 +787,19 @@ input bool   Dashboard_LogKeepOnTop = false; // [DASHBOARD] jedes Neuaufbauen in
 input int    Dashboard_X        = 20;        // [DASHBOARD] X-Position (Pixel von links)
 input int    Dashboard_Y        = 20;        // [DASHBOARD] Y-Position (Pixel von oben)
 input int    Dashboard_Width    = 405;       // [DASHBOARD] Breite in Pixeln
-input int    Dashboard_Height   = 640;       // [DASHBOARD] Hoehe in Pixeln
+input int    Dashboard_Height   = 760;       // [DASHBOARD] Hoehe in Pixeln
 input int    Dashboard_Height_Min = 28;      // [DASHBOARD] Hoehe im eingeklappten Zustand
 input color  Dashboard_BGColor  = clrBlack;  // [DASHBOARD] Hintergrundfarbe
 input color  Dashboard_BorderColor = clrGold;// [DASHBOARD] Rahmenfarbe
-input color  Color_Active       = clrLime;   // [DASHBOARD] Standardfarbe fuer "aktiv"
-input color  Color_Inactive     = clrGray;   // [DASHBOARD] Standardfarbe fuer "inaktiv"
-input int    Dashboard_MaxChars = 63;        // [DASHBOARD] MT4 schneidet Objekttexte hart ab - Warngrenze
+input color  Color_Active       = clrLime;   // [DASHBOARD] Standardfarbe wenn der EA handelt
+input color  Color_Inactive     = clrGray;   // [DASHBOARD] Standardfarbe wenn der EA pausiert
+input int    Dashboard_MaxChars = 63;        // [DASHBOARD] Zeichen je Chart-Objekt, die MT4 darstellt
+input bool   Dashboard_AutoWrap = true;      // [DASHBOARD] ueberlaufenden Teil der ATR-Zeile in einem Anschluss-Label weiterfuehren?
+input bool   Dashboard_WarnTooLong = true;   // [DASHBOARD] Journal-Warnung, wenn eine Zeile an MT4s Zeichengrenze stoesst?
 
 input string Note_DbTitle = "  ===== 32. DASHBOARD - TITEL =====  "; // ------------------------------
 input bool   Show_DashboardTitle = true;                 // [TITEL] Dashboard-Titel einblenden?
-input string Text_DashboardTitle = "-8EMATC-BTC-";       // [TITEL] Beschriftung
+input string Text_DashboardTitle = "-8EMATC-UNI-";       // [TITEL] Beschriftung
 input color  Color_DashboardTitle = clrGold;             // [TITEL] Farbe
 input int    Size_DashboardTitle = 13;                   // [TITEL] Schriftgroesse
 
@@ -899,8 +907,8 @@ input string Text_DashboardTitleSep = "-----------------------------";    // [KO
 input color  Color_DashboardTitleSep = clrDimGray;                        // [KOPF] Farbe der Header-Trennlinie
 input int    Size_DashboardTitleSep = 8;                                  // [KOPF] Schriftgroesse der Header-Trennlinie
 
-input string Note_DbTrade = "  ===== 35. DASHBOARD - HANDEL AN/AUS =====  "; // ------------------------------
-input bool   Show_DashboardTrade = true;              // [HANDEL] "-Handel: An/Aus" anzeigen?
+input string Note_DbTrade = "  ===== 35. DASHBOARD - HANDEL / MODUS / SUFFIX / STRICT =====  "; // ------------------------------
+input bool   Show_DashboardTrade = true;              // [HANDEL] "-Handel: On/Off" anzeigen?
 input string Text_DashboardTradeLabel = "-Handel:";   // [HANDEL] Beschriftung vor dem Zustand
 input color  Color_DashboardTradeLabel = clrWhite;    // [HANDEL] Farbe der Beschriftung
 input int    Size_DashboardTradeLabel = 9;            // [HANDEL] Schriftgroesse der Beschriftung
@@ -909,115 +917,301 @@ input string Text_DashboardTradeOff = "Off";          // [HANDEL] Text wenn der 
 input color  Color_DashboardTradeOn  = clrLime;       // [HANDEL] Farbe wenn EIN
 input color  Color_DashboardTradeOff = clrRed;        // [HANDEL] Farbe wenn AUS
 input int    Size_DashboardTradeValue = 9;            // [HANDEL] Schriftgroesse des Zustands
-input bool   Show_DashboardStrict = true;             // [HANDEL] Strict-Mode-Anzeige einblenden?
-input string Text_DashboardStrictLabel = " | -Strict Mode:"; // [HANDEL] Beschriftung Strict Mode
-input color  Color_DashboardStrictLabel = clrWhite;   // [HANDEL] Farbe der Strict-Beschriftung
-input string Text_DashboardStrictOn  = "On";          // [HANDEL] Strict-Text wenn aktiv
-input string Text_DashboardStrictOff = "Off";         // [HANDEL] Strict-Text wenn inaktiv
-input color  Color_DashboardStrictOn  = clrLime;      // [HANDEL] Strict-Farbe wenn aktiv
-input color  Color_DashboardStrictOff = clrRed;       // [HANDEL] Strict-Farbe wenn inaktiv
-input int    Size_DashboardStrictValue = 9;           // [HANDEL] Schriftgroesse des Strict-Zustands
-input bool   Show_DashboardSep1 = true;                                   // [HANDEL] Trennlinie vor dem 8EMA-Block?
-input string Text_DashboardSep1 = "-----------------------------";        // [HANDEL] Trennlinie vor dem 8EMA-Block
-input color  Color_DashboardSep1 = clrDimGray;                            // [HANDEL] Farbe dieser Trennlinie
-input int    Size_DashboardSep1 = 8;                                      // [HANDEL] Schriftgroesse dieser Trennlinie
+input bool   Show_DashboardMode = true;                              // [MODUS] Modus-Anzeige einblenden?
+input string Text_DashboardModeFull = " | -Modus: Ganzes Konto";     // [MODUS] Text wenn auch fremde Positionen verwaltet werden
+input string Text_DashboardModeList = " | -Modus: Nur eigene Trades";// [MODUS] Text wenn nur die eigene Magic verwaltet wird
+input color  Color_DashboardMode = clrWhite;                         // [MODUS] Textfarbe
+input int    Size_DashboardMode = 9;                                 // [MODUS] Schriftgroesse
+input bool   Show_DashboardSuffix = true;                            // [SUFFIX] Suffix-Zeile einblenden?
+input string Text_DashboardSuffixLabel = "-Suffix:";                 // [SUFFIX] Beschriftung
+input color  Color_DashboardSuffixLabel = clrWhite;                  // [SUFFIX] Farbe der Beschriftung
+input int    Size_DashboardSuffixLabel = 9;                          // [SUFFIX] Schriftgroesse der Beschriftung
+input string Text_DashboardSuffixOff = "Off";                        // [SUFFIX] Text wenn das Symbol keinen Broker-Zusatz hat
+input color  Color_DashboardSuffixOn = clrLime;                      // [SUFFIX] Farbe wenn ein Zusatz erkannt wurde
+input color  Color_DashboardSuffixOff = clrRed;                      // [SUFFIX] Farbe wenn kein Zusatz da ist
+input int    Size_DashboardSuffixValue = 9;                          // [SUFFIX] Schriftgroesse des Werts
+input bool   Show_DashboardStrict = true;                            // [STRICT] Strict-Mode-Anzeige einblenden?
+input string Text_DashboardStrictLabel = " | -Strict Mode:";         // [STRICT] Beschriftung
+input color  Color_DashboardStrictLabel = clrWhite;                  // [STRICT] Farbe der Beschriftung
+input int    Size_DashboardStrictLabel = 9;                          // [STRICT] Schriftgroesse der Beschriftung
+input string Text_DashboardStrictOn  = "On";                         // [STRICT] Text wenn aktiv
+input string Text_DashboardStrictOff = "Off";                        // [STRICT] Text wenn inaktiv
+input color  Color_DashboardStrictOn  = clrLime;                     // [STRICT] Farbe wenn aktiv
+input color  Color_DashboardStrictOff = clrRed;                      // [STRICT] Farbe wenn inaktiv
+input int    Size_DashboardStrictValue = 9;                          // [STRICT] Schriftgroesse des Werts
+input bool   Show_DashboardSep1 = true;                                   // [TRENNER] Trennlinie vor dem Slot-Block?
+input string Text_DashboardSep1 = "-----------------------------";        // [TRENNER] Trennlinie vor dem Slot-Block
+input color  Color_DashboardSep1 = clrDimGray;                            // [TRENNER] Farbe dieser Trennlinie
+input int    Size_DashboardSep1 = 8;                                      // [TRENNER] Schriftgroesse dieser Trennlinie
 
-input string Note_Db8Ema = "  ===== 36. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
-input bool   Show_DbSymbol   = true;                  // [8EMA-ZEILE] Symbol-Zeile (Symbol, SL, TP) einblenden?
-input string Text_DbSymbolPrefix = "-";               // [8EMA-ZEILE] Zeichen vor dem Symbolnamen
-input string Text_DbSlSeparator  = " | SL-";          // [8EMA-ZEILE] Trennzeichen vor dem SL-Wert
-input string Text_DbTpSeparator  = " | TP-";          // [8EMA-ZEILE] Trennzeichen vor dem TP-Wert
-input string Text_DbSymbolOn  = "ON";                 // [8EMA-ZEILE] Text wenn der EA handelt
-input string Text_DbSymbolOff = "OFF";                // [8EMA-ZEILE] Text wenn der EA pausiert
-input int    Size_DbSymbol    = 9;                    // [8EMA-ZEILE] Schriftgroesse der Symbol-Zeile
+input string Note_DbSlot = "  ===== 36. DASHBOARD - SLOT-ZEILE (SYMBOL / SL / TP) =====  "; // ------------------------------
+input bool   Show_DashboardSlot = true;               // [SLOT] Slot-Zeile einblenden?
+input string Text_SlotPrefix    = "-";                // [SLOT] Zeichen vor der Slot-Nummer
+input string Text_AssetPrefix   = "-";                // [SLOT] Zeichen vor dem Symbolnamen
+input string Text_SlotSeparator = " | SL-";           // [SLOT] Trennzeichen vor dem SL-Wert
+input string Text_SlotTPSeparator = " | TP-";         // [SLOT] Trennzeichen vor dem TP-Wert
+input string Text_SlotON        = "ON";               // [SLOT] Text wenn der EA handelt
+input string Text_SlotOFF       = "OFF";              // [SLOT] Text wenn der EA pausiert
+input int    Size_DashboardSlots = 9;                 // [SLOT] Schriftgroesse der Slot-Zeile
 
-input bool   Show_DbEntryMode = true;                 // [8EMA-ZEILE] Entry-Modus-Zeile einblenden?
-input string Text_DbEntryModeLabel = "-Entry:";       // [8EMA-ZEILE] Beschriftung Entry-Modus
-input string Text_DbColorModeLabel = " | -Farbe:";    // [8EMA-ZEILE] Beschriftung Farbmodus
-input color  Color_DbEntryMode = clrLightSkyBlue;     // [8EMA-ZEILE] Farbe der Entry-Modus-Zeile
-input int    Size_DbEntryMode = 8;                    // [8EMA-ZEILE] Schriftgroesse der Entry-Modus-Zeile
+input string Note_DbBETS = "  ===== 37. DASHBOARD - BE/TS ANZEIGE =====  "; // ------------------------------
+input bool   Show_DashboardBETS = true;                  // [BE/TS] BE/TS-Zeile einblenden?
+input int    Size_DashboardBE = 8;                       // [BE-ANZEIGE] Schriftgroesse
+input string Text_DashboardBELabel = "-BE:";             // [BE-ANZEIGE] Beschriftung am Zeilenanfang
+input string Text_DashboardBE_Prefix1 = "-";             // [BE-ANZEIGE] Zeichen direkt vor der oeffnenden Klammer
+input string Text_DashboardBE_BracketOpen = "(";         // [BE-ANZEIGE] Oeffnende Klammer
+input string Text_DashboardBE_Prefix2 = "-";             // [BE-ANZEIGE] Zeichen vor dem ersten Wert
+input string Text_DashboardBE_Suffix1 = "-";             // [BE-ANZEIGE] Zeichen nach dem ersten Wert
+input string Text_DashboardBE_Separator = "/";           // [BE-ANZEIGE] Trennzeichen zwischen den Werten
+input string Text_DashboardBE_Prefix3 = "-";             // [BE-ANZEIGE] Zeichen vor dem zweiten Wert
+input string Text_DashboardBE_Suffix2 = "-";             // [BE-ANZEIGE] Zeichen nach dem zweiten Wert
+input string Text_DashboardBE_BracketClose = ")";        // [BE-ANZEIGE] Schliessende Klammer
+input string Text_DashboardBE_Suffix3 = "-";             // [BE-ANZEIGE] Zeichen nach der schliessenden Klammer
+input color  Color_DashboardBE_Active = clrYellowGreen;  // [BE-ANZEIGE] Farbe wenn aktiv
+input color  Color_DashboardBE_Inactive = clrGray;       // [BE-ANZEIGE] Farbe wenn aus
+input string Text_DashboardBE_ButtonOff = " -AUS-";      // [BE-ANZEIGE] Marker wenn der BE-Button aus ist
+input int    Size_DashboardTS = 8;                       // [TS-ANZEIGE] Schriftgroesse
+input string Text_DashboardTSLabel = " | -TS:";          // [TS-ANZEIGE] Beschriftung am Zeilenanfang
+input string Text_DashboardTS_Prefix1 = "-";             // [TS-ANZEIGE] Zeichen direkt vor der oeffnenden Klammer
+input string Text_DashboardTS_BracketOpen = "(";         // [TS-ANZEIGE] Oeffnende Klammer
+input string Text_DashboardTS_Prefix2 = "-";             // [TS-ANZEIGE] Zeichen vor dem ersten Wert
+input string Text_DashboardTS_Sep1 = "/";                // [TS-ANZEIGE] Trennzeichen zwischen den Werten
+input string Text_DashboardTS_Suffix3 = "-";             // [TS-ANZEIGE] Zeichen nach dem zweiten Wert
+input string Text_DashboardTS_BracketClose = ")";        // [TS-ANZEIGE] Schliessende Klammer
+input string Text_DashboardTS_Suffix4 = "-";             // [TS-ANZEIGE] Zeichen nach der schliessenden Klammer
+input color  Color_DashboardTS_Active = clrYellowGreen;  // [TS-ANZEIGE] Farbe wenn aktiv
+input color  Color_DashboardTS_Inactive = clrGray;       // [TS-ANZEIGE] Farbe wenn aus
+input string Text_DashboardTS_ButtonOff = " -AUS-";      // [TS-ANZEIGE] Marker wenn der TS-Button aus ist
 
-input bool   Show_DbTrend = true;                     // [8EMA-ZEILE] Trend-Zeile einblenden?
-input string Text_DbTrendLabel     = "-Trend:";       // [8EMA-ZEILE] Beschriftung Trend
-input string Text_DbStructureLabel = " | -Struktur:"; // [8EMA-ZEILE] Beschriftung Marktstruktur
-input string Text_DbTrendBull = "BULLISCH";           // [8EMA-ZEILE] Text bei bullischem Trend
-input string Text_DbTrendBear = "BAERISCH";           // [8EMA-ZEILE] Text bei baerischem Trend
-input string Text_DbTrendFlat = "neutral";            // [8EMA-ZEILE] Text bei unklarem Trend
-input color  Color_DbTrendBull = clrLime;             // [8EMA-ZEILE] Farbe bei bullischem Trend
-input color  Color_DbTrendBear = clrRed;              // [8EMA-ZEILE] Farbe bei baerischem Trend
-input color  Color_DbTrendFlat = clrGray;             // [8EMA-ZEILE] Farbe bei unklarem Trend
-input int    Size_DbTrend = 8;                        // [8EMA-ZEILE] Schriftgroesse der Trend-Zeile
+input string Note_DbPrice = "  ===== 38. DASHBOARD - PRICE, RANGE, SPREAD =====  "; // ------------------------------
+input bool   Dashboard_PriceInPips = false;              // [PRICE] Preis-Zeile: true = in Pips | false = in Kurswaehrung
+input bool   Dashboard_DChangeInPips = false;            // [PRICE] Tagesveraenderung: true = in Pips | false = in Kurswaehrung
+input bool   Dashboard_YDRangeInPips = true;             // [RANGE] Gestern-Range: true = in Pips | false = in Kurswaehrung
+input bool   Dashboard_DRangeInPips = true;              // [RANGE] Heute-Range: true = in Pips | false = in Kurswaehrung
+input bool   Dashboard_ShowRangeUnit = true;             // [RANGE] Einheit hinter den Range-Werten anzeigen?
+input string Text_DashboardRangePipsUnit = "";           // [RANGE] eigene Range-Einheit in Pips (leer = wie die Preis-Zeile)
+input string Text_DashboardRangeMoneyUnit = "";          // [RANGE] eigene Range-Einheit in Kurswaehrung (leer = wie die Preis-Zeile)
+input bool   Dashboard_ShowPriceUnit = true;             // [PRICE] Einheit hinter dem Preis anzeigen?
+input bool   Dashboard_ShowDailyChangeUnit = true;       // [PRICE] Einheit hinter der Tagesveraenderung anzeigen?
+input string Text_DashboardPriceMoneyUnit = "-$ ";       // [PRICE] Einheit in Kurswaehrung
+input string Text_DashboardPricePipsUnit = "-P ";        // [PRICE] Einheit in Pips
+input bool   Show_DashboardPrice = true;                 // [PRICE] Preis-Zeile einblenden?
+input string Text_DashboardPriceLabel = "-Price-";       // [PRICE] Beschriftung vor dem Symbolnamen
+input string Text_DashboardDailyChangeLabel = " | -D.-Change:"; // [PRICE] Beschriftung der Tagesveraenderung
+input color  Color_DashboardPrice = clrWhite;            // [PRICE] Farbe der Preis-Zeile
+input int    Size_DashboardPrice = 8;                    // [PRICE] Schriftgroesse der Preis-Zeile
+input bool   Show_DashboardRange = true;                 // [RANGE] Range-Zeile einblenden?
+input string Text_DashboardYDRangeLabel = "-YD.-Range:"; // [RANGE] Beschriftung Gestern-Range
+input string Text_DashboardDRangeLabel = " | -D.-Range:";// [RANGE] Beschriftung Heute-Range
+input color  Color_DashboardRange = clrWhite;            // [RANGE] Farbe der Range-Zeile
+input int    Size_DashboardRange = 8;                    // [RANGE] Schriftgroesse der Range-Zeile
+input bool   Show_DashboardSpread = true;                // [SPREAD] Spread-Zeile anzeigen?
+input string Text_DashboardSpreadLabel = "-Sp.:";        // [SPREAD] Beschriftung fuer den aktuellen Spread
+input string Text_DashboardSpreadMinLabel = " | -min.:"; // [SPREAD] Beschriftung fuer den kleinsten Spread des Tages
+input string Text_DashboardSpreadMaxLabel = " | -max.:"; // [SPREAD] Beschriftung fuer den groessten Spread des Tages
+input string Text_DashboardSpreadAvgLabel = " | -0-Sp.:";// [SPREAD] Beschriftung fuer den Durchschnitts-Spread
+input bool   Show_DashboardSpreadUnit = false;           // [SPREAD] Einheit hinter jedem Spread-Wert anzeigen?
+input string Text_DashboardSpreadUnit = "-P";            // [SPREAD] Einheit hinter den Spread-Werten
+input color  Color_DashboardSpread = clrWhite;           // [SPREAD] Textfarbe der Spread-Zeile
+input color  Color_DashboardSpreadHigh = clrOrangeRed;   // [SPREAD] Textfarbe wenn der Spread ueber InpMaxSpreadPips liegt
+input int    Size_DashboardSpread = 8;                   // [SPREAD] Schriftgroesse der Spread-Zeile
 
-input bool   Show_DbEma = true;                       // [8EMA-ZEILE] EMA8-Zeile einblenden?
-input string Text_DbEmaLabel  = "-EMA8:";             // [8EMA-ZEILE] Beschriftung EMA8
-input string Text_DbEmaDistLabel = " | -Abstand:";    // [8EMA-ZEILE] Beschriftung Abstand zur EMA8
-input string Text_DbEmaDistUnit  = "-P";              // [8EMA-ZEILE] Einheit hinter dem Abstand
-input color  Color_DbEma = clrGold;                   // [8EMA-ZEILE] Farbe der EMA8-Zeile
-input int    Size_DbEma = 8;                          // [8EMA-ZEILE] Schriftgroesse der EMA8-Zeile
+input string Note_DbATR = "  ===== 39. DASHBOARD - ATR-ZEILE MIT [SET] =====  "; // ------------------------------
+input bool   Show_DashboardATR = true;                   // [ATR-ANZEIGE] ATR-Zeile einblenden?
+input string Text_DashboardATRLabel = "-ATR";            // [ATR-ANZEIGE] Beschriftung am Zeilenanfang
+input bool   ATR_Show_Value1   = true;                   // [ATR-ANZEIGE] ersten Wert anzeigen?
+input bool   ATR_Value1_InPips = true;                   // [ATR-ANZEIGE] erster Wert in Pips (false = in Kurswaehrung)
+input bool   ATR_Show_Unit1    = true;                   // [ATR-ANZEIGE] Einheit hinter dem ersten Wert?
+input string ATR_Unit1_Pips    = "-P";                   // [ATR-ANZEIGE] Einheit des ersten Werts in Pips
+input string ATR_Unit1_Money   = "-$";                   // [ATR-ANZEIGE] Einheit des ersten Werts in Kurswaehrung
+input int    ATR_Decimals1     = 0;                      // [ATR-ANZEIGE] Nachkommastellen des ersten Werts
+input string Text_DashboardATRSep = " -=- ";             // [ATR-ANZEIGE] Trennzeichen zwischen erstem und zweitem Wert
+input bool   ATR_Show_Value2   = true;                   // [ATR-ANZEIGE] zweiten Wert anzeigen?
+input bool   ATR_Value2_InPips = false;                  // [ATR-ANZEIGE] zweiter Wert in Pips (false = in Kurswaehrung)
+input bool   ATR_Show_Unit2    = true;                   // [ATR-ANZEIGE] Einheit hinter dem zweiten Wert?
+input string ATR_Unit2_Pips    = "-P ";                  // [ATR-ANZEIGE] Einheit des zweiten Werts in Pips
+input string ATR_Unit2_Money   = "-$ ";                  // [ATR-ANZEIGE] Einheit des zweiten Werts in Kurswaehrung
+input int    ATR_Decimals2     = 2;                      // [ATR-ANZEIGE] Nachkommastellen des zweiten Werts
+input string Text_DashboardATRSLLabel = " | -SL:";       // [ATR-ANZEIGE] Beschriftung vor dem empfohlenen Stop-Loss
+input bool   ATR_Show_Value3   = true;                   // [ATR-ANZEIGE] dritten Wert (empfohlener SL) anzeigen?
+input bool   ATR_Value3_InPips = true;                   // [ATR-ANZEIGE] dritter Wert in Pips (false = in Kurswaehrung)
+input bool   ATR_Show_Unit3    = true;                   // [ATR-ANZEIGE] Einheit hinter dem dritten Wert?
+input string ATR_Unit3_Pips    = "-P ";                  // [ATR-ANZEIGE] Einheit des dritten Werts in Pips
+input string ATR_Unit3_Money   = "-$ ";                  // [ATR-ANZEIGE] Einheit des dritten Werts in Kurswaehrung
+input int    ATR_Decimals3     = 0;                      // [ATR-ANZEIGE] Nachkommastellen des dritten Werts
+input bool   ATR_SLValue_FollowMode = true;              // [ATR-ANZEIGE] SL-Wert dem aktiven ATR-SL-Modus folgen lassen?
+input bool   Show_DashboardATRSLMode = true;             // [ATR-ANZEIGE] ATR-SL-Modus hinter der ATR-Zeile anzeigen?
+input string Text_DashboardATRSLMode = " | -M:";         // [ATR-ANZEIGE] Beschriftung vor dem Modus
+input string Text_ATRSLMode_Off   = "OFF";               // [ATR-ANZEIGE] Anzeige bei Modus 0
+input string Text_ATRSLMode_Open  = "-1.-E-FIX-";        // [ATR-ANZEIGE] Anzeige bei Modus 1
+input string Text_ATRSLMode_Live  = "-2.-E-LIVE-";       // [ATR-ANZEIGE] Anzeige bei Modus 2
+input string Text_ATRSLMode_Price = "-3.-P-TRAIL-";      // [ATR-ANZEIGE] Anzeige bei Modus 3
+input color  Color_DashboardATR = clrDeepSkyBlue;        // [ATR-ANZEIGE] Farbe der ATR-Zeile
+input color  Color_DashboardATRSLOn = clrLime;           // [ATR-ANZEIGE] Farbe wenn ein ATR-SL-Modus aktiv ist
+input int    Size_DashboardATR = 8;                      // [ATR-ANZEIGE] Schriftgroesse
+input bool   ATR_AllowSLApply = true;                    // [ATR-ANZEIGE] [SET]-Button erlauben: uebernimmt den ATR-Wert als festen SL
+input string Text_DashboardATRApply = "[SET]";           // [ATR-ANZEIGE] Beschriftung des Buttons
+input color  Color_DashboardATRApply = clrGold;          // [ATR-ANZEIGE] Farbe des Buttons
+input color  Color_DashboardATRApplyOn = clrLime;        // [ATR-ANZEIGE] Farbe des Buttons wenn uebernommen
+input bool   ATRSL_Mode_OwnLabel = true;                 // [ATR-ANZEIGE] Modus-Kuerzel in eigenem Label? (umgeht MT4s Zeichengrenze)
+input int    ATRSL_Mode_Width    = 62;                   // [ATR-ANZEIGE] Breite des Modus-Labels in Pixeln
+input int    ATRSL_Mode_X_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label horizontal verschieben
+input int    ATRSL_Mode_Y_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label vertikal verschieben
 
-input bool   Show_DbSpread = true;                    // [8EMA-ZEILE] Spread-Zeile einblenden?
-input string Text_DbSpreadLabel    = "-Spread:";      // [8EMA-ZEILE] Beschriftung Spread
-input string Text_DbSpreadMaxLabel = " | -Max:";      // [8EMA-ZEILE] Beschriftung erlaubter Max-Spread
-input string Text_DbSpreadUnit     = "-P";            // [8EMA-ZEILE] Einheit hinter den Spread-Werten
-input color  Color_DbSpreadOk  = clrSilver;           // [8EMA-ZEILE] Farbe wenn der Spread in Ordnung ist
-input color  Color_DbSpreadBad = clrOrangeRed;        // [8EMA-ZEILE] Farbe wenn der Spread zu hoch ist
-input int    Size_DbSpread = 8;                       // [8EMA-ZEILE] Schriftgroesse der Spread-Zeile
+input string Note_DbStats = "  ===== 40. DASHBOARD - TRADE-STATS, WINRATE, DRAWDOWN =====  "; // ------------------------------
+input bool   Show_DashboardTradeStats = true;                     // [STATS] Trade-Statistik-Zeile einblenden?
+input string Text_DashboardTradeStatsLabel = "-Trades:";          // [STATS] Beschriftung Trades
+input string Text_DashboardLossesLabel = " | -L:";                // [STATS] Beschriftung Verlierer
+input string Text_DashboardWinsLabel = " | -W:";                  // [STATS] Beschriftung Gewinner
+input string Text_DashboardTradeStatsProfitLabel = " | -Profit:"; // [STATS] Beschriftung Profit
+input string Text_DashboardCurrency = "-$ ";                      // [STATS] Waehrungszeichen hinter Geldwerten
+input color  Color_DashboardTradeStats = clrWhite;                // [STATS] Farbe der Statistik-Zeile
+input int    Size_DashboardTradeStats = 8;                        // [STATS] Schriftgroesse
+input color  TradeStatsProfitColorPlus = clrLime;                 // [STATS] Farbe des Profits wenn positiv
+input color  TradeStatsProfitColorMinus = clrRed;                 // [STATS] Farbe des Profits wenn negativ
+input bool   Show_DashboardWinrate = true;                        // [WINRATE] Winrate-Zeile einblenden?
+input string Text_DashboardWinrateLabel = "-Winrate:";            // [WINRATE] Beschriftung
+input string Text_DashboardWinrateSymbol = "-%";                  // [WINRATE] Prozentzeichen
+input color  Color_DashboardWinrate = clrGreenYellow;             // [WINRATE] Farbe
+input int    Size_DashboardWinrate = 8;                           // [WINRATE] Schriftgroesse
+input string Text_DashboardBERRLabel = " | -BE-RR:";              // [BE-RR] Beschriftung des Break-Even-RR
+input color  Color_DashboardBERR = clrOrange;                     // [BE-RR] Farbe
+input int    Size_DashboardBERR = 8;                              // [BE-RR] Schriftgroesse
+input string Text_DashboardORRLabel = " | -O.-RR:";               // [O-RR] Beschriftung des Optimal-RR
+input color  Color_DashboardORR = clrGold;                        // [O-RR] Farbe
+input int    Size_DashboardORR = 8;                               // [O-RR] Schriftgroesse
+input double ORR_Multiplier = 2.34;                               // [O-RR] Multiplikator fuer den Optimal-RR-Wert
+input bool   Show_DashboardDrawdown = true;                       // [DRAWDOWN] Drawdown-Zeile einblenden?
+input string Text_DashboardMinDDLabel = "-DD-Min.:";              // [DRAWDOWN] Beschriftung kleinster Drawdown
+input string Text_DashboardMaxDDLabel = " | -DD-Max.:";           // [DRAWDOWN] Beschriftung groesster Drawdown
+input string Text_DashboardAvgDDLabel = " | -0-DD.:";             // [DRAWDOWN] Beschriftung durchschnittlicher Drawdown
+input string Text_DashboardDDPipsUnit = "-P ";                    // [DRAWDOWN] Einheit in Pips
+input string Text_DashboardDDMoneyUnit = "-$ ";                   // [DRAWDOWN] Einheit in Kontowaehrung
+input color  Color_DashboardDrawdown = clrViolet;                 // [DRAWDOWN] Farbe
+input int    Size_DashboardDrawdown = 8;                          // [DRAWDOWN] Schriftgroesse
+input int    Drawdown_Timeframe = 15;                             // [DRAWDOWN] Timeframe der Drawdown-Berechnung (Minuten)
+input int    Drawdown_CalcInterval = 5;                           // [DRAWDOWN] wie oft neu gerechnet wird (Sekunden)
+input bool   Drawdown_ShowInPips = true;                          // [DRAWDOWN] true = in Pips | false = in Kontowaehrung
+input bool   Dashboard_ShowDrawdownUnit = true;                   // [DRAWDOWN] Einheit hinter den Werten anzeigen?
 
-input bool   Show_DbBETS = true;                      // [8EMA-ZEILE] BE/TS-Stufenzeile einblenden?
-input string Text_DbBELabel = "-BE:";                 // [8EMA-ZEILE] Beschriftung BE-Stufen
-input string Text_DbTSLabel = " | -TS:";              // [8EMA-ZEILE] Beschriftung TS-Stufen
-input string Text_DbStagesButtonOff = " -AUS-";       // [8EMA-ZEILE] Marker, wenn der jeweilige Button aus ist
-input color  Color_DbBEActive   = clrYellowGreen;     // [8EMA-ZEILE] Farbe BE wenn aktiv
-input color  Color_DbBEInactive = clrGray;            // [8EMA-ZEILE] Farbe BE wenn aus
-input color  Color_DbTSActive   = clrYellowGreen;     // [8EMA-ZEILE] Farbe TS wenn aktiv
-input color  Color_DbTSInactive = clrGray;            // [8EMA-ZEILE] Farbe TS wenn aus
-input int    Size_DbBETS = 8;                         // [8EMA-ZEILE] Schriftgroesse der BE/TS-Zeile
+input string Note_DbFloating = "  ===== 41. DASHBOARD - FLOATING, EST.LOSS, EST.PROFIT =====  "; // ------------------------------
+input bool   Show_DashboardFloating = true;                    // [FLOATING] Floating-Zeile einblenden?
+input string Text_DashboardFloatingLabel = "-Floating:";       // [FLOATING] Beschriftung
+input color  Color_DashboardFloatingLabel = clrWhite;          // [FLOATING] Farbe der Beschriftung
+input int    Size_DashboardFloatingLabel = 8;                  // [FLOATING] Schriftgroesse der Beschriftung
+input bool   Dashboard_FloatingInPips = false;                 // [FLOATING] true = in Pips | false = in Kontowaehrung
+input bool   Dashboard_ShowFloatingUnit = true;                // [FLOATING] Einheit anzeigen?
+input string Text_DashboardFloatingPipsUnit = "-P ";           // [FLOATING] Einheit in Pips
+input string Text_DashboardFloatingMoneyUnit = "-$ ";          // [FLOATING] Einheit in Kontowaehrung
+input int    Size_DashboardFloatingValue = 8;                  // [FLOATING] Schriftgroesse des Werts
+input color  FloatingColorPlus = clrLime;                      // [FLOATING] Farbe wenn positiv
+input color  FloatingColorMinus = clrRed;                      // [FLOATING] Farbe wenn negativ
+input bool   Show_DashboardBuySellFloating = true;             // [BUY/SELL] Buy/Sell-Aufteilung einblenden?
+input string Text_DashboardBuyLabel = " | -B:";                // [BUY/SELL] Beschriftung Buy
+input string Text_DashboardSellLabel = " | -S:";               // [BUY/SELL] Beschriftung Sell
+input color  Color_DashboardBuySellLabel = clrWhite;           // [BUY/SELL] Farbe der Beschriftungen
+input int    Size_DashboardBuySellFloating = 8;                // [BUY/SELL] Schriftgroesse
+input bool   Dashboard_BuySellInPips = false;                  // [BUY/SELL] true = in Pips | false = in Kontowaehrung
+input bool   Dashboard_ShowBuySellUnit = true;                 // [BUY/SELL] Einheit anzeigen?
+input string Text_DashboardBuySellPipsUnit = "-P ";            // [BUY/SELL] Einheit in Pips
+input string Text_DashboardBuySellMoneyUnit = "-$ ";           // [BUY/SELL] Einheit in Kontowaehrung
+input color  BuySellColorPlus = clrLime;                       // [BUY/SELL] Farbe wenn positiv
+input color  BuySellColorMinus = clrRed;                       // [BUY/SELL] Farbe wenn negativ
+input bool   Show_DashboardEstLoss = true;                     // [EST.LOSS] Est.Loss-Zeile einblenden?
+input bool   Show_DashboardEstLossPct = true;                  // [EST.LOSS] Prozentwert einblenden?
+input string Text_DashboardEstLossLabel = "-Est.Loss:";        // [EST.LOSS] Beschriftung
+input color  Color_DashboardEstLossLabel = clrWhite;           // [EST.LOSS] Farbe der Beschriftung
+input int    Size_DashboardEstLossLabel = 8;                   // [EST.LOSS] Schriftgroesse der Beschriftung
+input bool   Dashboard_EstLossInPips = false;                  // [EST.LOSS] true = in Pips | false = in Kontowaehrung
+input bool   Dashboard_ShowEstLossUnit = true;                 // [EST.LOSS] Einheit anzeigen?
+input string Text_DashboardEstLossMoneyUnit = "-$ ";           // [EST.LOSS] Einheit in Kontowaehrung
+input string Text_DashboardEstLossPipsUnit = "-P ";            // [EST.LOSS] Einheit in Pips
+input int    Size_DashboardEstLossValue = 8;                   // [EST.LOSS] Schriftgroesse des Werts
+input color  EstLossColorPlus = clrLime;                       // [EST.LOSS] Farbe wenn positiv
+input color  EstLossColorMinus = clrRed;                       // [EST.LOSS] Farbe wenn negativ
+input string Text_DashboardEstLossPctLabel = " -=-";           // [EST.LOSS] Trennzeichen vor dem Prozentwert
+input color  Color_DashboardEstLossPctLabel = clrWhite;        // [EST.LOSS] Farbe des Trennzeichens
+input int    Size_DashboardEstLossPctLabel = 8;                // [EST.LOSS] Schriftgroesse des Trennzeichens
+input int    Size_DashboardEstLossPctValue = 8;                // [EST.LOSS] Schriftgroesse des Prozentwerts
+input string Text_DashboardEstLossPctSymbol = "-%";            // [EST.LOSS] Prozentzeichen
+input bool   Show_DashboardEstProfit = true;                   // [EST.PROFIT] Est.Profit-Zeile einblenden?
+input bool   Show_DashboardEstProfitPct = true;                // [EST.PROFIT] Prozentwert einblenden?
+input string Text_DashboardEstProfitLabel = "-Est.Profit:";    // [EST.PROFIT] Beschriftung
+input color  Color_DashboardEstProfitLabel = clrWhite;         // [EST.PROFIT] Farbe der Beschriftung
+input int    Size_DashboardEstProfitLabel = 8;                 // [EST.PROFIT] Schriftgroesse der Beschriftung
+input bool   Dashboard_EstProfitInPips = false;                // [EST.PROFIT] true = in Pips | false = in Kontowaehrung
+input bool   Dashboard_ShowEstProfitUnit = true;               // [EST.PROFIT] Einheit anzeigen?
+input string Text_DashboardEstProfitMoneyUnit = "-$ ";         // [EST.PROFIT] Einheit in Kontowaehrung
+input string Text_DashboardEstProfitPipsUnit = "-P ";          // [EST.PROFIT] Einheit in Pips
+input int    Size_DashboardEstProfitValue = 8;                 // [EST.PROFIT] Schriftgroesse des Werts
+input color  EstProfitColorPlus = clrLime;                     // [EST.PROFIT] Farbe wenn positiv
+input color  EstProfitColorMinus = clrRed;                     // [EST.PROFIT] Farbe wenn negativ
+input string Text_DashboardEstProfitPctLabel = " -=-";         // [EST.PROFIT] Trennzeichen vor dem Prozentwert
+input color  Color_DashboardEstProfitPctLabel = clrWhite;      // [EST.PROFIT] Farbe des Trennzeichens
+input int    Size_DashboardEstProfitPctLabel = 8;              // [EST.PROFIT] Schriftgroesse des Trennzeichens
+input int    Size_DashboardEstProfitPctValue = 8;              // [EST.PROFIT] Schriftgroesse des Prozentwerts
+input string Text_DashboardEstProfitPctSymbol = "-%";          // [EST.PROFIT] Prozentzeichen
 
-input bool   Show_DbATR = true;                       // [8EMA-ZEILE] ATR-Zeile einblenden?
-input string Text_DbATRLabel  = "-ATR:";              // [8EMA-ZEILE] Beschriftung ATR
-input string Text_DbATRRLabel = " | -1R:";            // [8EMA-ZEILE] Beschriftung 1 R
-input string Text_DbATRUnit   = "-P";                 // [8EMA-ZEILE] Einheit hinter ATR und 1 R
-input color  Color_DbATR = clrDeepSkyBlue;            // [8EMA-ZEILE] Farbe der ATR-Zeile
-input int    Size_DbATR = 8;                          // [8EMA-ZEILE] Schriftgroesse der ATR-Zeile
+//+------------------------------------------------------------------+
+//| Ab hier: der 8-EMA-Block. Alles, was der Manager nicht kennt.     |
+//| Spread, ATR, BE/TS, Floating und Trade-Stats stehen bewusst NUR   |
+//| oben im Manager-Block - hier kommt nichts davon ein zweites Mal.  |
+//+------------------------------------------------------------------+
 
-input bool   Show_DbTrades = true;                    // [8EMA-ZEILE] Zeile "offene Trades / Risiko" einblenden?
-input string Text_DbTradesLabel = "-Offene Trades:";  // [8EMA-ZEILE] Beschriftung offene Trades
-input string Text_DbRiskLabel   = " | -Risiko:";      // [8EMA-ZEILE] Beschriftung Risiko
-input color  Color_DbTrades = clrWhite;               // [8EMA-ZEILE] Farbe der Trades-Zeile
-input int    Size_DbTrades = 8;                       // [8EMA-ZEILE] Schriftgroesse der Trades-Zeile
+input string Note_Db8Ema = "  ===== 42. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
+input bool   Show_DashboardSep2 = true;                                 // [8EMA] Trennlinie vor dem 8EMA-Block?
+input string Text_DashboardSep2 = "-----------------------------";      // [8EMA] Trennlinie vor dem 8EMA-Block
+input color  Color_DashboardSep2 = clrDimGray;                          // [8EMA] Farbe dieser Trennlinie
+input int    Size_DashboardSep2 = 8;                                    // [8EMA] Schriftgroesse dieser Trennlinie
+input bool   Show_DbEntryMode = true;                 // [8EMA] Entry-Modus-Zeile einblenden?
+input string Text_DbEntryModeLabel = "-Entry:";       // [8EMA] Beschriftung Entry-Modus
+input string Text_DbColorModeLabel = " | -Farbe:";    // [8EMA] Beschriftung Farbmodus
+input color  Color_DbEntryMode = clrLightSkyBlue;     // [8EMA] Farbe der Entry-Modus-Zeile
+input int    Size_DbEntryMode = 8;                    // [8EMA] Schriftgroesse der Entry-Modus-Zeile
+input bool   Show_DbTrend = true;                     // [8EMA] Trend-Zeile einblenden?
+input string Text_DbTrendLabel     = "-Trend:";       // [8EMA] Beschriftung Trend
+input string Text_DbStructureLabel = " | -Struktur:"; // [8EMA] Beschriftung Marktstruktur
+input string Text_DbTrendBull = "BULLISCH";           // [8EMA] Text bei bullischem Trend
+input string Text_DbTrendBear = "BAERISCH";           // [8EMA] Text bei baerischem Trend
+input string Text_DbTrendFlat = "neutral";            // [8EMA] Text bei unklarem Trend
+input color  Color_DbTrendBull = clrLime;             // [8EMA] Farbe bei bullischem Trend
+input color  Color_DbTrendBear = clrRed;              // [8EMA] Farbe bei baerischem Trend
+input color  Color_DbTrendFlat = clrGray;             // [8EMA] Farbe bei unklarem Trend
+input int    Size_DbTrend = 8;                        // [8EMA] Schriftgroesse der Trend-Zeile
+input bool   Show_DbEma = true;                       // [8EMA] EMA8-Zeile einblenden?
+input string Text_DbEmaLabel  = "-EMA8:";             // [8EMA] Beschriftung EMA8
+input string Text_DbEmaDistLabel = " | -Abstand:";    // [8EMA] Beschriftung Abstand zur EMA8
+input string Text_DbEmaDistUnit  = "-P";              // [8EMA] Einheit hinter dem Abstand
+input color  Color_DbEma = clrGold;                   // [8EMA] Farbe der EMA8-Zeile
+input int    Size_DbEma = 8;                          // [8EMA] Schriftgroesse der EMA8-Zeile
+input bool   Show_DbTrades = true;                    // [8EMA] Zeile "offene Trades / Risiko" einblenden?
+input string Text_DbTradesLabel = "-Offene Trades:";  // [8EMA] Beschriftung offene Trades
+input string Text_DbRiskLabel   = " | -Risiko:";      // [8EMA] Beschriftung Risiko
+input color  Color_DbTrades = clrWhite;               // [8EMA] Farbe der Trades-Zeile
+input int    Size_DbTrades = 8;                       // [8EMA] Schriftgroesse der Trades-Zeile
+input bool   Show_DbEquity = true;                    // [8EMA] Equity-Zeile einblenden?
+input string Text_DbEquityLabel = "-Equity:";         // [8EMA] Beschriftung Equity
+input string Text_DbFreeMarginLabel = " | -Frei:";    // [8EMA] Beschriftung freie Margin
+input color  Color_DbEquity = clrWhite;               // [8EMA] Farbe der Equity-Zeile
+input int    Size_DbEquity = 8;                       // [8EMA] Schriftgroesse der Equity-Zeile
+input bool   Show_DbStatus = true;                    // [8EMA] Status-Zeile (Ablehnungsgrund) einblenden?
+input string Text_DbStatusLabel = "-Status:";         // [8EMA] Beschriftung Status
+input string Text_DbStatusReady = "bereit";           // [8EMA] Text wenn nichts blockiert
+input color  Color_DbStatusOk    = clrLime;           // [8EMA] Farbe wenn bereit
+input color  Color_DbStatusBlock = clrOrange;         // [8EMA] Farbe wenn etwas blockiert
+input int    Size_DbStatus = 8;                       // [8EMA] Schriftgroesse der Status-Zeile
 
-input bool   Show_DbEquity = true;                    // [8EMA-ZEILE] Equity/Floating-Zeile einblenden?
-input string Text_DbEquityLabel   = "-Equity:";       // [8EMA-ZEILE] Beschriftung Equity
-input string Text_DbFloatingLabel = " | -Floating:";  // [8EMA-ZEILE] Beschriftung Floating
-input color  Color_DbEquity        = clrWhite;        // [8EMA-ZEILE] Farbe des Equity-Werts
-input color  Color_DbFloatingPlus  = clrLime;         // [8EMA-ZEILE] Farbe Floating im Plus
-input color  Color_DbFloatingMinus = clrRed;          // [8EMA-ZEILE] Farbe Floating im Minus
-input int    Size_DbEquity = 8;                       // [8EMA-ZEILE] Schriftgroesse der Equity-Zeile
-
-input bool   Show_DbDailyPL = true;                   // [8EMA-ZEILE] Tages-P/L-Zeile einblenden?
-input string Text_DbDailyPLLabel = "-Tages-P/L:";     // [8EMA-ZEILE] Beschriftung Tages-P/L
-input color  Color_DbDailyPlus  = clrLime;            // [8EMA-ZEILE] Farbe Tages-P/L im Plus
-input color  Color_DbDailyMinus = clrRed;             // [8EMA-ZEILE] Farbe Tages-P/L im Minus
-input int    Size_DbDailyPL = 8;                      // [8EMA-ZEILE] Schriftgroesse der Tages-P/L-Zeile
-
-input bool   Show_DbStatus = true;                    // [8EMA-ZEILE] Status-Zeile (Ablehnungsgrund) einblenden?
-input string Text_DbStatusLabel = "-Status:";         // [8EMA-ZEILE] Beschriftung Status
-input string Text_DbStatusReady = "bereit";           // [8EMA-ZEILE] Text wenn nichts blockiert
-input color  Color_DbStatusOk    = clrLime;           // [8EMA-ZEILE] Farbe wenn bereit
-input color  Color_DbStatusBlock = clrOrange;         // [8EMA-ZEILE] Farbe wenn etwas blockiert
-input int    Size_DbStatus = 8;                       // [8EMA-ZEILE] Schriftgroesse der Status-Zeile
-
-input string Note_DbMatrix = "  ===== 37. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
-input bool   Show_DashboardSep2 = true;                                 // [MATRIX] Trennlinie vor der Matrix?
-input string Text_DashboardSep2 = "-----------------------------";      // [MATRIX] Trennlinie vor der Matrix
-input color  Color_DashboardSep2 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
-input int    Size_DashboardSep2 = 8;                                    // [MATRIX] Schriftgroesse dieser Trennlinie
+input string Note_DbMatrix = "  ===== 43. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
+input bool   Show_DashboardSep3 = true;                                 // [MATRIX] Trennlinie vor der Matrix?
+input string Text_DashboardSep3 = "-----------------------------";      // [MATRIX] Trennlinie vor der Matrix
+input color  Color_DashboardSep3 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
+input int    Size_DashboardSep3 = 8;                                    // [MATRIX] Schriftgroesse dieser Trennlinie
 input bool   Show_DbMatrix = true;                    // [MATRIX] Timeframe-Matrix einblenden?
 input string Text_DbMatrixHead = "-TF------Struktur--EMA8--Gesamt";     // [MATRIX] Kopfzeile der Matrix
 input color  Color_DbMatrixHead = clrSilver;          // [MATRIX] Farbe der Kopfzeile
 input int    Size_DbMatrix = 8;                       // [MATRIX] Schriftgroesse der Matrix
 input string Text_DbMatrixSyntheticMark = "*";        // [MATRIX] Zeichen hinter synthetischen Timeframes
-input bool   Show_DbAlignSummary = true;              // [MATRIX] Zusammenfassungszeile "Aligned x / min. y"?
+input bool   Show_DbAlignSummary = true;              // [MATRIX] Zusammenfassungszeile einblenden?
 input string Text_DbAlignLabel = "-Aligned:";         // [MATRIX] Beschriftung der Zusammenfassung
 input string Text_DbAlignMinLabel = " / min. ";       // [MATRIX] Trennzeichen vor dem Mindestwert
 input string Text_DbAlignLong  = "  ->  LONG erlaubt";  // [MATRIX] Text wenn Long erlaubt ist
@@ -1026,32 +1220,24 @@ input string Text_DbAlignNone  = "  ->  kein Einstieg"; // [MATRIX] Text wenn ni
 input color  Color_DbAlign = clrWhite;                // [MATRIX] Farbe der Zusammenfassung
 input int    Size_DbAlign = 8;                        // [MATRIX] Schriftgroesse der Zusammenfassung
 
-input string Note_DbStats = "  ===== 38. DASHBOARD - STATISTIK =====  "; // ------------------------------
-input bool   Show_DashboardSep3 = true;                                 // [STATISTIK] Trennlinie vor der Statistik?
-input string Text_DashboardSep3 = "-----------------------------";      // [STATISTIK] Trennlinie vor der Statistik
-input color  Color_DashboardSep3 = clrDimGray;                          // [STATISTIK] Farbe dieser Trennlinie
-input int    Size_DashboardSep3 = 8;                                    // [STATISTIK] Schriftgroesse dieser Trennlinie
-input bool   Show_DbStats = true;                     // [STATISTIK] Statistik-Block einblenden?
-input int    StatsRefreshSec = 5;                     // [STATISTIK] Aktualisierung der Historie in Sekunden
-input string Text_DbStTradesLabel = "-Trades:";       // [STATISTIK] Beschriftung Trades gesamt
-input string Text_DbStTodayLabel  = " | -heute:";     // [STATISTIK] Beschriftung Trades heute
-input string Text_DbStWinLabel    = "-Gewinner:";     // [STATISTIK] Beschriftung Gewinner
-input string Text_DbStLossLabel   = " | -Verlierer:"; // [STATISTIK] Beschriftung Verlierer
-input string Text_DbStWinrateLabel= "-Winrate:";      // [STATISTIK] Beschriftung Winrate
-input string Text_DbStWinrateUnit = "%";              // [STATISTIK] Einheit hinter der Winrate
-input string Text_DbStPfLabel     = " | -Profit Factor:"; // [STATISTIK] Beschriftung Profit Factor
-input string Text_DbStPlTodayLabel= "-P/L heute:";    // [STATISTIK] Beschriftung P/L heute
-input string Text_DbStPlTotalLabel= " | -gesamt:";    // [STATISTIK] Beschriftung P/L gesamt
-input string Text_DbStBestLabel   = "-Bester:";       // [STATISTIK] Beschriftung bester Trade
-input string Text_DbStWorstLabel  = " | -Schlechtester:"; // [STATISTIK] Beschriftung schlechtester Trade
-input string Text_DbStDdLabel     = "-Max. Drawdown:";// [STATISTIK] Beschriftung maximaler Drawdown
-input color  Color_DbStatsLabel = clrWhite;           // [STATISTIK] Farbe der Beschriftungen
-input color  Color_DbStatsPlus  = clrLime;            // [STATISTIK] Farbe positiver Werte
-input color  Color_DbStatsMinus = clrRed;             // [STATISTIK] Farbe negativer Werte
-input int    Size_DbStats = 8;                        // [STATISTIK] Schriftgroesse des Statistik-Blocks
-input string Text_DashboardCurrency = "-$";           // [STATISTIK] Waehrungszeichen hinter Geldwerten
+input string Note_DbTotal = "  ===== 44. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
+input bool   Show_DashboardSep4 = true;                                 // [GESAMT] Trennlinie vor der Gesamt-Statistik?
+input string Text_DashboardSep4 = "-----------------------------";      // [GESAMT] Trennlinie vor der Gesamt-Statistik
+input color  Color_DashboardSep4 = clrDimGray;                          // [GESAMT] Farbe dieser Trennlinie
+input int    Size_DashboardSep4 = 8;                                    // [GESAMT] Schriftgroesse dieser Trennlinie
+input bool   Show_DbTotalStats = true;                // [GESAMT] Gesamt-Statistik einblenden? (Historie, nicht nur heute)
+input int    StatsRefreshSec = 5;                     // [GESAMT] Aktualisierung der Historie in Sekunden
+input string Text_DbStPfLabel     = "-Profit Factor:";// [GESAMT] Beschriftung Profit Factor
+input string Text_DbStPlTotalLabel= " | -P/L gesamt:";// [GESAMT] Beschriftung P/L gesamt
+input string Text_DbStBestLabel   = "-Bester:";       // [GESAMT] Beschriftung bester Trade
+input string Text_DbStWorstLabel  = " | -Schlechtester:"; // [GESAMT] Beschriftung schlechtester Trade
+input string Text_DbStDdLabel     = "-Max. DD (Equity):"; // [GESAMT] Beschriftung maximaler Equity-Drawdown
+input color  Color_DbStatsLabel = clrWhite;           // [GESAMT] Farbe der Beschriftungen
+input color  Color_DbStatsPlus  = clrLime;            // [GESAMT] Farbe positiver Werte
+input color  Color_DbStatsMinus = clrRed;             // [GESAMT] Farbe negativer Werte
+input int    Size_DbStats = 8;                        // [GESAMT] Schriftgroesse
 
-input string Note_DbOffsets = "  ===== 39. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
+input string Note_DbOffsets = "  ===== 45. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
 input int    DB_LineHeight        = 17;   // [OFFSET] Zeilenhoehe des Dashboards
 input int    DateValueOffset      = 60;   // [OFFSET] Datum-Wert
 input int    TimeLabelOffset      = 150;  // [OFFSET] Zeit-Beschriftung
@@ -1062,31 +1248,56 @@ input int    CurrencyValueOffset  = 225;  // [OFFSET] Currency-Wert
 input int    BalanceValueOffset   = 60;   // [OFFSET] Balance-Wert
 input int    LeverageLabelOffset  = 150;  // [OFFSET] Leverage-Beschriftung
 input int    LeverageValueOffset  = 225;  // [OFFSET] Leverage-Wert
-input int    TradeValueOffset     = 50;   // [OFFSET] Handel-Zustand (An/Aus)
-input int    StrictLabelOffset    = 90;   // [OFFSET] Strict-Mode-Beschriftung
-input int    StrictValueOffset    = 175;  // [OFFSET] Strict-Mode-Wert
+input int    TradeValueOffset     = 50;   // [OFFSET] Handel-Zustand (On/Off)
+input int    ModeLabelOffset      = 70;   // [OFFSET] Modus-Label
+input int    SuffixValueOffset    = 40;   // [OFFSET] Suffix-Wert
+input int    StrictLabelOffset    = 105;  // [OFFSET] Strict-Mode-Beschriftung
+input int    StrictValueOffset    = 190;  // [OFFSET] Strict-Mode-Wert
 input int    TSLabelOffset        = 115;  // [OFFSET] TS-Label in der BE/TS-Zeile
+input int    StatsProfitOffset    = 215;  // [OFFSET] Profit-Wert in der Trade-Stats-Zeile
+input int    BERRLabelOffset      = 90;   // [OFFSET] BE-RR-Label
+input int    ORRLabelOffset       = 170;  // [OFFSET] O.-RR-Label
+input int    FloatingValueOffset  = 55;   // [OFFSET] Floating-Wert
+input int    BuyLabelOffset       = 115;  // [OFFSET] Buy-Label
+input int    BuyValueOffset       = 140;  // [OFFSET] Buy-Wert
+input int    SellLabelOffset      = 200;  // [OFFSET] Sell-Label
+input int    SellValueOffset      = 225;  // [OFFSET] Sell-Wert
+input int    EstLossValueOffset   = 55;   // [OFFSET] Est.Loss-Geldwert
+input int    EstLossPctLabelOffset= 135;  // [OFFSET] Est.Loss-Prozent-Label
+input int    EstLossPctValueOffset= 165;  // [OFFSET] Est.Loss-Prozent-Wert
+input int    EstProfitValueOffset = 55;   // [OFFSET] Est.Profit-Geldwert
+input int    EstProfitPctLabelOffset = 135; // [OFFSET] Est.Profit-Prozent-Label
+input int    EstProfitPctValueOffset = 165; // [OFFSET] Est.Profit-Prozent-Wert
 input int    TradesValueOffset    = 95;   // [OFFSET] Wert "offene Trades"
-input int    RiskLabelOffset      = 120;  // [OFFSET] Risiko-Beschriftung
-input int    RiskValueOffset      = 175;  // [OFFSET] Risiko-Wert
+input int    RiskLabelOffset      = 130;  // [OFFSET] Risiko-Beschriftung
+input int    RiskValueOffset      = 185;  // [OFFSET] Risiko-Wert
 input int    EquityValueOffset    = 55;   // [OFFSET] Equity-Wert
-input int    FloatingLabelOffset  = 130;  // [OFFSET] Floating-Beschriftung
-input int    FloatingValueOffset  = 200;  // [OFFSET] Floating-Wert
-input int    DailyPLValueOffset   = 80;   // [OFFSET] Tages-P/L-Wert
+input int    FreeMarginLabelOffset= 140;  // [OFFSET] Beschriftung freie Margin
+input int    FreeMarginValueOffset= 185;  // [OFFSET] Wert freie Margin
 input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
-input int    StatsValueOffset     = 130;  // [OFFSET] rechte Spalte im Statistik-Block
+input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
+input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
 
-input string Note_DbDecimals = "  ===== 40. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
+input string Note_DbDecimals = "  ===== 46. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
 input int    Dashboard_Balance_Decimals = 2;  // [DEZIMAL] Balance
-input int    Dashboard_SLTP_Decimals    = 0;  // [DEZIMAL] SL-/TP-Pips in der Symbol-Zeile
-input int    Dashboard_Pips_Decimals    = 1;  // [DEZIMAL] Pip-Werte (Spread, ATR, Abstand)
-input int    Dashboard_Money_Decimals   = 2;  // [DEZIMAL] Geldwerte
-input int    Dashboard_Pct_Decimals     = 2;  // [DEZIMAL] Prozentwerte
+input int    Dashboard_SLTP_Decimals    = 0;  // [DEZIMAL] SL-/TP-Pips in der Slot-Zeile und auf dem [SET]-Button
+input int    Dashboard_Pips_Decimals    = 1;  // [DEZIMAL] Pip-Werte (EMA-Abstand)
 input int    Dashboard_Price_Decimals   = -1; // [DEZIMAL] Kurswerte (-1 = Nachkommastellen des Symbols)
+input int    Dashboard_Dchange_Decimals = 2;  // [DEZIMAL] Tagesveraenderung
+input int    Dashboard_YDRange_Decimals = 0;  // [DEZIMAL] Gestern-Range
+input int    Dashboard_DRange_Decimals  = 0;  // [DEZIMAL] Heute-Range
+input int    Dashboard_Winrate_Decimals = 2;  // [DEZIMAL] Winrate
+input int    Dashboard_RR_Decimals      = 2;  // [DEZIMAL] BE-RR und O.-RR
+input int    Dashboard_DD_Decimals      = 0;  // [DEZIMAL] Drawdown
+input int    Dashboard_Float_Decimals   = 2;  // [DEZIMAL] Floating, Buy, Sell
+input int    Dashboard_EstSlot_Decimals = 2;  // [DEZIMAL] Est.Loss und Est.Profit
+input int    Dashboard_Money_Decimals   = 2;  // [DEZIMAL] uebrige Geldwerte
+input int    Dashboard_Pct_Decimals     = 2;  // [DEZIMAL] Prozentwerte
+input int    Dashboard_SlotProfit_Decimals = 2; // [DEZIMAL] Profit in der Trade-Stats-Zeile
 
-input string Note_Popup = "  ===== 41. START-POPUPS =====  "; // ------------------------------
+input string Note_Popup = "  ===== 47. START-POPUPS =====  "; // ------------------------------
 input bool   Show_PopupMessage1 = false;                 // [POPUP] Meldung 1 beim Start zeigen?
-input string PopupMessage1_Title = "8EMATC EA BITCOIN";         // [POPUP] Titel der Meldung 1
+input string PopupMessage1_Title = "8EMATC EA UNIVERSAL";         // [POPUP] Titel der Meldung 1
 input string PopupMessage1_Text  = "EA gestartet.";      // [POPUP] Text der Meldung 1
 input ENUM_POPUP_STYLE PopupMessage1_Style = POPUP_ALERT;// [POPUP] Art der Meldung 1
 input bool   PopupMessage1_ShowOnTFChange = false;       // [POPUP] auch nach einem Timeframe-Wechsel zeigen?
@@ -1151,7 +1362,7 @@ int      g_dayOfYear      = -1;
 double   g_dayStartEquity = 0.0;
 bool     g_dayBlocked     = false;
 
-//--- Statistik -----------------------------------------------------
+//--- Gesamt-Statistik ueber die ganze Historie ---------------------
 datetime g_statsLast   = 0;
 int      g_stTotal     = 0;
 int      g_stWins      = 0;
@@ -1161,12 +1372,42 @@ double   g_stGrossWin  = 0.0;
 double   g_stGrossLoss = 0.0;
 double   g_stBest      = 0.0;
 double   g_stWorst     = 0.0;
-int      g_stToday     = 0;
-int      g_stTodayWins = 0;
-double   g_stTodayPl   = 0.0;
-double   g_stFloating  = 0.0;
 double   g_stPeakEquity= 0.0;
 double   g_stMaxDd     = 0.0;
+
+//--- Kennzahlen des HEUTIGEN Tages (Manager-Block im Dashboard) ----
+int      g_DailyTrades = 0;
+int      g_DailyWins   = 0;
+int      g_DailyLosses = 0;
+double   g_DailyProfit = 0.0;
+
+//--- Spread-Mitschrift, wird zu jedem Tageswechsel zurueckgesetzt --
+int      g_CurrentSpread  = 0;
+int      g_MinSpread      = 999999;
+int      g_MaxSpread      = 0;
+double   g_SumSpread      = 0.0;
+int      g_SpreadCount    = 0;
+datetime g_LastSpreadReset= 0;
+
+//--- Drawdown der heutigen Gewinn-Trades ---------------------------
+double   g_MinDrawdown    = 0.0;
+double   g_AvgDrawdown    = 0.0;
+double   g_MaxDrawdown    = 0.0;
+datetime g_LastDrawdownCalc = 0;
+
+//--- Schwebender Gewinn, getrennt nach Buy und Sell ----------------
+double   g_FloatingMoney     = 0.0;
+double   g_FloatingPips      = 0.0;
+double   g_FloatingMoneyBuy  = 0.0;
+double   g_FloatingMoneySell = 0.0;
+double   g_FloatingPipsBuy   = 0.0;
+double   g_FloatingPipsSell  = 0.0;
+
+//--- Was kostet es, wenn alle SL treffen - was bringt es bei allen TP
+double   g_EstLossMoney   = 0.0;
+double   g_EstProfitMoney = 0.0;
+double   g_EstLossPips    = 0.0;
+double   g_EstProfitPips  = 0.0;
 
 //--- Dashboard / Buttons -------------------------------------------
 bool     g_Minimized     = false;
@@ -1189,6 +1430,10 @@ bool     g_TimerOK       = false;
 //--- ATR-Cache -----------------------------------------------------
 double   g_AtrPriceCache = 0.0;
 double   g_AtrPipsCache  = 0.0;
+
+//--- Vom [SET]-Button eingefrorener SL in Pips. Solange er ueber 0
+//--- steht, hat er Vorrang vor dem ATR-SL-Modus.
+double   g_AtrSLOverride = 0.0;
 
 //--- Positions-Tracking (aus dem Manager) --------------------------
 //--- g_trkR       : 1 R in Pips, beim ersten Erfassen eingefroren
@@ -2686,6 +2931,10 @@ double ATRSL_StageBasisPips(const double frozenAtrPips)
 
 double GetEffectiveInitialSLPipsEx(const double atrFrozenPips)
   {
+   //--- Der [SET]-Button im Dashboard schlaegt alles: solange ein Wert
+   //--- uebernommen ist, gilt er, und der ATR-SL-Modus schweigt.
+   if(g_AtrSLOverride > 0.0) return(g_AtrSLOverride);
+
    if(ATRSL_Mode != ATRSL_OFF)
      {
       double d = ATRSL_DistancePips(atrFrozenPips);
@@ -3770,7 +4019,7 @@ void ManagePositions()
 //+------------------------------------------------------------------+
 //| ####################################################################
 //| #                                                                  #
-//| #   TAGESWECHSEL UND STATISTIK                                     #
+//| #   TAGESWECHSEL, KENNZAHLEN UND STATISTIK                         #
 //| #                                                                  #
 //| ####################################################################
 //+------------------------------------------------------------------+
@@ -3799,6 +4048,178 @@ void CheckNewDay()
      }
   }
 
+//--- Trades des HEUTIGEN Tages. Genau wie im Manager: was heute
+//--- geschlossen wurde, zaehlt - alles davor nicht.
+void CountDailyTrades()
+  {
+   g_DailyTrades = 0; g_DailyWins = 0; g_DailyLosses = 0; g_DailyProfit = 0.0;
+   datetime todayStart = StringToTime(TimeToString(TimeCurrent(), TIME_DATE));
+
+   for(int i = 0; i < OrdersHistoryTotal(); i++)
+     {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY)) continue;
+      if(OrderType() != OP_BUY && OrderType() != OP_SELL) continue;
+      if(OrderSymbol() != _Symbol)                        continue;
+      if(OrderCloseTime() < todayStart)                   continue;
+      if(!ManageForeignTrades && OrderMagicNumber() != InpMagic) continue;
+
+      double profit = OrderProfit() + OrderSwap() + OrderCommission();
+      g_DailyTrades++;
+      g_DailyProfit += profit;
+      if(profit > 0.0)      g_DailyWins++;
+      else if(profit < 0.0) g_DailyLosses++;
+     }
+  }
+
+//--- Drawdown der heutigen GEWINN-Trades: wie weit lief die Position ins
+//--- Minus, bevor sie im Plus geschlossen wurde. Das ist die Zahl, an der
+//--- man sieht, ob der SL zu eng sitzt.
+void CalculateDrawdown()
+  {
+   if(!Show_DashboardDrawdown) return;
+   if(TimeCurrent() - g_LastDrawdownCalc < Drawdown_CalcInterval) return;
+
+   g_MinDrawdown = 999999.0; g_AvgDrawdown = 0.0; g_MaxDrawdown = 0.0;
+   double sumDD = 0.0; int winCount = 0;
+   datetime todayStart = StringToTime(TimeToString(TimeCurrent(), TIME_DATE));
+
+   double tickValue = MarketInfo(_Symbol, MODE_TICKVALUE);
+   double tickSize  = MarketInfo(_Symbol, MODE_TICKSIZE);
+   double pipSize   = GetPipSize();
+   if(tickValue <= 0.0 || tickSize <= 0.0 || pipSize <= 0.0) { g_LastDrawdownCalc = TimeCurrent(); return; }
+
+   for(int i = 0; i < OrdersHistoryTotal(); i++)
+     {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY)) continue;
+      if(OrderType() != OP_BUY && OrderType() != OP_SELL) continue;
+      if(OrderSymbol() != _Symbol)                        continue;
+      if(OrderCloseTime() < todayStart)                   continue;
+      if(!ManageForeignTrades && OrderMagicNumber() != InpMagic) continue;
+
+      double profit = OrderProfit() + OrderSwap() + OrderCommission();
+      if(profit <= 0.0) continue;
+
+      datetime openTime = OrderOpenTime(), closeTime = OrderCloseTime();
+      double   openPrice = OrderOpenPrice(), lots = OrderLots();
+      int      otype = OrderType();
+
+      int startBar = iBarShift(_Symbol, Drawdown_Timeframe, openTime,  false);
+      int endBar   = iBarShift(_Symbol, Drawdown_Timeframe, closeTime, false);
+      if(startBar < 0 || endBar < 0) continue;
+
+      double maxDDMoney = 0.0, maxDDPips = 0.0;
+      for(int bar = startBar; bar >= endBar; bar--)
+        {
+         double barPrice = (otype == OP_BUY) ? iLow(_Symbol, Drawdown_Timeframe, bar)
+                                             : iHigh(_Symbol, Drawdown_Timeframe, bar);
+         double diff = (otype == OP_BUY) ? (openPrice - barPrice) : (barPrice - openPrice);
+         if(diff > 0.0)
+           {
+            double dm = (diff / tickSize) * tickValue * lots;
+            if(dm > maxDDMoney) { maxDDMoney = dm; maxDDPips = diff / pipSize; }
+           }
+        }
+
+      double maxDD = Drawdown_ShowInPips ? maxDDPips : maxDDMoney;
+      sumDD += maxDD; winCount++;
+      if(maxDD < g_MinDrawdown) g_MinDrawdown = maxDD;
+      if(maxDD > g_MaxDrawdown) g_MaxDrawdown = maxDD;
+     }
+
+   if(winCount > 0) g_AvgDrawdown = sumDD / winCount;
+   else             { g_MinDrawdown = 0.0; g_MaxDrawdown = 0.0; }
+   g_LastDrawdownCalc = TimeCurrent();
+  }
+
+//--- Was kostet es, wenn ALLE offenen SL treffen - und was bringt es,
+//--- wenn alle TP treffen. Beides in Geld und in Pips.
+void CalculateEstimatedLossProfit()
+  {
+   g_EstLossMoney = 0.0; g_EstProfitMoney = 0.0;
+   g_EstLossPips  = 0.0; g_EstProfitPips  = 0.0;
+
+   double pip       = GetPipSize();
+   double tickValue = MarketInfo(_Symbol, MODE_TICKVALUE);
+   double tickSize  = MarketInfo(_Symbol, MODE_TICKSIZE);
+   if(pip <= 0.0 || tickValue <= 0.0 || tickSize <= 0.0) return;
+
+   for(int j = 0; j < OrdersTotal(); j++)
+     {
+      if(!OrderSelect(j, SELECT_BY_POS, MODE_TRADES)) continue;
+      if(!OrderIsOurs()) continue;
+
+      double sl = OrderStopLoss(), tp = OrderTakeProfit();
+      double open = OrderOpenPrice(), lots = OrderLots();
+      int    otype = OrderType();
+
+      if(sl > 0.0)
+        {
+         double pd = (otype == OP_BUY) ? (open - sl) : (sl - open);
+         if(pd > 0.0) { g_EstLossMoney -= (pd / tickSize) * tickValue * lots; g_EstLossPips -= pd / pip; }
+        }
+      if(tp > 0.0)
+        {
+         double pd2 = (otype == OP_BUY) ? (tp - open) : (open - tp);
+         if(pd2 > 0.0) { g_EstProfitMoney += (pd2 / tickSize) * tickValue * lots; g_EstProfitPips += pd2 / pip; }
+        }
+     }
+  }
+
+void CalculateFloating()
+  {
+   g_FloatingMoney = 0.0; g_FloatingPips = 0.0;
+   g_FloatingMoneyBuy = 0.0; g_FloatingMoneySell = 0.0;
+   g_FloatingPipsBuy  = 0.0; g_FloatingPipsSell  = 0.0;
+
+   double pip = GetPipSize();
+
+   for(int j = 0; j < OrdersTotal(); j++)
+     {
+      if(!OrderSelect(j, SELECT_BY_POS, MODE_TRADES)) continue;
+      if(!OrderIsOurs()) continue;
+
+      double profit = OrderProfit() + OrderSwap() + OrderCommission();
+      g_FloatingMoney += profit;
+      if(pip <= 0.0) continue;
+
+      double open  = OrderOpenPrice();
+      double price = (OrderType() == OP_BUY) ? MarketInfo(_Symbol, MODE_BID) : MarketInfo(_Symbol, MODE_ASK);
+      double pips  = (OrderType() == OP_BUY) ? (price - open) / pip : (open - price) / pip;
+      g_FloatingPips += pips;
+
+      if(OrderType() == OP_BUY) { g_FloatingMoneyBuy  += profit; g_FloatingPipsBuy  += pips; }
+      else                      { g_FloatingMoneySell += profit; g_FloatingPipsSell += pips; }
+     }
+  }
+
+//--- Spread mitschreiben: aktuell, kleinster, groesster, Durchschnitt.
+//--- Wird zu jedem Tageswechsel zurueckgesetzt.
+void TrackSpreads()
+  {
+   datetime todayStart = StringToTime(TimeToString(TimeCurrent(), TIME_DATE));
+   if(todayStart != g_LastSpreadReset)
+     {
+      g_MinSpread = 999999; g_MaxSpread = 0; g_SumSpread = 0.0; g_SpreadCount = 0;
+      g_LastSpreadReset = todayStart;
+     }
+
+   int spread = (int)MarketInfo(_Symbol, MODE_SPREAD);
+   if(spread <= 0) return;
+
+   g_CurrentSpread = spread;
+   if(spread < g_MinSpread) g_MinSpread = spread;
+   if(spread > g_MaxSpread) g_MaxSpread = spread;
+   g_SumSpread += spread;
+   g_SpreadCount++;
+  }
+
+int GetAvgSpread()
+  {
+   if(g_SpreadCount == 0) return(0);
+   return((int)(g_SumSpread / g_SpreadCount));
+  }
+
+//--- Gesamt-Historie (nicht nur heute) fuer den unteren Statistik-Block.
 void RefreshStats(const bool force)
   {
    if(!force && TimeCurrent() - g_statsLast < StatsRefreshSec) return;
@@ -3807,10 +4228,6 @@ void RefreshStats(const bool force)
    g_stTotal = 0; g_stWins = 0; g_stLosses = 0;
    g_stPl = 0.0; g_stGrossWin = 0.0; g_stGrossLoss = 0.0;
    g_stBest = 0.0; g_stWorst = 0.0;
-   g_stToday = 0; g_stTodayWins = 0; g_stTodayPl = 0.0;
-   g_stFloating = 0.0;
-
-   datetime dayStart = iTime(_Symbol, PERIOD_D1, 0);
 
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
@@ -3828,20 +4245,6 @@ void RefreshStats(const bool force)
 
       if(pl > g_stBest)  g_stBest  = pl;
       if(pl < g_stWorst) g_stWorst = pl;
-
-      if(OrderCloseTime() >= dayStart)
-        {
-         g_stToday++;
-         g_stTodayPl += pl;
-         if(pl >= 0.0) g_stTodayWins++;
-        }
-     }
-
-   for(int j = OrdersTotal() - 1; j >= 0; j--)
-     {
-      if(!OrderSelect(j, SELECT_BY_POS, MODE_TRADES)) continue;
-      if(!OrderIsOurs()) continue;
-      g_stFloating += OrderProfit() + OrderSwap() + OrderCommission();
      }
   }
 
@@ -3849,6 +4252,8 @@ void RefreshStats(const bool force)
 //| ####################################################################
 //| #                                                                  #
 //| #   DASHBOARD                                                      #
+//| #                                                                  #
+//| #   Oben 1:1 der SL/TP-Manager, darunter der 8-EMA-Block.          #
 //| #                                                                  #
 //| ####################################################################
 //+------------------------------------------------------------------+
@@ -3913,9 +4318,45 @@ string ColorModeText()
    return("?");
   }
 
+//--- Broker-Zusatz am Symbolnamen erkennen (".m", "#", "pro" ...).
+//--- Das ist die Zeile, die im Manager "Suffix" heisst.
+string SymbolSuffix()
+  {
+   string s = _Symbol;
+   int len = StringLen(s);
+   if(len <= 6) return("");
+   //--- Die ersten sechs Zeichen sind der Basisname, alles danach ist Zusatz.
+   return(StringSubstr(s, 6));
+  }
+
 //+------------------------------------------------------------------+
 //| Objekt-Helfer                                                    |
 //+------------------------------------------------------------------+
+int DashboardMaxChars()
+  {
+   int m = Dashboard_MaxChars;
+   if(m < 10) m = 10;
+   if(m > 63) m = 63;
+   return(m);
+  }
+
+void WarnIfTooLong(const string what, const string text)
+  {
+   if(!Dashboard_WarnTooLong) return;
+   if(StringLen(text) <= DashboardMaxChars()) return;
+   Print("DASHBOARD: ", what, " ist ", StringLen(text), " Zeichen lang - MT4 zeigt nur ",
+         DashboardMaxChars(), ". Dashboard_AutoWrap einschalten oder Texte kuerzen.");
+  }
+
+//--- Pixelbreite eines Textes in der Dashboard-Schrift.
+int DashboardTextWidth(const string text, const int fontSize)
+  {
+   uint w = 0, h = 0;
+   TextSetFont("Arial Bold", -fontSize * 10);
+   if(!TextGetSize(text, w, h)) return((int)(StringLen(text) * fontSize * 0.62));
+   return((int)w);
+  }
+
 void SetLabel(const string key, const int x, const int y, const string text,
               const color clr, const int fs)
   {
@@ -4090,6 +4531,106 @@ void UpdateButtons()
   }
 
 //+------------------------------------------------------------------+
+//| ATR-Zeile mit [SET]-Button                                        |
+//| Der Button friert den aktuellen ATR als festen SL ein. Nochmal    |
+//| geklickt gibt er ihn wieder frei.                                 |
+//+------------------------------------------------------------------+
+void ATR_UpdateLine()
+  {
+   if(!Show_DashboardATR) return;
+
+   double atrPrice = ATR_GetPrice();
+   double pipSize  = GetPipSize();
+   double atrPips  = (pipSize > 0.0) ? atrPrice / pipSize : 0.0;
+
+   double recSL = atrPips * ATR_Multiplier;
+   int    mode  = (int)ATRSL_Mode;
+   if(ATR_SLValue_FollowMode && mode != (int)ATRSL_OFF)
+     {
+      double d = ATRSL_DistancePips(0.0);
+      if(d > 0.0) recSL = d;
+     }
+
+   //--- Zweiter Wert = dieselbe Spanne, nur in der KURSwaehrung statt in Pips.
+   //--- Bewusst kein Positions-Gewinn, sondern reine Kursdifferenz.
+   double atrMoney    = atrPrice;
+   double recSLMoney  = recSL * pipSize;
+
+   string line = Text_DashboardATRLabel + "-(" + ATR_TfToString((int)ATR_Timeframe) + "/" +
+                 IntegerToString(ATR_Period) + "): ";
+   if(ATR_Show_Value1)
+     {
+      line += DoubleToString(ATR_Value1_InPips ? atrPips : atrMoney, ATR_Decimals1);
+      if(ATR_Show_Unit1) line += (ATR_Value1_InPips ? ATR_Unit1_Pips : ATR_Unit1_Money);
+     }
+   if(ATR_Show_Value2)
+     {
+      line += Text_DashboardATRSep + DoubleToString(ATR_Value2_InPips ? atrPips : atrMoney, ATR_Decimals2);
+      if(ATR_Show_Unit2) line += (ATR_Value2_InPips ? ATR_Unit2_Pips : ATR_Unit2_Money);
+     }
+   if(ATR_Show_Value3)
+     {
+      line += Text_DashboardATRSLLabel + " " + DoubleToString(ATR_Value3_InPips ? recSL : recSLMoney, ATR_Decimals3);
+      if(ATR_Show_Unit3) line += (ATR_Value3_InPips ? ATR_Unit3_Pips : ATR_Unit3_Money);
+     }
+
+   color lineCol = Color_DashboardATR;
+   string modeLine = "";
+   if(Show_DashboardATRSLMode)
+     {
+      string amTx = Text_ATRSLMode_Off;
+      if(mode == (int)ATRSL_ENTRY_OPEN)      amTx = Text_ATRSLMode_Open;
+      else if(mode == (int)ATRSL_ENTRY_LIVE) amTx = Text_ATRSLMode_Live;
+      else if(mode == (int)ATRSL_PRICE_LIVE) amTx = Text_ATRSLMode_Price;
+      modeLine = Text_DashboardATRSLMode + amTx;
+      //--- eigenes Label: die ATR-Zeile bleibt kurz und wird nicht abgeschnitten
+      if(!ATRSL_Mode_OwnLabel) line += modeLine;
+      if(mode != (int)ATRSL_OFF) lineCol = Color_DashboardATRSLOn;
+     }
+
+   SetText("ATRMODE", (Show_DashboardATRSLMode && ATRSL_Mode_OwnLabel) ? modeLine : "",
+           lineCol, Size_DashboardATR);
+   WarnIfTooLong("ATR-Zeile", line);
+
+   //--- Was ueber MT4s Zeichengrenze hinausgeht, laeuft in einem zweiten Label
+   //--- direkt dahinter weiter. Die Nahtstelle wird per Pixelbreite bestimmt.
+   string headPart = line, tailPart = "";
+   int maxc = DashboardMaxChars();
+   if(Dashboard_AutoWrap && StringLen(line) > maxc)
+     {
+      headPart = StringSubstr(line, 0, maxc);
+      tailPart = StringSubstr(line, maxc);
+     }
+
+   int lx = (int)ObjectGetInteger(0, DB_PREFIX + "ATR", OBJPROP_XDISTANCE);
+   int ly = (int)ObjectGetInteger(0, DB_PREFIX + "ATR", OBJPROP_YDISTANCE);
+   int headW = DashboardTextWidth(headPart, Size_DashboardATR);
+
+   if(tailPart != "")
+     {
+      ObjectSetInteger(0, DB_PREFIX + "ATROVF", OBJPROP_XDISTANCE, lx + headW);
+      ObjectSetInteger(0, DB_PREFIX + "ATROVF", OBJPROP_YDISTANCE, ly);
+     }
+   SetText("ATROVF", tailPart, lineCol, Size_DashboardATR);
+   SetText("ATR",    headPart, lineCol, Size_DashboardATR);
+
+   if(Show_DashboardATRSLMode && ATRSL_Mode_OwnLabel)
+     {
+      int mw = ATRSL_Mode_Width; if(mw < 0) mw = 0;
+      int modeX = Dashboard_X + Dashboard_Width - ATR_Button_Width - ATR_Button_RightGap - mw;
+      ObjectSetInteger(0, DB_PREFIX + "ATRMODE", OBJPROP_XDISTANCE, modeX + ATRSL_Mode_X_Offset);
+      ObjectSetInteger(0, DB_PREFIX + "ATRMODE", OBJPROP_YDISTANCE, ly + ATRSL_Mode_Y_Offset);
+     }
+
+   color btnCol = (g_AtrSLOverride > 0.0) ? Color_DashboardATRApplyOn : Color_DashboardATRApply;
+   string btnTx = Text_DashboardATRApply;
+   if(g_AtrSLOverride > 0.0)
+      btnTx = Text_DashboardATRApply + " " + DoubleToString(g_AtrSLOverride, GetDec(Dashboard_SLTP_Decimals, 0));
+   ObjectSetString (0, DB_PREFIX + "ATRBTN", OBJPROP_TEXT, btnTx);
+   ObjectSetInteger(0, DB_PREFIX + "ATRBTN", OBJPROP_BGCOLOR, btnCol);
+  }
+
+//+------------------------------------------------------------------+
 //| Dashboard aufbauen                                               |
 //+------------------------------------------------------------------+
 int DbLH() { return(DB_LineHeight > 6 ? DB_LineHeight : 6); }
@@ -4118,25 +4659,26 @@ void DrawDashboard()
 
    int r = 1;
 
+   //================= MANAGER-BLOCK ==================================
    if(Show_DashboardTitleSepTop)
       SetLabel("SEPTOP", x, y + lh * r, Text_DashboardTitleSepTop, Color_DashboardTitleSepTop, Size_DashboardTitleSepTop);
    r++;
 
    if(Show_DashboardDateTime)
      {
-      SetLabel("DATE_LBL", x,                    y + lh * r, Text_DashboardDateLabel, Color_DashboardDateLabel, Size_DashboardDateTime);
-      SetLabel("DATE_VAL", x + DateValueOffset,  y + lh * r, "",                      Color_DashboardDateValue, Size_DashboardDateTime);
-      SetLabel("TIME_LBL", x + TimeLabelOffset,  y + lh * r, Text_DashboardTimeLabel, Color_DashboardTimeLabel, Size_DashboardDateTime);
-      SetLabel("TIME_VAL", x + TimeValueOffset,  y + lh * r, "",                      Color_DashboardTimeValue, Size_DashboardDateTime);
+      SetLabel("DATE_LBL", x,                   y + lh * r, Text_DashboardDateLabel, Color_DashboardDateLabel, Size_DashboardDateTime);
+      SetLabel("DATE_VAL", x + DateValueOffset, y + lh * r, "",                      Color_DashboardDateValue, Size_DashboardDateTime);
+      SetLabel("TIME_LBL", x + TimeLabelOffset, y + lh * r, Text_DashboardTimeLabel, Color_DashboardTimeLabel, Size_DashboardDateTime);
+      SetLabel("TIME_VAL", x + TimeValueOffset, y + lh * r, "",                      Color_DashboardTimeValue, Size_DashboardDateTime);
       r++;
      }
 
    if(Show_DashboardBrokerInfo)
      {
-      SetLabel("BROKER_LBL",  x,                       y + lh * r, Text_DashboardBrokerLabel,   Color_DashboardBrokerLabel,   Size_DashboardBrokerInfo);
-      SetLabel("BROKER_VAL",  x + BrokerValueOffset,   y + lh * r, "",                          Color_DashboardBrokerValue,   Size_DashboardBrokerInfo);
-      SetLabel("CUR_LBL",     x + CurrencyLabelOffset, y + lh * r, Text_DashboardCurrencyLabel, Color_DashboardCurrencyLabel, Size_DashboardBrokerInfo);
-      SetLabel("CUR_VAL",     x + CurrencyValueOffset, y + lh * r, "",                          Color_DashboardCurrencyValue, Size_DashboardBrokerInfo);
+      SetLabel("BROKER_LBL", x,                       y + lh * r, Text_DashboardBrokerLabel,   Color_DashboardBrokerLabel,   Size_DashboardBrokerInfo);
+      SetLabel("BROKER_VAL", x + BrokerValueOffset,   y + lh * r, "",                          Color_DashboardBrokerValue,   Size_DashboardBrokerInfo);
+      SetLabel("CUR_LBL",    x + CurrencyLabelOffset, y + lh * r, Text_DashboardCurrencyLabel, Color_DashboardCurrencyLabel, Size_DashboardBrokerInfo);
+      SetLabel("CUR_VAL",    x + CurrencyValueOffset, y + lh * r, "",                          Color_DashboardCurrencyValue, Size_DashboardBrokerInfo);
       r++;
      }
 
@@ -4158,9 +4700,18 @@ void DrawDashboard()
       SetLabel("TRADE_LBL", x,                    y + lh * r, Text_DashboardTradeLabel, Color_DashboardTradeLabel, Size_DashboardTradeLabel);
       SetLabel("TRADE_VAL", x + TradeValueOffset, y + lh * r, "",                       Color_DashboardTradeOn,    Size_DashboardTradeValue);
      }
+   if(Show_DashboardMode)
+      SetLabel("MODE", x + ModeLabelOffset, y + lh * r, "", Color_DashboardMode, Size_DashboardMode);
+   r++;
+
+   if(Show_DashboardSuffix)
+     {
+      SetLabel("SUF_LBL", x,                     y + lh * r, Text_DashboardSuffixLabel, Color_DashboardSuffixLabel, Size_DashboardSuffixLabel);
+      SetLabel("SUF_VAL", x + SuffixValueOffset, y + lh * r, "",                        Color_DashboardSuffixOn,    Size_DashboardSuffixValue);
+     }
    if(Show_DashboardStrict)
      {
-      SetLabel("STRICT_LBL", x + StrictLabelOffset, y + lh * r, Text_DashboardStrictLabel, Color_DashboardStrictLabel, Size_DashboardStrictValue);
+      SetLabel("STRICT_LBL", x + StrictLabelOffset, y + lh * r, Text_DashboardStrictLabel, Color_DashboardStrictLabel, Size_DashboardStrictLabel);
       SetLabel("STRICT_VAL", x + StrictValueOffset, y + lh * r, "",                        Color_DashboardStrictOn,    Size_DashboardStrictValue);
      }
    r++;
@@ -4169,57 +4720,125 @@ void DrawDashboard()
       SetLabel("SEP1", x, y + lh * r, Text_DashboardSep1, Color_DashboardSep1, Size_DashboardSep1);
    r++;
 
-   //--- 8EMA-Block ---------------------------------------------------
-   if(Show_DbSymbol)   { SetLabel("SYM",   x, y + lh * r, "", Color_Active,        Size_DbSymbol);    r++; }
-   if(Show_DbEntryMode){ SetLabel("EMODE", x, y + lh * r, "", Color_DbEntryMode,   Size_DbEntryMode); r++; }
-   if(Show_DbTrend)
+   if(Show_DashboardSlot) { SetLabel("SLOT", x, y + lh * r, "", Color_Active, Size_DashboardSlots); r++; }
+
+   if(Show_DashboardBETS)
      {
-      SetLabel("TREND_LBL", x, y + lh * r, "", Color_DbTrendFlat, Size_DbTrend);
-      r++;
-     }
-   if(Show_DbEma)      { SetLabel("EMA",   x, y + lh * r, "", Color_DbEma,         Size_DbEma);       r++; }
-   if(Show_DbSpread)   { SetLabel("SPR",   x, y + lh * r, "", Color_DbSpreadOk,    Size_DbSpread);    r++; }
-   if(Show_DbBETS)
-     {
-      SetLabel("BE", x,                   y + lh * r, "", Color_DbBEActive, Size_DbBETS);
-      SetLabel("TS", x + TSLabelOffset,   y + lh * r, "", Color_DbTSActive, Size_DbBETS);
-      r++;
-     }
-   if(Show_DbATR)      { SetLabel("ATR",   x, y + lh * r, "", Color_DbATR,         Size_DbATR);       r++; }
-   if(Show_DbTrades)
-     {
-      SetLabel("TRD_LBL",  x,                    y + lh * r, Text_DbTradesLabel, Color_DbTrades, Size_DbTrades);
-      SetLabel("TRD_VAL",  x + TradesValueOffset,y + lh * r, "",                 Color_DbTrades, Size_DbTrades);
-      SetLabel("RISK_LBL", x + RiskLabelOffset,  y + lh * r, Text_DbRiskLabel,   Color_DbTrades, Size_DbTrades);
-      SetLabel("RISK_VAL", x + RiskValueOffset,  y + lh * r, "",                 Color_DbTrades, Size_DbTrades);
-      r++;
-     }
-   if(Show_DbEquity)
-     {
-      SetLabel("EQ_LBL",  x,                       y + lh * r, Text_DbEquityLabel,   Color_DbEquity,       Size_DbEquity);
-      SetLabel("EQ_VAL",  x + EquityValueOffset,   y + lh * r, "",                   Color_DbEquity,       Size_DbEquity);
-      SetLabel("FLT_LBL", x + FloatingLabelOffset, y + lh * r, Text_DbFloatingLabel, Color_DbEquity,       Size_DbEquity);
-      SetLabel("FLT_VAL", x + FloatingValueOffset, y + lh * r, "",                   Color_DbFloatingPlus, Size_DbEquity);
-      r++;
-     }
-   if(Show_DbDailyPL)
-     {
-      SetLabel("DPL_LBL", x,                      y + lh * r, Text_DbDailyPLLabel, Color_DbEquity,     Size_DbDailyPL);
-      SetLabel("DPL_VAL", x + DailyPLValueOffset, y + lh * r, "",                  Color_DbDailyPlus,  Size_DbDailyPL);
-      r++;
-     }
-   if(Show_DbStatus)
-     {
-      SetLabel("ST_LBL", x,                    y + lh * r, Text_DbStatusLabel, Color_DbEquity,   Size_DbStatus);
-      SetLabel("ST_VAL", x + StatusValueOffset,y + lh * r, "",                 Color_DbStatusOk, Size_DbStatus);
+      SetLabel("BE", x,                 y + lh * r, "", Color_DashboardBE_Active, Size_DashboardBE);
+      SetLabel("TS", x + TSLabelOffset, y + lh * r, "", Color_DashboardTS_Active, Size_DashboardTS);
       r++;
      }
 
-   //--- Timeframe-Matrix ---------------------------------------------
+   if(Show_DashboardPrice) { SetLabel("PRICE", x, y + lh * r, "", Color_DashboardPrice, Size_DashboardPrice); r++; }
+   if(Show_DashboardRange) { SetLabel("RANGE", x, y + lh * r, "", Color_DashboardRange, Size_DashboardRange); r++; }
+   if(Show_DashboardSpread){ SetLabel("SPR",   x, y + lh * r, "", Color_DashboardSpread, Size_DashboardSpread); r++; }
+
+   if(Show_DashboardATR)
+     {
+      SetLabel("ATR",     x, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
+      SetLabel("ATROVF",  x, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
+      int mw = ATRSL_Mode_Width; if(mw < 0) mw = 0;
+      int btnX = Dashboard_X + Dashboard_Width - ATR_Button_Width - ATR_Button_RightGap;
+      SetLabel("ATRMODE", btnX - mw, y + lh * r, "", Color_DashboardATR, Size_DashboardATR);
+      CreateBtn("ATRBTN", Text_DashboardATRApply, btnX, y + lh * r - 2, ATR_Button_Width, 14,
+                Color_DashboardATRApply, clrBlack, 7);
+      r++;
+     }
+
+   if(Show_DashboardTradeStats)
+     {
+      SetLabel("TS_LBL", x,                    y + lh * r, "", Color_DashboardTradeStats, Size_DashboardTradeStats);
+      SetLabel("TS_VAL", x + StatsProfitOffset,y + lh * r, "", Color_DashboardTradeStats, Size_DashboardTradeStats);
+      r++;
+     }
+
+   if(Show_DashboardTradeStats && Show_DashboardWinrate)
+     {
+      SetLabel("WR", x,                    y + lh * r, "", Color_DashboardWinrate, Size_DashboardWinrate);
+      SetLabel("BR", x + BERRLabelOffset,  y + lh * r, "", Color_DashboardBERR,    Size_DashboardBERR);
+      SetLabel("OR", x + ORRLabelOffset,   y + lh * r, "", Color_DashboardORR,     Size_DashboardORR);
+      r++;
+     }
+
+   if(Show_DashboardTradeStats && Show_DashboardDrawdown)
+     { SetLabel("DD", x, y + lh * r, "", Color_DashboardDrawdown, Size_DashboardDrawdown); r++; }
+
+   if(Show_DashboardFloating)
+     {
+      SetLabel("FL_LBL", x,                       y + lh * r, "", Color_DashboardFloatingLabel, Size_DashboardFloatingLabel);
+      SetLabel("FL_VAL", x + FloatingValueOffset, y + lh * r, "", FloatingColorPlus,            Size_DashboardFloatingValue);
+      if(Show_DashboardBuySellFloating)
+        {
+         SetLabel("BUY_LBL", x + BuyLabelOffset,  y + lh * r, "", Color_DashboardBuySellLabel, Size_DashboardBuySellFloating);
+         SetLabel("BUY_VAL", x + BuyValueOffset,  y + lh * r, "", BuySellColorPlus,            Size_DashboardBuySellFloating);
+         SetLabel("SEL_LBL", x + SellLabelOffset, y + lh * r, "", Color_DashboardBuySellLabel, Size_DashboardBuySellFloating);
+         SetLabel("SEL_VAL", x + SellValueOffset, y + lh * r, "", BuySellColorMinus,           Size_DashboardBuySellFloating);
+        }
+      r++;
+     }
+
+   if(Show_DashboardEstLoss)
+     {
+      SetLabel("ELL_LBL", x,                     y + lh * r, Text_DashboardEstLossLabel, Color_DashboardEstLossLabel, Size_DashboardEstLossLabel);
+      SetLabel("ELL_VAL", x + EstLossValueOffset,y + lh * r, "",                         EstLossColorMinus,           Size_DashboardEstLossValue);
+      if(Show_DashboardEstLossPct)
+        {
+         SetLabel("ELL_PCT_LBL", x + EstLossPctLabelOffset, y + lh * r, Text_DashboardEstLossPctLabel, Color_DashboardEstLossPctLabel, Size_DashboardEstLossPctLabel);
+         SetLabel("ELL_PCT_VAL", x + EstLossPctValueOffset, y + lh * r, "",                            EstLossColorMinus,              Size_DashboardEstLossPctValue);
+        }
+      r++;
+     }
+
+   if(Show_DashboardEstProfit)
+     {
+      SetLabel("EPL_LBL", x,                        y + lh * r, Text_DashboardEstProfitLabel, Color_DashboardEstProfitLabel, Size_DashboardEstProfitLabel);
+      SetLabel("EPL_VAL", x + EstProfitValueOffset, y + lh * r, "",                           EstProfitColorPlus,            Size_DashboardEstProfitValue);
+      if(Show_DashboardEstProfitPct)
+        {
+         SetLabel("EPL_PCT_LBL", x + EstProfitPctLabelOffset, y + lh * r, Text_DashboardEstProfitPctLabel, Color_DashboardEstProfitPctLabel, Size_DashboardEstProfitPctLabel);
+         SetLabel("EPL_PCT_VAL", x + EstProfitPctValueOffset, y + lh * r, "",                              EstProfitColorPlus,               Size_DashboardEstProfitPctValue);
+        }
+      r++;
+     }
+
+   //================= 8EMA-BLOCK =====================================
+   if(Show_DashboardSep2)
+      SetLabel("SEP2", x, y + lh * r, Text_DashboardSep2, Color_DashboardSep2, Size_DashboardSep2);
+   r++;
+
+   if(Show_DbEntryMode) { SetLabel("EMODE", x, y + lh * r, "", Color_DbEntryMode, Size_DbEntryMode); r++; }
+   if(Show_DbTrend)     { SetLabel("TREND", x, y + lh * r, "", Color_DbTrendFlat, Size_DbTrend);     r++; }
+   if(Show_DbEma)       { SetLabel("EMA",   x, y + lh * r, "", Color_DbEma,       Size_DbEma);       r++; }
+
+   if(Show_DbTrades)
+     {
+      SetLabel("TRD_LBL",  x,                     y + lh * r, Text_DbTradesLabel, Color_DbTrades, Size_DbTrades);
+      SetLabel("TRD_VAL",  x + TradesValueOffset, y + lh * r, "",                 Color_DbTrades, Size_DbTrades);
+      SetLabel("RISK_LBL", x + RiskLabelOffset,   y + lh * r, Text_DbRiskLabel,   Color_DbTrades, Size_DbTrades);
+      SetLabel("RISK_VAL", x + RiskValueOffset,   y + lh * r, "",                 Color_DbTrades, Size_DbTrades);
+      r++;
+     }
+
+   if(Show_DbEquity)
+     {
+      SetLabel("EQ_LBL", x,                         y + lh * r, Text_DbEquityLabel,     Color_DbEquity, Size_DbEquity);
+      SetLabel("EQ_VAL", x + EquityValueOffset,     y + lh * r, "",                     Color_DbEquity, Size_DbEquity);
+      SetLabel("FM_LBL", x + FreeMarginLabelOffset, y + lh * r, Text_DbFreeMarginLabel, Color_DbEquity, Size_DbEquity);
+      SetLabel("FM_VAL", x + FreeMarginValueOffset, y + lh * r, "",                     Color_DbEquity, Size_DbEquity);
+      r++;
+     }
+
+   if(Show_DbStatus)
+     {
+      SetLabel("ST_LBL", x,                     y + lh * r, Text_DbStatusLabel, Color_DbEquity,   Size_DbStatus);
+      SetLabel("ST_VAL", x + StatusValueOffset, y + lh * r, "",                 Color_DbStatusOk, Size_DbStatus);
+      r++;
+     }
+
    if(Show_DbMatrix)
      {
-      if(Show_DashboardSep2)
-         SetLabel("SEP2", x, y + lh * r, Text_DashboardSep2, Color_DashboardSep2, Size_DashboardSep2);
+      if(Show_DashboardSep3)
+         SetLabel("SEP3", x, y + lh * r, Text_DashboardSep3, Color_DashboardSep3, Size_DashboardSep3);
       r++;
       SetLabel("MXHEAD", x, y + lh * r, Text_DbMatrixHead, Color_DbMatrixHead, Size_DbMatrix);
       r++;
@@ -4229,25 +4848,17 @@ void DrawDashboard()
          r++;
         }
       if(Show_DbAlignSummary)
-        {
-         SetLabel("ALIGN", x, y + lh * r, "", Color_DbAlign, Size_DbAlign);
-         r++;
-        }
+        { SetLabel("ALIGN", x, y + lh * r, "", Color_DbAlign, Size_DbAlign); r++; }
      }
 
-   //--- Statistik ----------------------------------------------------
-   if(Show_DbStats)
+   if(Show_DbTotalStats)
      {
-      if(Show_DashboardSep3)
-         SetLabel("SEP3", x, y + lh * r, Text_DashboardSep3, Color_DashboardSep3, Size_DashboardSep3);
+      if(Show_DashboardSep4)
+         SetLabel("SEP4", x, y + lh * r, Text_DashboardSep4, Color_DashboardSep4, Size_DashboardSep4);
       r++;
-      SetLabel("STA1", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
-      SetLabel("STA2", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
-      SetLabel("STA3", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
-      SetLabel("STA4_LBL", x,                     y + lh * r, "", Color_DbStatsLabel, Size_DbStats);
-      SetLabel("STA4_VAL", x + StatsValueOffset,  y + lh * r, "", Color_DbStatsPlus,  Size_DbStats); r++;
-      SetLabel("STA5", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
-      SetLabel("STA6", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
+      SetLabel("TOT1", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
+      SetLabel("TOT2", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
+      SetLabel("TOT3", x, y + lh * r, "", Color_DbStatsLabel, Size_DbStats); r++;
      }
   }
 
@@ -4258,9 +4869,17 @@ void UpdateDashboard()
   {
    if(!ShowDashboard || g_Minimized) return;
 
-   double pip = GetPipSize();
-   int pipDec = GetDec(Dashboard_Pips_Decimals, 1);
+   CountDailyTrades();
+   TrackSpreads();
+   CalculateDrawdown();
+   CalculateFloating();
+   CalculateEstimatedLossProfit();
 
+   double balance = AccountBalance(); if(balance <= 0.0) balance = 1.0;
+   double pip     = GetPipSize();
+   int    digits  = (int)MarketInfo(_Symbol, MODE_DIGITS); if(digits <= 0) digits = 2;
+
+   //================= MANAGER-BLOCK ==================================
    if(Show_DashboardDateTime)
      {
       datetime now = TimeCurrent();
@@ -4277,13 +4896,13 @@ void UpdateDashboard()
       if(StringLen(brokerName) > 15) brokerName = StringSubstr(brokerName, 0, 15) + "...";
       string cur = AccountCurrency();
       if(Dashboard_ShowCurrencySymbol) cur += Dashboard_CurrencySymbol;
-      SetText("BROKER_VAL", brokerName, Color_DashboardBrokerValue, Size_DashboardBrokerInfo);
+      SetText("BROKER_VAL", brokerName, Color_DashboardBrokerValue,   Size_DashboardBrokerInfo);
       SetText("CUR_VAL",    cur,        Color_DashboardCurrencyValue, Size_DashboardBrokerInfo);
      }
 
    if(Show_DashboardBalanceInfo)
      {
-      string bal = DoubleToString(AccountBalance(), GetDec(Dashboard_Balance_Decimals, 2));
+      string bal = DoubleToString(balance, GetDec(Dashboard_Balance_Decimals, 2));
       if(Dashboard_ShowBalanceSymbol) bal += Dashboard_BalanceSymbol;
       SetText("BAL_VAL", bal, Color_DashboardBalanceValue, Size_DashboardBalanceInfo);
       SetText("LEV_VAL", "1:" + IntegerToString(AccountLeverage()), Color_DashboardLeverageValue, Size_DashboardBalanceInfo);
@@ -4293,86 +4912,247 @@ void UpdateDashboard()
       SetText("TRADE_VAL", g_Powered ? Text_DashboardTradeOn : Text_DashboardTradeOff,
               g_Powered ? Color_DashboardTradeOn : Color_DashboardTradeOff, Size_DashboardTradeValue);
 
+   if(Show_DashboardMode)
+      SetText("MODE", ManageForeignTrades ? Text_DashboardModeFull : Text_DashboardModeList,
+              Color_DashboardMode, Size_DashboardMode);
+
+   if(Show_DashboardSuffix)
+     {
+      string suf = SymbolSuffix();
+      bool   has = (StringLen(suf) > 0);
+      SetText("SUF_VAL", has ? suf : Text_DashboardSuffixOff,
+              has ? Color_DashboardSuffixOn : Color_DashboardSuffixOff, Size_DashboardSuffixValue);
+     }
+
    if(Show_DashboardStrict)
       SetText("STRICT_VAL", StrictMode_Active ? Text_DashboardStrictOn : Text_DashboardStrictOff,
               StrictMode_Active ? Color_DashboardStrictOn : Color_DashboardStrictOff, Size_DashboardStrictValue);
 
-   //--- Symbol-Zeile
-   if(Show_DbSymbol)
+   if(Show_DashboardSlot)
      {
-      int    sltpDec  = GetDec(Dashboard_SLTP_Decimals, 0);
-      double slEff    = GetEffectiveInitialSLPips();
-      double tpEff    = GetEffectiveInitialTPPips();
-      string line = Text_DbSymbolPrefix + "[" + (g_Powered ? Text_DbSymbolOn : Text_DbSymbolOff) + "]" +
-                    Text_DbSymbolPrefix + _Symbol +
-                    Text_DbSlSeparator + DoubleToString(slEff, sltpDec) +
-                    Text_DbTpSeparator + DoubleToString(tpEff, sltpDec);
-      SetText("SYM", line, g_Powered ? Color_Active : Color_Inactive, Size_DbSymbol);
+      int    sltpDec = GetDec(Dashboard_SLTP_Decimals, 0);
+      double slEff   = GetEffectiveInitialSLPips();
+      double tpEff   = GetEffectiveInitialTPPips();
+      string line = Text_SlotPrefix + "1" + Text_SlotPrefix +
+                    "[" + (g_Powered ? Text_SlotON : Text_SlotOFF) + "]" +
+                    Text_AssetPrefix + _Symbol +
+                    Text_SlotSeparator + DoubleToString(slEff, sltpDec) +
+                    Text_SlotTPSeparator + DoubleToString(tpEff, sltpDec);
+      SetText("SLOT", line, g_Powered ? Color_Active : Color_Inactive, Size_DashboardSlots);
      }
 
+   if(Show_DashboardBETS)
+     {
+      string beLine, tsLine;
+      color  beCol, tsCol;
+      if(Stages_Active)
+        {
+         beLine = Text_DashboardBELabel + " " + Text_DashboardBE_Prefix1 + Text_DashboardBE_BracketOpen +
+                  Text_DashboardBE_Prefix2 + IntegerToString(CountActiveBEStages()) +
+                  Text_DashboardBE_Separator + "10" + Text_DashboardBE_Suffix2 +
+                  Text_DashboardBE_BracketClose + Text_DashboardBE_Suffix3;
+         tsLine = Text_DashboardTSLabel + " " + Text_DashboardTS_Prefix1 + Text_DashboardTS_BracketOpen +
+                  Text_DashboardTS_Prefix2 + IntegerToString(CountActiveTSStages()) +
+                  Text_DashboardTS_Sep1 + "10" + Text_DashboardTS_Suffix3 +
+                  Text_DashboardTS_BracketClose + Text_DashboardTS_Suffix4;
+         beCol = Color_DashboardBE_Active;
+         tsCol = Color_DashboardTS_Active;
+        }
+      else
+        {
+         beLine = Text_DashboardBELabel + " " + Text_DashboardBE_Prefix1 + Text_DashboardBE_BracketOpen +
+                  Text_DashboardBE_Prefix2 + IntegerToString(BE_Trigger) + Text_DashboardBE_Suffix1 +
+                  Text_DashboardBE_Separator + Text_DashboardBE_Prefix3 + IntegerToString(BE_Shift) +
+                  Text_DashboardBE_Suffix2 + Text_DashboardBE_BracketClose + Text_DashboardBE_Suffix3;
+         tsLine = Text_DashboardTSLabel + " " + Text_DashboardTS_Prefix1 + Text_DashboardTS_BracketOpen +
+                  Text_DashboardTS_Prefix2 + IntegerToString(TS_Trigger) + Text_DashboardTS_Sep1 +
+                  IntegerToString(TS_Distance) + Text_DashboardTS_Sep1 + IntegerToString(TS_Step) +
+                  Text_DashboardTS_Suffix3 + Text_DashboardTS_BracketClose + Text_DashboardTS_Suffix4;
+         beCol = BE_Active ? Color_DashboardBE_Active : Color_DashboardBE_Inactive;
+         tsCol = TS_Active ? Color_DashboardTS_Active : Color_DashboardTS_Inactive;
+        }
+      //--- Ein abgeschalteter Button legt saemtliche Stufen still. Nur die
+      //--- Farbe zu aendern war zu leise - es steht jetzt im Klartext da.
+      if(!g_BE_On) { beCol = Color_DashboardBE_Inactive; beLine += Text_DashboardBE_ButtonOff; }
+      if(!g_TS_On) { tsCol = Color_DashboardTS_Inactive; tsLine += Text_DashboardTS_ButtonOff; }
+      SetText("BE", beLine, beCol, Size_DashboardBE);
+      SetText("TS", tsLine, tsCol, Size_DashboardTS);
+     }
+
+   if(Show_DashboardPrice)
+     {
+      double curPrice   = MarketInfo(_Symbol, MODE_BID);
+      double dailyOpen  = iOpen(_Symbol, PERIOD_D1, 0);
+      double dailyChg   = curPrice - dailyOpen;
+      double dispPrice  = Dashboard_PriceInPips ? (pip > 0.0 ? curPrice / pip : 0.0) : curPrice;
+      int    priceDec   = GetDec(Dashboard_Price_Decimals, Dashboard_PriceInPips ? 1 : digits);
+      string priceUnit  = Dashboard_ShowPriceUnit ? (Dashboard_PriceInPips ? Text_DashboardPricePipsUnit : Text_DashboardPriceMoneyUnit) : "";
+      double dispChg    = Dashboard_DChangeInPips ? (pip > 0.0 ? dailyChg / pip : 0.0) : dailyChg;
+      int    chgDec     = GetDec(Dashboard_Dchange_Decimals, Dashboard_DChangeInPips ? 1 : digits);
+      string chgUnit    = Dashboard_ShowDailyChangeUnit ? (Dashboard_DChangeInPips ? Text_DashboardPricePipsUnit : Text_DashboardPriceMoneyUnit) : "";
+      SetText("PRICE", Text_DashboardPriceLabel + _Symbol + ": " +
+                       DoubleToString(dispPrice, priceDec) + priceUnit +
+                       Text_DashboardDailyChangeLabel + " " +
+                       ((dispChg >= 0.0) ? "+" : "") + DoubleToString(dispChg, chgDec) + chgUnit,
+              Color_DashboardPrice, Size_DashboardPrice);
+     }
+
+   if(Show_DashboardRange)
+     {
+      double ydRange = iHigh(_Symbol, PERIOD_D1, 1) - iLow(_Symbol, PERIOD_D1, 1);
+      double dRange  = iHigh(_Symbol, PERIOD_D1, 0) - iLow(_Symbol, PERIOD_D1, 0);
+      double dispYD  = Dashboard_YDRangeInPips ? (pip > 0.0 ? ydRange / pip : 0.0) : ydRange;
+      double dispD   = Dashboard_DRangeInPips  ? (pip > 0.0 ? dRange  / pip : 0.0) : dRange;
+      int    ydDec   = GetDec(Dashboard_YDRange_Decimals, Dashboard_YDRangeInPips ? 1 : digits);
+      int    dDec    = GetDec(Dashboard_DRange_Decimals,  Dashboard_DRangeInPips  ? 1 : digits);
+      //--- Eigene Range-Texte, solange gesetzt; sonst die der Preis-Zeile.
+      string rPips  = (StringLen(Text_DashboardRangePipsUnit)  > 0) ? Text_DashboardRangePipsUnit  : Text_DashboardPricePipsUnit;
+      string rMoney = (StringLen(Text_DashboardRangeMoneyUnit) > 0) ? Text_DashboardRangeMoneyUnit : Text_DashboardPriceMoneyUnit;
+      string ydUnit = Dashboard_YDRangeInPips ? rPips : rMoney;
+      string dUnit  = Dashboard_DRangeInPips  ? rPips : rMoney;
+      if(!Dashboard_ShowRangeUnit) { ydUnit = ""; dUnit = ""; }
+      SetText("RANGE", Text_DashboardYDRangeLabel + " " + DoubleToString(dispYD, ydDec) + ydUnit + " " +
+                       Text_DashboardDRangeLabel + " " + DoubleToString(dispD, dDec) + dUnit,
+              Color_DashboardRange, Size_DashboardRange);
+     }
+
+   if(Show_DashboardSpread)
+     {
+      string u = Show_DashboardSpreadUnit ? Text_DashboardSpreadUnit : "";
+      int minSp = (g_MinSpread >= 999999) ? 0 : g_MinSpread;
+      //--- InpMaxSpreadPips steht in Pips, der Broker-Spread in Points.
+      double sprPips = (pip > 0.0) ? (Ask - Bid) / pip : 0.0;
+      bool   tooWide = (InpMaxSpreadPips > 0.0 && sprPips > InpMaxSpreadPips);
+      SetText("SPR", Text_DashboardSpreadLabel    + " " + IntegerToString(g_CurrentSpread) + u +
+                     Text_DashboardSpreadMinLabel + " " + IntegerToString(minSp)           + u +
+                     Text_DashboardSpreadMaxLabel + " " + IntegerToString(g_MaxSpread)     + u +
+                     Text_DashboardSpreadAvgLabel + " " + IntegerToString(GetAvgSpread())  + u,
+              tooWide ? Color_DashboardSpreadHigh : Color_DashboardSpread, Size_DashboardSpread);
+     }
+
+   if(Show_DashboardATR) ATR_UpdateLine();
+
+   if(Show_DashboardTradeStats)
+     {
+      string profitVal = ((g_DailyProfit >= 0.0) ? "+" : "") +
+                         DoubleToString(g_DailyProfit, GetDec(Dashboard_SlotProfit_Decimals, 2)) + Text_DashboardCurrency;
+      SetText("TS_LBL", Text_SlotPrefix + "1" + Text_SlotPrefix + " " +
+                        Text_DashboardTradeStatsLabel + " " + IntegerToString(g_DailyTrades) +
+                        Text_DashboardLossesLabel + " " + IntegerToString(g_DailyLosses) +
+                        Text_DashboardWinsLabel   + " " + IntegerToString(g_DailyWins) +
+                        Text_DashboardTradeStatsProfitLabel,
+              Color_DashboardTradeStats, Size_DashboardTradeStats);
+      SetText("TS_VAL", profitVal,
+              (g_DailyProfit >= 0.0) ? TradeStatsProfitColorPlus : TradeStatsProfitColorMinus,
+              Size_DashboardTradeStats);
+     }
+
+   if(Show_DashboardTradeStats && Show_DashboardWinrate)
+     {
+      double winrate = 0.0, beRR = 0.0, orr = 0.0;
+      if(g_DailyTrades > 0)
+        {
+         winrate = (g_DailyWins * 100.0) / g_DailyTrades;
+         //--- BE-RR = welches Chance-Risiko-Verhaeltnis diese Trefferquote
+         //--- gerade eben ausgleicht. O.-RR ist der Aufschlag darauf.
+         if(winrate > 0.0 && winrate < 100.0) { beRR = (100.0 - winrate) / winrate; orr = beRR * ORR_Multiplier; }
+         else if(winrate >= 100.0)            { beRR = 0.0; orr = 0.0; }
+         else                                 { beRR = 999.0; orr = 999.0; }
+        }
+      int wrDec = GetDec(Dashboard_Winrate_Decimals, 1);
+      int rrDec = GetDec(Dashboard_RR_Decimals, 2);
+      SetText("WR", Text_DashboardWinrateLabel + " " + DoubleToString(winrate, wrDec) + Text_DashboardWinrateSymbol,
+              Color_DashboardWinrate, Size_DashboardWinrate);
+      SetText("BR", Text_DashboardBERRLabel + " " + ((beRR >= 999.0) ? "N/A" : DoubleToString(beRR, rrDec)),
+              Color_DashboardBERR, Size_DashboardBERR);
+      SetText("OR", Text_DashboardORRLabel + " " + ((orr >= 999.0) ? "N/A" : DoubleToString(orr, rrDec)),
+              Color_DashboardORR, Size_DashboardORR);
+     }
+
+   if(Show_DashboardTradeStats && Show_DashboardDrawdown)
+     {
+      string u = Dashboard_ShowDrawdownUnit ? (Drawdown_ShowInPips ? Text_DashboardDDPipsUnit : Text_DashboardDDMoneyUnit) : "";
+      int ddDec = GetDec(Dashboard_DD_Decimals, Drawdown_ShowInPips ? 1 : 2);
+      string minS = (g_MinDrawdown > 0.0 && g_MinDrawdown < 999999.0) ? DoubleToString(g_MinDrawdown, ddDec) : "N/A";
+      string maxS = (g_MaxDrawdown > 0.0) ? DoubleToString(g_MaxDrawdown, ddDec) : "N/A";
+      string avgS = (g_AvgDrawdown > 0.0) ? DoubleToString(g_AvgDrawdown, ddDec) : "N/A";
+      SetText("DD", Text_DashboardMinDDLabel + " " + minS + u +
+                    Text_DashboardMaxDDLabel + " " + maxS + u +
+                    Text_DashboardAvgDDLabel + " " + avgS + u,
+              Color_DashboardDrawdown, Size_DashboardDrawdown);
+     }
+
+   if(Show_DashboardFloating)
+     {
+      int flDec = GetDec(Dashboard_Float_Decimals, Dashboard_FloatingInPips ? 1 : 2);
+      double flVal = Dashboard_FloatingInPips ? g_FloatingPips : g_FloatingMoney;
+      string flUnit = Dashboard_ShowFloatingUnit ? (Dashboard_FloatingInPips ? Text_DashboardFloatingPipsUnit : Text_DashboardFloatingMoneyUnit) : "";
+      SetText("FL_LBL", Text_DashboardFloatingLabel, Color_DashboardFloatingLabel, Size_DashboardFloatingLabel);
+      SetText("FL_VAL", ((flVal >= 0.0) ? "+" : "") + DoubleToString(flVal, flDec) + flUnit,
+              (g_FloatingMoney >= 0.0) ? FloatingColorPlus : FloatingColorMinus, Size_DashboardFloatingValue);
+
+      if(Show_DashboardBuySellFloating)
+        {
+         double buyVal  = Dashboard_BuySellInPips ? g_FloatingPipsBuy  : g_FloatingMoneyBuy;
+         double sellVal = Dashboard_BuySellInPips ? g_FloatingPipsSell : g_FloatingMoneySell;
+         string bsUnit  = Dashboard_ShowBuySellUnit ? (Dashboard_BuySellInPips ? Text_DashboardBuySellPipsUnit : Text_DashboardBuySellMoneyUnit) : "";
+         SetText("BUY_LBL", Text_DashboardBuyLabel,  Color_DashboardBuySellLabel, Size_DashboardBuySellFloating);
+         SetText("BUY_VAL", ((buyVal >= 0.0) ? "+" : "") + DoubleToString(buyVal, flDec) + bsUnit,
+                 (g_FloatingMoneyBuy >= 0.0) ? BuySellColorPlus : BuySellColorMinus, Size_DashboardBuySellFloating);
+         SetText("SEL_LBL", Text_DashboardSellLabel, Color_DashboardBuySellLabel, Size_DashboardBuySellFloating);
+         SetText("SEL_VAL", ((sellVal >= 0.0) ? "+" : "") + DoubleToString(sellVal, flDec) + bsUnit,
+                 (g_FloatingMoneySell >= 0.0) ? BuySellColorPlus : BuySellColorMinus, Size_DashboardBuySellFloating);
+        }
+     }
+
+   if(Show_DashboardEstLoss)
+     {
+      int estDec = GetDec(Dashboard_EstSlot_Decimals, Dashboard_EstLossInPips ? 1 : 2);
+      double v = Dashboard_EstLossInPips ? g_EstLossPips : g_EstLossMoney;
+      string u = Dashboard_ShowEstLossUnit ? (Dashboard_EstLossInPips ? Text_DashboardEstLossPipsUnit : Text_DashboardEstLossMoneyUnit) : "";
+      SetText("ELL_VAL", ((v >= 0.0) ? "+" : "") + DoubleToString(v, estDec) + u,
+              (v >= 0.0) ? EstLossColorPlus : EstLossColorMinus, Size_DashboardEstLossValue);
+      if(Show_DashboardEstLossPct)
+        {
+         double pct = (g_EstLossMoney / balance) * 100.0;
+         SetText("ELL_PCT_VAL", ((pct >= 0.0) ? "+" : "") + DoubleToString(pct, GetDec(Dashboard_Pct_Decimals, 2)) + Text_DashboardEstLossPctSymbol,
+                 (pct >= 0.0) ? EstLossColorPlus : EstLossColorMinus, Size_DashboardEstLossPctValue);
+        }
+     }
+
+   if(Show_DashboardEstProfit)
+     {
+      int estDec = GetDec(Dashboard_EstSlot_Decimals, Dashboard_EstProfitInPips ? 1 : 2);
+      double v = Dashboard_EstProfitInPips ? g_EstProfitPips : g_EstProfitMoney;
+      string u = Dashboard_ShowEstProfitUnit ? (Dashboard_EstProfitInPips ? Text_DashboardEstProfitPipsUnit : Text_DashboardEstProfitMoneyUnit) : "";
+      SetText("EPL_VAL", ((v >= 0.0) ? "+" : "") + DoubleToString(v, estDec) + u,
+              (v >= 0.0) ? EstProfitColorPlus : EstProfitColorMinus, Size_DashboardEstProfitValue);
+      if(Show_DashboardEstProfitPct)
+        {
+         double pct = (g_EstProfitMoney / balance) * 100.0;
+         SetText("EPL_PCT_VAL", ((pct >= 0.0) ? "+" : "") + DoubleToString(pct, GetDec(Dashboard_Pct_Decimals, 2)) + Text_DashboardEstProfitPctSymbol,
+                 (pct >= 0.0) ? EstProfitColorPlus : EstProfitColorMinus, Size_DashboardEstProfitPctValue);
+        }
+     }
+
+   //================= 8EMA-BLOCK =====================================
    if(Show_DbEntryMode)
       SetText("EMODE", Text_DbEntryModeLabel + " " + EntryModeText() +
                        Text_DbColorModeLabel + " " + ColorModeText(),
               Color_DbEntryMode, Size_DbEntryMode);
 
    if(Show_DbTrend)
-      SetText("TREND_LBL", Text_DbTrendLabel + " " + DirText(g_trendDir) +
-                           Text_DbStructureLabel + " " + StructText(g_structDir),
+      SetText("TREND", Text_DbTrendLabel + " " + DirText(g_trendDir) +
+                       Text_DbStructureLabel + " " + StructText(g_structDir),
               DirColor(g_trendDir), Size_DbTrend);
 
    if(Show_DbEma)
      {
-      double ema = SlotMa(SLOT_SIGNAL, InpEmaPeriod, MODE_EMA, InpEmaPrice, 1);
+      double ema  = SlotMa(SLOT_SIGNAL, InpEmaPeriod, MODE_EMA, InpEmaPrice, 1);
       double dist = (pip > 0.0) ? (Bid - ema) / pip : 0.0;
-      int prDec = GetDec(Dashboard_Price_Decimals, g_digits);
-      SetText("EMA", Text_DbEmaLabel + " " + DoubleToString(ema, prDec) +
-                     Text_DbEmaDistLabel + " " + DoubleToString(dist, pipDec) + Text_DbEmaDistUnit,
+      SetText("EMA", Text_DbEmaLabel + " " + DoubleToString(ema, GetDec(Dashboard_Price_Decimals, digits)) +
+                     Text_DbEmaDistLabel + " " + DoubleToString(dist, GetDec(Dashboard_Pips_Decimals, 1)) + Text_DbEmaDistUnit,
               Color_DbEma, Size_DbEma);
-     }
-
-   if(Show_DbSpread)
-     {
-      double spr = (pip > 0.0) ? (Ask - Bid) / pip : 0.0;
-      bool   bad = (InpMaxSpreadPips > 0.0 && spr > InpMaxSpreadPips);
-      SetText("SPR", Text_DbSpreadLabel + " " + DoubleToString(spr, pipDec) + Text_DbSpreadUnit +
-                     Text_DbSpreadMaxLabel + " " + DoubleToString(InpMaxSpreadPips, pipDec) + Text_DbSpreadUnit,
-              bad ? Color_DbSpreadBad : Color_DbSpreadOk, Size_DbSpread);
-     }
-
-   if(Show_DbBETS)
-     {
-      string beLine, tsLine;
-      color  beCol, tsCol;
-      if(Stages_Active)
-        {
-         beLine = Text_DbBELabel + " (" + IntegerToString(CountActiveBEStages()) + "/10)";
-         tsLine = Text_DbTSLabel + " (" + IntegerToString(CountActiveTSStages()) + "/10)";
-         beCol  = Color_DbBEActive;
-         tsCol  = Color_DbTSActive;
-        }
-      else
-        {
-         beLine = Text_DbBELabel + " (" + IntegerToString(BE_Trigger) + "/" + IntegerToString(BE_Shift) + ")";
-         tsLine = Text_DbTSLabel + " (" + IntegerToString(TS_Trigger) + "/" + IntegerToString(TS_Distance) + "/" + IntegerToString(TS_Step) + ")";
-         beCol  = BE_Active ? Color_DbBEActive : Color_DbBEInactive;
-         tsCol  = TS_Active ? Color_DbTSActive : Color_DbTSInactive;
-        }
-      //--- Ein abgeschalteter Button legt saemtliche Stufen still. Nur die
-      //--- Farbe zu aendern war zu leise - es steht jetzt im Klartext da.
-      if(!g_BE_On) { beCol = Color_DbBEInactive; beLine += Text_DbStagesButtonOff; }
-      if(!g_TS_On) { tsCol = Color_DbTSInactive; tsLine += Text_DbStagesButtonOff; }
-      SetText("BE", beLine, beCol, Size_DbBETS);
-      SetText("TS", tsLine, tsCol, Size_DbBETS);
-     }
-
-   if(Show_DbATR)
-     {
-      double atrP = ATR_GetPips();
-      double oneR = ATRSL_StageBasisPips(0.0);
-      SetText("ATR", Text_DbATRLabel + " " + ATR_TfToString((int)ATR_Timeframe) + " " +
-                     DoubleToString(atrP, pipDec) + Text_DbATRUnit +
-                     Text_DbATRRLabel + " " + DoubleToString(oneR, pipDec) + Text_DbATRUnit,
-              Color_DbATR, Size_DbATR);
      }
 
    if(Show_DbTrades)
@@ -4392,15 +5172,9 @@ void UpdateDashboard()
    if(Show_DbEquity)
      {
       int mDec = GetDec(Dashboard_Money_Decimals, 2);
-      SetText("EQ_VAL", DoubleToString(AccountEquity(), mDec) + Text_DashboardCurrency,
-              Color_DbEquity, Size_DbEquity);
-      SetText("FLT_VAL", MoneyStr(g_stFloating),
-              (g_stFloating >= 0.0) ? Color_DbFloatingPlus : Color_DbFloatingMinus, Size_DbEquity);
+      SetText("EQ_VAL", DoubleToString(AccountEquity(), mDec) + Text_DashboardCurrency, Color_DbEquity, Size_DbEquity);
+      SetText("FM_VAL", DoubleToString(AccountFreeMargin(), mDec) + Text_DashboardCurrency, Color_DbEquity, Size_DbEquity);
      }
-
-   if(Show_DbDailyPL)
-      SetText("DPL_VAL", MoneyStr(g_stTodayPl) + "  (" + IntegerToString(g_stToday) + " Trades)",
-              (g_stTodayPl >= 0.0) ? Color_DbDailyPlus : Color_DbDailyMinus, Size_DbDailyPL);
 
    if(Show_DbStatus)
      {
@@ -4409,7 +5183,6 @@ void UpdateDashboard()
               blocked ? Color_DbStatusBlock : Color_DbStatusOk, Size_DbStatus);
      }
 
-   //--- Timeframe-Matrix
    if(Show_DbMatrix)
      {
       int slots[MATRIX_ROWS];
@@ -4440,7 +5213,8 @@ void UpdateDashboard()
 
       if(Show_DbAlignSummary)
         {
-         int have = (g_alignDir > 0) ? g_alignUp : ((g_alignDir < 0) ? g_alignDown : MathMax(g_alignUp, g_alignDown));
+         int have = (g_alignDir > 0) ? g_alignUp
+                    : ((g_alignDir < 0) ? g_alignDown : MathMax(g_alignUp, g_alignDown));
          string tail = Text_DbAlignNone;
          if(g_allowedDir > 0) tail = Text_DbAlignLong;
          if(g_allowedDir < 0) tail = Text_DbAlignShort;
@@ -4450,31 +5224,17 @@ void UpdateDashboard()
         }
      }
 
-   //--- Statistik
-   if(Show_DbStats)
+   if(Show_DbTotalStats)
      {
-      int pctDec = GetDec(Dashboard_Pct_Decimals, 2);
-      double winrate = (g_stTotal > 0) ? (g_stWins * 100.0 / g_stTotal) : 0.0;
-      string pfTxt   = (g_stGrossLoss > 0.0)
-                       ? DoubleToString(g_stGrossWin / g_stGrossLoss, 2)
-                       : (g_stGrossWin > 0.0 ? "unendlich" : "-");
-
-      SetText("STA1", Text_DbStTradesLabel + " " + IntegerToString(g_stTotal) +
-                      Text_DbStTodayLabel  + " " + IntegerToString(g_stToday),
-              Color_DbStatsLabel, Size_DbStats);
-      SetText("STA2", Text_DbStWinLabel  + " " + IntegerToString(g_stWins) +
-                      Text_DbStLossLabel + " " + IntegerToString(g_stLosses),
-              Color_DbStatsLabel, Size_DbStats);
-      SetText("STA3", Text_DbStWinrateLabel + " " + DoubleToString(winrate, pctDec) + Text_DbStWinrateUnit +
-                      Text_DbStPfLabel      + " " + pfTxt,
-              Color_DbStatsLabel, Size_DbStats);
-      SetText("STA4_LBL", Text_DbStPlTodayLabel, Color_DbStatsLabel, Size_DbStats);
-      SetText("STA4_VAL", MoneyStr(g_stTodayPl) + Text_DbStPlTotalLabel + " " + MoneyStr(g_stPl),
+      string pf = (g_stGrossLoss > 0.0) ? DoubleToString(g_stGrossWin / g_stGrossLoss, 2)
+                                        : (g_stGrossWin > 0.0 ? "unendlich" : "-");
+      SetText("TOT1", Text_DbStPfLabel + " " + pf +
+                      Text_DbStPlTotalLabel + " " + MoneyStr(g_stPl),
               (g_stPl >= 0.0) ? Color_DbStatsPlus : Color_DbStatsMinus, Size_DbStats);
-      SetText("STA5", Text_DbStBestLabel  + " " + MoneyStr(g_stBest) +
+      SetText("TOT2", Text_DbStBestLabel  + " " + MoneyStr(g_stBest) +
                       Text_DbStWorstLabel + " " + MoneyStr(g_stWorst),
               Color_DbStatsLabel, Size_DbStats);
-      SetText("STA6", Text_DbStDdLabel + " " + MoneyStr(-g_stMaxDd),
+      SetText("TOT3", Text_DbStDdLabel + " " + MoneyStr(-g_stMaxDd),
               Color_DbStatsMinus, Size_DbStats);
      }
   }
@@ -4488,15 +5248,16 @@ void SetPanelVisible(const bool vis)
      {
       string n = ObjectName(0, i);
       if(StringFind(n, DB_PREFIX) != 0) continue;
-      //--- Der Titel und die Button-Leiste bleiben immer stehen, sonst gaebe
-      //--- es keinen Weg zurueck aus dem eingeklappten Zustand.
+      //--- Titel, Hintergrund und Button-Leiste bleiben immer stehen, sonst
+      //--- gaebe es keinen Weg zurueck aus dem eingeklappten Zustand.
       if(StringFind(n, DB_PREFIX + "TITLE") == 0) continue;
-      if(StringFind(n, "BTN") > 0)                continue;
       if(StringFind(n, DB_PREFIX + "BG") == 0)    continue;
+      if(StringFind(n, "BTN") > 0)                continue;
       ObjectSetInteger(0, n, OBJPROP_TIMEFRAMES, vis ? OBJ_ALL_PERIODS : OBJ_NO_PERIODS);
      }
-   ObjectSetInteger(0, DB_PREFIX + "BG", OBJPROP_YSIZE,
-                    vis ? Dashboard_Height : Dashboard_Height_Min);
+   //--- Der [SET]-Button gehoert zur ATR-Zeile und verschwindet mit ihr.
+   ObjectSetInteger(0, DB_PREFIX + "ATRBTN", OBJPROP_TIMEFRAMES, vis ? OBJ_ALL_PERIODS : OBJ_NO_PERIODS);
+   ObjectSetInteger(0, DB_PREFIX + "BG", OBJPROP_YSIZE, vis ? Dashboard_Height : Dashboard_Height_Min);
   }
 
 void ApplyMinimizedState() { SetPanelVisible(!g_Minimized); }
@@ -4543,7 +5304,7 @@ void DashboardKeepOnTop()
    g_LastTopCheck = TimeCurrent();
 
    int fc = ForeignObjectCount();
-   if(g_LastForeignObj < 0) { g_LastForeignObj = fc; return; }
+   if(g_LastForeignObj < 0)   { g_LastForeignObj = fc; return; }
    if(fc <= g_LastForeignObj) { g_LastForeignObj = fc; return; }
 
    g_LastForeignObj = fc;
@@ -4556,12 +5317,35 @@ void DashboardKeepOnTop()
   }
 
 //+------------------------------------------------------------------+
-//| Klicks auf die Button-Leiste                                     |
+//| Klicks auf die Button-Leiste und auf [SET]                       |
 //+------------------------------------------------------------------+
 void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam)
   {
    if(id != CHARTEVENT_OBJECT_CLICK) return;
 
+   if(sparam == DB_PREFIX + "ATRBTN")
+     {
+      if(ATR_AllowSLApply)
+        {
+         //--- Taster: einmal klicken friert den aktuellen ATR als festen SL
+         //--- ein, nochmal klicken gibt ihn wieder frei.
+         if(g_AtrSLOverride > 0.0)
+           {
+            g_AtrSLOverride = 0.0;
+            Print("ATR [SET]: Uebernahme aufgehoben - es gilt wieder der ATR-SL-Modus.");
+           }
+         else
+           {
+            g_AtrSLOverride = MathRound(ATR_GetPips());
+            Print("ATR [SET]: SL auf ", DoubleToString(g_AtrSLOverride, 0),
+                  " Pips festgesetzt - der ATR-SL-Modus wird solange ignoriert.");
+           }
+        }
+      ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
+      if(ShowDashboard && !g_Minimized) UpdateDashboard();
+      ChartRedraw();
+      return;
+     }
    if(sparam == DB_PREFIX + "MINBTN")
      {
       ToggleMinimize(); SaveButtonStates();
@@ -4603,9 +5387,12 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
       g_ResetClickTime = TimeCurrent();
       g_TotalModified  = 0;
       g_TotalSkipped   = 0;
+      g_AtrSLOverride  = 0.0;
+      g_MinSpread = 999999; g_MaxSpread = 0; g_SumSpread = 0.0; g_SpreadCount = 0;
+      g_LastDrawdownCalc = 0;
       RefreshStats(true);
       UpdateButtons();
-      Print("RESET ausgefuehrt: Zaehler zurueckgesetzt, Statistik neu eingelesen.");
+      Print("RESET ausgefuehrt: ATR-Uebernahme, Spread-Statistik und Zaehler zurueckgesetzt.");
       ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
       if(ShowDashboard && !g_Minimized) UpdateDashboard();
       ChartRedraw();
