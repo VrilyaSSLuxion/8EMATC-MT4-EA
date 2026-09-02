@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                   8EMATC_EA_UNIVERSAL_v9.00.mq4  |
+//|                                  8EMATC_EA_UNIVERSAL_v10.00.mq4  |
 //|                   8 EMA Trend Continuation EA (MT4) - UNIVERSAL  |
-//|                                                            v9.00 |
+//|                                                            v10.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "9.00"
-#property description "-8EMATC-EA-V.900-UNIVERSAL-"
+#property version   "10.00"
+#property description "-8EMATC-EA-V.1000-UNIVERSAL-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 2 (GBPUSD)-"
 #property strict
 
@@ -1031,7 +1031,7 @@ input bool   Dashboard_LogKeepOnTop = false; // [DASHBOARD] jedes Neuaufbauen in
 input int    Dashboard_X        = 20;        // [DASHBOARD] X-Position (Pixel von links)
 input int    Dashboard_Y        = 20;        // [DASHBOARD] Y-Position (Pixel von oben)
 input int    Dashboard_Width    = 405;       // [DASHBOARD] Breite in Pixeln
-input int    Dashboard_Height   = 820;       // [DASHBOARD] Hoehe in Pixeln
+input int    Dashboard_Height   = 973;       // [DASHBOARD] Hoehe in Pixeln
 input int    Dashboard_Height_Min = 28;      // [DASHBOARD] Hoehe im eingeklappten Zustand
 input color  Dashboard_BGColor  = clrBlack;  // [DASHBOARD] Hintergrundfarbe
 input color  Dashboard_BorderColor = clrGold;// [DASHBOARD] Rahmenfarbe
@@ -1475,7 +1475,50 @@ input string Text_DbDirTradeLabel = " | -Trades:";    // [8EMA] Beschriftung der
 input color  Color_DbDirCount = clrSilver;            // [8EMA] Farbe der Zaehlzeile
 input int    Size_DbDirCount = 8;                     // [8EMA] Schriftgroesse der Zaehlzeile
 
-input string Note_DbMatrix = "  ===== 48. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
+//+------------------------------------------------------------------+
+//| FILTER-UEBERSICHT                                                 |
+//|                                                                   |
+//| Eine Zeile je Richtungsfilter: welche Gruppe ihn einstellt, ob er  |
+//| ueberhaupt an ist, und welche Richtung er im Moment durchlaesst.   |
+//| "beide" heisst, dass dieser Filter gerade nichts blockiert -       |
+//| "keiner", dass er beide Seiten zuhaelt.                            |
+//|                                                                   |
+//| Die Spalten werden mit Leerzeichen gesetzt. In der proportionalen  |
+//| Schrift stehen sie damit nahe beieinander, aber nicht pixelgenau.  |
+//+------------------------------------------------------------------+
+input string Note_DbFilters = "  ===== 48. DASHBOARD - FILTER-UEBERSICHT =====  "; // ------------------------------
+input bool   Show_DbFilterList = true;                // [FILTER] Filter-Uebersicht einblenden?
+input bool   Show_DashboardSepF = true;               // [FILTER] Trennlinie vor der Uebersicht?
+input string Text_DashboardSepF = "-----------------------------"; // [FILTER] Trennlinie vor der Uebersicht
+input color  Color_DashboardSepF = clrDimGray;        // [FILTER] Farbe dieser Trennlinie
+input int    Size_DashboardSepF = 8;                  // [FILTER] Schriftgroesse dieser Trennlinie
+input bool   Show_DbFilterHead = true;                // [FILTER] Kopfzeile der Uebersicht einblenden?
+input string Text_DbFilterHeadName  = "Filter";       // [FILTER] Kopfzeile: Spalte Name
+input string Text_DbFilterHeadGrp   = "Gr.";          // [FILTER] Kopfzeile: Spalte Gruppe
+input string Text_DbFilterHeadState = "Status";       // [FILTER] Kopfzeile: Spalte Status
+input string Text_DbFilterHeadDir   = "Richtung";     // [FILTER] Kopfzeile: Spalte Richtung
+input color  Color_DbFilterHead = clrSilver;          // [FILTER] Farbe der Kopfzeile
+input string Text_DbFilter1 = "1 TF-Alignment";       // [FILTER] Name von Filter 1 (Timeframe-Alignment)
+input string Text_DbFilter2 = "2 Signal-TF";          // [FILTER] Name von Filter 2 (Signal-TF muss mitlaufen)
+input string Text_DbFilter3 = "3 Marktstruktur";      // [FILTER] Name von Filter 3 (HH/HL auf dem Signal-TF)
+input string Text_DbFilter4 = "4 Trend-EMA";          // [FILTER] Name von Filter 4 (Trendfilter, Gruppe 8)
+input string Text_DbFilter5 = "5 Tagesfilter";        // [FILTER] Name von Filter 5 (Tagesfilter, Gruppe 9)
+input string Text_DbFilter6 = "6 HTF-EMA";            // [FILTER] Name von Filter 6 (HTF-Trendfilter, Gruppe 10)
+input string Text_DbFilter7 = "7 Freigabe";           // [FILTER] Name von Filter 7 (Long/Short-Freigabe, Gruppe 4)
+input bool   Show_DbFilterTfInfo = true;              // [FILTER] Timeframe und Periode hinter dem Namen zeigen?
+input string Text_DbFilterOn  = "AN";                 // [FILTER] Text wenn der Filter aktiv ist
+input string Text_DbFilterOff = "AUS";                // [FILTER] Text wenn der Filter aus ist
+input string Text_DbFilterLong  = "nur Long";         // [FILTER] Richtung: nur Long erlaubt
+input string Text_DbFilterShort = "nur Short";        // [FILTER] Richtung: nur Short erlaubt
+input string Text_DbFilterBoth  = "beide";            // [FILTER] Richtung: beide erlaubt (Filter blockiert nichts)
+input string Text_DbFilterNone  = "keiner";           // [FILTER] Richtung: beide Seiten zu
+input color  Color_DbFilterOff = clrGray;             // [FILTER] Farbe einer ausgeschalteten Zeile
+input int    Size_DbFilter = 8;                       // [FILTER] Schriftgroesse der Uebersicht
+input int    DbFilter_ColName  = 22;                  // [FILTER] Spaltenbreite Name (in Zeichen)
+input int    DbFilter_ColGrp   = 6;                   // [FILTER] Spaltenbreite Gruppe (in Zeichen)
+input int    DbFilter_ColState = 8;                   // [FILTER] Spaltenbreite Status (in Zeichen)
+
+input string Note_DbMatrix = "  ===== 49. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
 input bool   Show_DashboardSep3 = true;                                 // [MATRIX] Trennlinie vor der Matrix?
 input string Text_DashboardSep3 = "-----------------------------";      // [MATRIX] Trennlinie vor der Matrix
 input color  Color_DashboardSep3 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
@@ -1494,7 +1537,7 @@ input string Text_DbAlignNone  = "  ->  kein Einstieg"; // [MATRIX] Text wenn ni
 input color  Color_DbAlign = clrWhite;                // [MATRIX] Farbe der Zusammenfassung
 input int    Size_DbAlign = 8;                        // [MATRIX] Schriftgroesse der Zusammenfassung
 
-input string Note_DbTotal = "  ===== 49. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
+input string Note_DbTotal = "  ===== 50. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
 input bool   Show_DashboardSep4 = true;                                 // [GESAMT] Trennlinie vor der Gesamt-Statistik?
 input string Text_DashboardSep4 = "-----------------------------";      // [GESAMT] Trennlinie vor der Gesamt-Statistik
 input color  Color_DashboardSep4 = clrDimGray;                          // [GESAMT] Farbe dieser Trennlinie
@@ -1511,7 +1554,7 @@ input color  Color_DbStatsPlus  = clrLime;            // [GESAMT] Farbe positive
 input color  Color_DbStatsMinus = clrRed;             // [GESAMT] Farbe negativer Werte
 input int    Size_DbStats = 8;                        // [GESAMT] Schriftgroesse
 
-input string Note_DbOffsets = "  ===== 50. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
+input string Note_DbOffsets = "  ===== 51. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
 input int    DB_LineHeight        = 17;   // [OFFSET] Zeilenhoehe des Dashboards
 input int    DateValueOffset      = 60;   // [OFFSET] Datum-Wert
 input int    TimeLabelOffset      = 150;  // [OFFSET] Zeit-Beschriftung
@@ -1552,7 +1595,7 @@ input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
 input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
 input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
 
-input string Note_DbDecimals = "  ===== 51. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
+input string Note_DbDecimals = "  ===== 52. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
 input int    Dashboard_Balance_Decimals = 2;  // [DEZIMAL] Balance
 input int    Dashboard_SLTP_Decimals    = 0;  // [DEZIMAL] SL-/TP-Pips in der Slot-Zeile und auf dem [SET]-Button
 input int    Dashboard_Pips_Decimals    = 1;  // [DEZIMAL] Pip-Werte (EMA-Abstand)
@@ -1569,7 +1612,7 @@ input int    Dashboard_Money_Decimals   = 2;  // [DEZIMAL] uebrige Geldwerte
 input int    Dashboard_Pct_Decimals     = 2;  // [DEZIMAL] Prozentwerte
 input int    Dashboard_SlotProfit_Decimals = 2; // [DEZIMAL] Profit in der Trade-Stats-Zeile
 
-input string Note_Popup = "  ===== 52. START-POPUPS =====  "; // ------------------------------
+input string Note_Popup = "  ===== 53. START-POPUPS =====  "; // ------------------------------
 input bool   Show_PopupMessage1 = false;                 // [POPUP] Meldung 1 beim Start zeigen?
 input string PopupMessage1_Title = "8EMATC EA UNIVERSAL";         // [POPUP] Titel der Meldung 1
 input string PopupMessage1_Text  = "EA gestartet.";      // [POPUP] Text der Meldung 1
@@ -5044,6 +5087,49 @@ string Pad(const string s, const int len)
    return(r);
   }
 
+//+------------------------------------------------------------------+
+//| Filter-Uebersicht: was laesst ein einzelner Filter durch?        |
+//|                                                                   |
+//| Maske: Bit 1 = Long erlaubt, Bit 2 = Short erlaubt. 3 heisst also |
+//| "dieser Filter blockiert nichts", 0 heisst "beide Seiten zu".     |
+//+------------------------------------------------------------------+
+int DirMask(const int d)
+  {
+   if(d > 0) return(1);
+   if(d < 0) return(2);
+   return(0);
+  }
+
+string FilterMaskText(const int mask)
+  {
+   if(mask == 3) return(Text_DbFilterBoth);
+   if(mask == 1) return(Text_DbFilterLong);
+   if(mask == 2) return(Text_DbFilterShort);
+   return(Text_DbFilterNone);
+  }
+
+color FilterMaskColor(const bool active, const int mask)
+  {
+   if(!active)   return(Color_DbFilterOff);
+   if(mask == 1) return(Color_DbTrendBull);
+   if(mask == 2) return(Color_DbTrendBear);
+   if(mask == 3) return(Color_DbTrendFlat);
+   return(Color_DbDirBlock);
+  }
+
+//--- Eine Zeile der Uebersicht. dirText leer = aus der Maske ableiten.
+string FilterRowText(const string name, const string info, const string grp,
+                     const bool active, const int mask, const string dirText)
+  {
+   string label = name;
+   if(Show_DbFilterTfInfo && info != "") label = label + " " + info;
+   return(" " + Pad(label, DbFilter_ColName) +
+          Pad("[" + grp + "]", DbFilter_ColGrp) +
+          Pad(active ? Text_DbFilterOn : Text_DbFilterOff, DbFilter_ColState) +
+          ((dirText != "") ? dirText : FilterMaskText(mask)));
+  }
+
+
 string EntryModeText()
   {
    switch(InpEntryMode)
@@ -5606,6 +5692,20 @@ void DrawDashboard()
 
    if(Show_DbHtf) { SetLabel("HTF", x, y + lh * r, "", Color_DbTrendFlat, Size_DbHtf); r++; }
 
+   if(Show_DbFilterList)
+     {
+      if(Show_DashboardSepF)
+         SetLabel("SEPF", x, y + lh * r, Text_DashboardSepF, Color_DashboardSepF, Size_DashboardSepF);
+      r++;
+      if(Show_DbFilterHead)
+        { SetLabel("FLTH", x, y + lh * r, "", Color_DbFilterHead, Size_DbFilter); r++; }
+      for(int fq = 0; fq < 7; fq++)
+        {
+         SetLabel("FLT" + IntegerToString(fq), x, y + lh * r, "", Color_DbFilterOff, Size_DbFilter);
+         r++;
+        }
+     }
+
    if(Show_DbDirDiag)
      {
       SetLabel("DIRL", x, y + lh * r, "", Color_DbDirFree, Size_DbDirDiag); r++;
@@ -5989,6 +6089,71 @@ void UpdateDashboard()
               Size_DbHtf);
      }
 
+   if(Show_DbFilterList)
+     {
+      if(Show_DbFilterHead)
+         SetText("FLTH", " " + Pad(Text_DbFilterHeadName,  DbFilter_ColName) +
+                               Pad(Text_DbFilterHeadGrp,   DbFilter_ColGrp) +
+                               Pad(Text_DbFilterHeadState, DbFilter_ColState) +
+                               Text_DbFilterHeadDir,
+                 Color_DbFilterHead, Size_DbFilter);
+
+      //--- 1) Timeframe-Alignment. Laeuft immer, es gibt keinen Schalter.
+      int m1 = DirMask(g_alignDir);
+      SetText("FLT0", FilterRowText(Text_DbFilter1, "", "2", true, m1, ""),
+              FilterMaskColor(true, m1), Size_DbFilter);
+
+      //--- 2) Signal-Timeframe muss mitlaufen.
+      bool a2 = InpSignalTfMustAlign;
+      int  m2 = a2 ? DirMask(g_slotDir[SLOT_SIGNAL]) : 3;
+      SetText("FLT1", FilterRowText(Text_DbFilter2, TfName(g_min[SLOT_SIGNAL]), "2", a2, m2, ""),
+              FilterMaskColor(a2, m2), Size_DbFilter);
+
+      //--- 3) Marktstruktur HH/HL auf dem Signal-Timeframe.
+      bool a3 = InpUseStructure;
+      int  m3 = a3 ? DirMask(g_structDir) : 3;
+      SetText("FLT2", FilterRowText(Text_DbFilter3, "", "7", a3, m3, ""),
+              FilterMaskColor(a3, m3), Size_DbFilter);
+
+      //--- 4) Trendfilter aus Gruppe 8. Die beiden Zwangsmodi "nur Buy" und
+      //---    "nur Sell" schlagen die gemessene Trendrichtung.
+      bool a4 = (InpTrendFilterMode != TRENDMODE_OFF);
+      int  m4 = 3;
+      if(InpTrendFilterMode == TRENDMODE_BUYONLY)       m4 = 1;
+      else if(InpTrendFilterMode == TRENDMODE_SELLONLY) m4 = 2;
+      else if(InpTrendFilterMode == TRENDMODE_AUTO)
+         m4 = (g_trendDir != 0) ? DirMask(g_trendDir) : (InpTrendUnclearNoEntry ? 0 : 3);
+      SetText("FLT3", FilterRowText(Text_DbFilter4,
+                                    TfName(g_min[SLOT_TREND1]) + "/" + TfName(g_min[SLOT_TREND2]),
+                                    "8", a4, m4, ""),
+              FilterMaskColor(a4, m4), Size_DbFilter);
+
+      //--- 5) Tagesfilter aus Gruppe 9.
+      bool a5 = InpUseDailyFilter;
+      int  m5 = a5 ? ((g_dailyDir != 0) ? DirMask(g_dailyDir) : 0) : 3;
+      SetText("FLT4", FilterRowText(Text_DbFilter5,
+                                    TfName(TfxMinutes(InpDailyTf)) + " MA" + IntegerToString(InpDailyMaPeriod),
+                                    "9", a5, m5, ""),
+              FilterMaskColor(a5, m5), Size_DbFilter);
+
+      //--- 6) HTF-Trendfilter aus Gruppe 10. Fehlen die Kerzen, sagt die
+      //---    Zeile das offen, statt eine Richtung vorzutaeuschen.
+      bool a6 = InpUseHtfFilter;
+      int  m6 = 3;
+      if(a6 && !g_htfNoData)
+         m6 = (g_htfDir != 0) ? DirMask(g_htfDir) : (InpHtfUnclearNoEntry ? 0 : 3);
+      string d6 = (a6 && g_htfNoData) ? Text_DbHtfNoData : "";
+      SetText("FLT5", FilterRowText(Text_DbFilter6,
+                                    TfName(TfxMinutes(InpHtfTf)) + " MA" + IntegerToString(InpHtfMaPeriod),
+                                    "10", a6, m6, d6),
+              (a6 && g_htfNoData) ? Color_DbDirBlock : FilterMaskColor(a6, m6), Size_DbFilter);
+
+      //--- 7) Die harte Freigabe aus Gruppe 4. Sie greift immer.
+      int m7 = (InpAllowBuy ? 1 : 0) + (InpAllowSell ? 2 : 0);
+      SetText("FLT6", FilterRowText(Text_DbFilter7, "", "4", true, m7, ""),
+              FilterMaskColor(true, m7), Size_DbFilter);
+     }
+
    if(Show_DbDirDiag)
      {
       bool freeL = (g_blockLong  == "");
@@ -6339,7 +6504,7 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v9.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v10.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
