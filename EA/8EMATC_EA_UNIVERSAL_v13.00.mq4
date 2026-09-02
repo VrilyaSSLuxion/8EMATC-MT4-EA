@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                        8EMATC_EA_BTC_v12.00.mq4  |
-//|                     8 EMA Trend Continuation EA (MT4) - BITCOIN  |
-//|                                                            v12.00 |
+//|                                  8EMATC_EA_UNIVERSAL_v13.00.mq4  |
+//|                   8 EMA Trend Continuation EA (MT4) - UNIVERSAL  |
+//|                                                            v13.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,9 +17,9 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "12.00"
-#property description "-8EMATC-EA-V.1200-BITCOIN-"
-#property description "-Grundgeruest SL/TP-Manager V.134 Slot 1 (BTCUSD)-"
+#property version   "13.00"
+#property description "-8EMATC-EA-V.1300-UNIVERSAL-"
+#property description "-Grundgeruest SL/TP-Manager V.134 Slot 2 (GBPUSD)-"
 #property strict
 
 //+------------------------------------------------------------------+
@@ -84,6 +84,29 @@ enum ENUM_LINE_SOURCE
    LSRC_POSITION = 0, // 0 - nur bei offener Position
    LSRC_PREVIEW  = 1, // 1 - nur als Vorschau des naechsten Einstiegs
    LSRC_BOTH     = 2  // 2 - beides (Position hat Vorrang)
+  };
+
+enum ENUM_LINE_ENTRY
+  {
+   LENT_PRICE  = 0, // 0 - aktueller Kurs bzw. Einstiegskurs der Position
+   LENT_CLOSE  = 1, // 1 - Close der Setup-Kerze
+   LENT_OPEN   = 2, // 2 - Open der Setup-Kerze
+   LENT_COLOR  = 3, // 3 - Extrem nach Kerzenfarbe (rot = Tief, gruen = Hoch)
+   LENT_DIR    = 4  // 4 - Extrem nach Richtung (Long = Hoch, Short = Tief)
+  };
+
+enum ENUM_LINE_EXTEND
+  {
+   LEXT_FIXED = 0, // 0 - feste Kerzenzahl ab dem Startpunkt
+   LEXT_LIVE  = 1, // 1 - bis zur aktuellen Kerze
+   LEXT_PLUS  = 2  // 2 - aktuelle Kerze plus X Kerzen
+  };
+
+enum ENUM_PIN_MODE
+  {
+   PINM_NEAREST  = 0, // 0 - naechster eingeschalteter Minus-Level (engster Stop)
+   PINM_FARTHEST = 1, // 1 - weitester eingeschalteter Minus-Level
+   PINM_FIXED    = 2  // 2 - fester Level aus Pin_Level
   };
 
 enum ENUM_ENTRY_MODE
@@ -158,7 +181,7 @@ enum ENUM_LOT_MODE
    LOT_FIXED      = 0, // 0 - feste Lotgroesse
    LOT_RISK       = 1, // 1 - Risiko in % vom Kontostand
    LOT_MONEY      = 2, // 2 - Risiko als fester Geldbetrag je Trade
-   LOT_MARTINGALE = 3  // 3 - Lotgroesse aus dem Martingale-Tracking (Gruppe 34/35)
+   LOT_MARTINGALE = 3  // 3 - Lotgroesse aus dem Martingale-Tracking (Gruppe 35/36)
   };
 
 //--- Martingale (aus dem Manager)
@@ -301,11 +324,11 @@ enum ENUM_POPUP_STYLE
 //+------------------------------------------------------------------+
 
 input string Note_01 = "  ===== 1. 8EMA - ALLGEMEIN =====  ";       // ------------------------------
-input int              InpMagic          = 801;                 // [8EMA] Magic Number
-input string           InpComment        = "8EMATC_BTC";               // [8EMA] Order-Kommentar
+input int              InpMagic          = 802;                 // [8EMA] Magic Number
+input string           InpComment        = "8EMATC_UNI";               // [8EMA] Order-Kommentar
 input ENUM_TF_EXT      InpSignalTf       = TFX_CURRENT;             // [8EMA] Signal-Timeframe
 input int              InpSlippage       = 30;                      // [8EMA] Slippage (Points)
-input double           InpMaxSpreadPips  = 1618.0;                     // [8EMA] Max. Spread in Pips (0 = aus)
+input double           InpMaxSpreadPips  = 3.0;                     // [8EMA] Max. Spread in Pips (0 = aus)
 input bool             InpNewBarOnly     = true;                    // [8EMA] Signale nur bei neuer Kerze pruefen
 
 input string Note_02 = "  ===== 2. 8EMA - TIMEFRAME-ALIGNMENT =====  "; // ------------------------------
@@ -423,7 +446,7 @@ input ENUM_LOT_MODE    InpLotMode        = LOT_FIXED;               // [LOT] Ber
 input double           InpFixedLots      = 0.10;                    // [LOT] Feste Lotgroesse (nur bei Modus 0)
 input double           InpRiskPercent    = 1.0;                     // [LOT] Risiko in % vom Kontostand (nur bei Modus 1)
 input double           InpRiskMoney      = 100.0;                   // [LOT] Risiko als fester Geldbetrag je Trade (nur bei Modus 2)
-                                                                    // Modus 3 nimmt die Lotgroesse aus dem Martingale-Tracking (Gruppe 34/35)
+                                                                    // Modus 3 nimmt die Lotgroesse aus dem Martingale-Tracking (Gruppe 35/36)
 input int              InpMaxTrades      = 10;                      // [LOT] Max. gleichzeitig offene Trades
 input bool             InpOneTradePerDir = false;                   // [LOT] Max. 1 Trade je Richtung
 input double           InpMaxDailyLossPct= 33.4;                    // [LOT] Max. Tagesverlust in % (0 = aus)
@@ -436,7 +459,7 @@ input ENUM_ENTRY_SL_MODE InpEntrySlMode  = ESL_MANAGER;             // [ENTRY-SL
 input int              InpSwingLookback  = 10;                      // [ENTRY-SL] Kerzen fuer Swing High/Low
 input double           InpSlBufferPips   = 1.5;                     // [ENTRY-SL] SL-Puffer in Pips
 input double           InpAtrSlMult      = 1.0;                     // [ENTRY-SL] ATR-Faktor fuer den SL
-input double           InpSlFixedPips    = 6000;                    // [ENTRY-SL] Fester SL in Pips
+input double           InpSlFixedPips    = 50;                    // [ENTRY-SL] Fester SL in Pips
 input int              InpAtrPeriod      = 14;                      // [ENTRY-SL] ATR-Periode der Einstiegsrechnung
 //--- Die naechsten Schalter gelten nur fuer Modus 7. Angehakt wird, welche
 //--- Level ueberhaupt mitspielen duerfen; die Regel sucht daraus einen aus.
@@ -454,7 +477,7 @@ input string Note_12 = "  ===== 13. 8EMA - TAKE PROFIT BEIM EINSTIEG =====  "; /
 input ENUM_ENTRY_TP_MODE InpEntryTpMode  = ETP_MANAGER;             // [ENTRY-TP] TP-Berechnung beim Einstieg
 input double           InpRiskReward     = 3.0;                     // [ENTRY-TP] Risk-Reward-Verhaeltnis
 input double           InpAtrTpMult      = 3.0;                     // [ENTRY-TP] ATR-Faktor fuer den TP
-input double           InpTpFixedPips    = 120000;                    // [ENTRY-TP] Fester TP in Pips
+input double           InpTpFixedPips    = 1000;                    // [ENTRY-TP] Fester TP in Pips
 
 input string Note_13 = "  ===== 14. 8EMA - CHART-PFEILE =====  ";   // ------------------------------
 input bool             InpDrawEntryArrows= true;                    // [PFEILE] Einstiegspfeile zeichnen
@@ -504,7 +527,10 @@ input string Note_Lines = "  ===== 15. 8EMA - CHART-LINIEN (ENTRY / SL / R-LEVEL
 input bool   Show_Lines = true;                       // [LINIEN] Linien ueberhaupt zeichnen?
 input ENUM_LINE_SOURCE Lines_Source = LSRC_BOTH;      // [LINIEN] Woraus werden die Linien gebaut?
 input int    Lines_BarsBack    = 10;                  // [LINIEN] Vorschau: Startpunkt so viele Kerzen links
-input int    Lines_BarsForward = 12;                  // [LINIEN] wie weit die Linien nach rechts laufen
+input ENUM_LINE_ENTRY  Lines_EntryMode   = LENT_PRICE;// [LINIEN] Wo sitzt die Einstiegslinie in der Vorschau?
+input double Lines_EntryOffPips = 0.0;                // [LINIEN] zusaetzlicher Versatz der Einstiegslinie in Pips
+input ENUM_LINE_EXTEND Lines_ExtendMode  = LEXT_PLUS; // [LINIEN] Wie weit laufen die Linien nach rechts?
+input int    Lines_BarsForward = 12;                  // [LINIEN] Kerzen nach rechts (Modus 0 und 2)
 input int    Lines_Width       = 1;                   // [LINIEN] Linienstaerke
 input string Lines_Font        = "Arial";             // [LINIEN] Schriftart der Beschriftung
 input int    Lines_FontSize    = 8;                   // [LINIEN] Schriftgroesse der Beschriftung
@@ -532,64 +558,128 @@ input string Text_SlCandEma       = "SL EMA8";        // [LINIEN] Name des EMA8-
 input bool   Show_LineR = true;                       // [R-LEVEL] R-Level zeigen?
 input ENUM_LINE_STYLE Style_LineR = STYLE_SOLID;      // [R-LEVEL] Stil der R-Level
 
-input bool   RL01_Active = true;   // [R-LEVEL] Stufe 1 einblenden?
-input double RL01_Mult   = 1.0;   // [R-LEVEL] Stufe 1: Vielfaches von 1 R
-input color  RL01_Color  = clrLime;   // [R-LEVEL] Stufe 1: Linienfarbe
-input string RL01_Text   = "1R";   // [R-LEVEL] Stufe 1: Beschriftung am rechten Ende
+input bool   RL01_Active = false;   // [R-LEVEL] Stufe 1: -2.0 R einblenden?
+input double RL01_Mult   = -2.0;   // [R-LEVEL] Stufe 1: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL01_Color  = clrMaroon;   // [R-LEVEL] Stufe 1: Linienfarbe
+input string RL01_Text   = "-2R";   // [R-LEVEL] Stufe 1: Beschriftung am rechten Ende
 
-input bool   RL02_Active = true;   // [R-LEVEL] Stufe 2 einblenden?
-input double RL02_Mult   = 1.5;   // [R-LEVEL] Stufe 2: Vielfaches von 1 R
-input color  RL02_Color  = clrLime;   // [R-LEVEL] Stufe 2: Linienfarbe
-input string RL02_Text   = "1.5R";   // [R-LEVEL] Stufe 2: Beschriftung am rechten Ende
+input bool   RL02_Active = false;   // [R-LEVEL] Stufe 2: -1.5 R einblenden?
+input double RL02_Mult   = -1.5;   // [R-LEVEL] Stufe 2: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL02_Color  = clrFireBrick;   // [R-LEVEL] Stufe 2: Linienfarbe
+input string RL02_Text   = "-1.5R";   // [R-LEVEL] Stufe 2: Beschriftung am rechten Ende
 
-input bool   RL03_Active = true;   // [R-LEVEL] Stufe 3 einblenden?
-input double RL03_Mult   = 2.0;   // [R-LEVEL] Stufe 3: Vielfaches von 1 R
-input color  RL03_Color  = clrWhite;   // [R-LEVEL] Stufe 3: Linienfarbe
-input string RL03_Text   = "2R";   // [R-LEVEL] Stufe 3: Beschriftung am rechten Ende
+input bool   RL03_Active = false;   // [R-LEVEL] Stufe 3: -1.0 R einblenden? (liegt auf der SL-Linie)
+input double RL03_Mult   = -1.0;   // [R-LEVEL] Stufe 3: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL03_Color  = clrRed;   // [R-LEVEL] Stufe 3: Linienfarbe
+input string RL03_Text   = "-1R";   // [R-LEVEL] Stufe 3: Beschriftung am rechten Ende
 
-input bool   RL04_Active = true;   // [R-LEVEL] Stufe 4 einblenden?
-input double RL04_Mult   = 3.0;   // [R-LEVEL] Stufe 4: Vielfaches von 1 R
-input color  RL04_Color  = clrLime;   // [R-LEVEL] Stufe 4: Linienfarbe
-input string RL04_Text   = "3R";   // [R-LEVEL] Stufe 4: Beschriftung am rechten Ende
+input bool   RL04_Active = false;   // [R-LEVEL] Stufe 4: -0.5 R einblenden? (halber Stop)
+input double RL04_Mult   = -0.5;   // [R-LEVEL] Stufe 4: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL04_Color  = clrOrange;   // [R-LEVEL] Stufe 4: Linienfarbe
+input string RL04_Text   = "SL/2";   // [R-LEVEL] Stufe 4: Beschriftung am rechten Ende
 
-input bool   RL05_Active = true;   // [R-LEVEL] Stufe 5 einblenden?
-input double RL05_Mult   = 4.0;   // [R-LEVEL] Stufe 5: Vielfaches von 1 R
-input color  RL05_Color  = clrGold;   // [R-LEVEL] Stufe 5: Linienfarbe
-input string RL05_Text   = "4R";   // [R-LEVEL] Stufe 5: Beschriftung am rechten Ende
+input bool   RL05_Active = false;   // [R-LEVEL] Stufe 5: 0.5 R einblenden?
+input double RL05_Mult   = 0.5;   // [R-LEVEL] Stufe 5: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL05_Color  = clrGreen;   // [R-LEVEL] Stufe 5: Linienfarbe
+input string RL05_Text   = "0.5R";   // [R-LEVEL] Stufe 5: Beschriftung am rechten Ende
 
-input bool   RL06_Active = true;   // [R-LEVEL] Stufe 6 einblenden?
-input double RL06_Mult   = 5.0;   // [R-LEVEL] Stufe 6: Vielfaches von 1 R
-input color  RL06_Color  = clrWhite;   // [R-LEVEL] Stufe 6: Linienfarbe
-input string RL06_Text   = "5R";   // [R-LEVEL] Stufe 6: Beschriftung am rechten Ende
+input bool   RL06_Active = true;   // [R-LEVEL] Stufe 6: 1.0 R einblenden?
+input double RL06_Mult   = 1.0;   // [R-LEVEL] Stufe 6: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL06_Color  = clrLimeGreen;   // [R-LEVEL] Stufe 6: Linienfarbe
+input string RL06_Text   = "1R";   // [R-LEVEL] Stufe 6: Beschriftung am rechten Ende
 
-input bool   RL07_Active = false;   // [R-LEVEL] Stufe 7 einblenden?
-input double RL07_Mult   = 6.0;   // [R-LEVEL] Stufe 7: Vielfaches von 1 R
-input color  RL07_Color  = clrSilver;   // [R-LEVEL] Stufe 7: Linienfarbe
-input string RL07_Text   = "6R";   // [R-LEVEL] Stufe 7: Beschriftung am rechten Ende
+input bool   RL07_Active = true;   // [R-LEVEL] Stufe 7: 1.5 R einblenden?
+input double RL07_Mult   = 1.5;   // [R-LEVEL] Stufe 7: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL07_Color  = clrGreen;   // [R-LEVEL] Stufe 7: Linienfarbe
+input string RL07_Text   = "1.5R";   // [R-LEVEL] Stufe 7: Beschriftung am rechten Ende
 
-input bool   RL08_Active = false;   // [R-LEVEL] Stufe 8 einblenden?
-input double RL08_Mult   = 7.0;   // [R-LEVEL] Stufe 8: Vielfaches von 1 R
-input color  RL08_Color  = clrSilver;   // [R-LEVEL] Stufe 8: Linienfarbe
-input string RL08_Text   = "7R";   // [R-LEVEL] Stufe 8: Beschriftung am rechten Ende
+input bool   RL08_Active = true;   // [R-LEVEL] Stufe 8: 2.0 R einblenden?
+input double RL08_Mult   = 2.0;   // [R-LEVEL] Stufe 8: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL08_Color  = clrWhite;   // [R-LEVEL] Stufe 8: Linienfarbe
+input string RL08_Text   = "2R";   // [R-LEVEL] Stufe 8: Beschriftung am rechten Ende
 
-input bool   RL09_Active = false;   // [R-LEVEL] Stufe 9 einblenden?
-input double RL09_Mult   = 8.0;   // [R-LEVEL] Stufe 9: Vielfaches von 1 R
-input color  RL09_Color  = clrSilver;   // [R-LEVEL] Stufe 9: Linienfarbe
-input string RL09_Text   = "8R";   // [R-LEVEL] Stufe 9: Beschriftung am rechten Ende
+input bool   RL09_Active = false;   // [R-LEVEL] Stufe 9: 2.5 R einblenden?
+input double RL09_Mult   = 2.5;   // [R-LEVEL] Stufe 9: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL09_Color  = clrDarkGreen;   // [R-LEVEL] Stufe 9: Linienfarbe
+input string RL09_Text   = "2.5R";   // [R-LEVEL] Stufe 9: Beschriftung am rechten Ende
 
-input bool   RL10_Active = false;   // [R-LEVEL] Stufe 10 einblenden?
-input double RL10_Mult   = 10.0;   // [R-LEVEL] Stufe 10: Vielfaches von 1 R
-input color  RL10_Color  = clrSilver;   // [R-LEVEL] Stufe 10: Linienfarbe
-input string RL10_Text   = "10R";   // [R-LEVEL] Stufe 10: Beschriftung am rechten Ende
+input bool   RL10_Active = true;   // [R-LEVEL] Stufe 10: 3.0 R einblenden?
+input double RL10_Mult   = 3.0;   // [R-LEVEL] Stufe 10: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL10_Color  = clrLimeGreen;   // [R-LEVEL] Stufe 10: Linienfarbe
+input string RL10_Text   = "3R";   // [R-LEVEL] Stufe 10: Beschriftung am rechten Ende
 
-input string Note_14 = "  ===== 16. 8EMA - ORDER-KOMMENTAR =====  "; // ------------------------------
+input bool   RL11_Active = true;   // [R-LEVEL] Stufe 11: 4.0 R einblenden?
+input double RL11_Mult   = 4.0;   // [R-LEVEL] Stufe 11: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL11_Color  = clrYellow;   // [R-LEVEL] Stufe 11: Linienfarbe
+input string RL11_Text   = "4R";   // [R-LEVEL] Stufe 11: Beschriftung am rechten Ende
+
+input bool   RL12_Active = true;   // [R-LEVEL] Stufe 12: 5.0 R einblenden?
+input double RL12_Mult   = 5.0;   // [R-LEVEL] Stufe 12: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL12_Color  = clrAqua;   // [R-LEVEL] Stufe 12: Linienfarbe
+input string RL12_Text   = "5R";   // [R-LEVEL] Stufe 12: Beschriftung am rechten Ende
+
+input bool   RL13_Active = false;   // [R-LEVEL] Stufe 13: 6.0 R einblenden?
+input double RL13_Mult   = 6.0;   // [R-LEVEL] Stufe 13: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL13_Color  = clrDarkTurquoise;   // [R-LEVEL] Stufe 13: Linienfarbe
+input string RL13_Text   = "6R";   // [R-LEVEL] Stufe 13: Beschriftung am rechten Ende
+
+input bool   RL14_Active = false;   // [R-LEVEL] Stufe 14: 7.0 R einblenden?
+input double RL14_Mult   = 7.0;   // [R-LEVEL] Stufe 14: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL14_Color  = clrOrange;   // [R-LEVEL] Stufe 14: Linienfarbe
+input string RL14_Text   = "7R";   // [R-LEVEL] Stufe 14: Beschriftung am rechten Ende
+
+input bool   RL15_Active = false;   // [R-LEVEL] Stufe 15: 8.0 R einblenden?
+input double RL15_Mult   = 8.0;   // [R-LEVEL] Stufe 15: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL15_Color  = clrDeepPink;   // [R-LEVEL] Stufe 15: Linienfarbe
+input string RL15_Text   = "8R";   // [R-LEVEL] Stufe 15: Beschriftung am rechten Ende
+
+input bool   RL16_Active = false;   // [R-LEVEL] Stufe 16: 9.0 R einblenden?
+input double RL16_Mult   = 9.0;   // [R-LEVEL] Stufe 16: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL16_Color  = clrMediumOrchid;   // [R-LEVEL] Stufe 16: Linienfarbe
+input string RL16_Text   = "9R";   // [R-LEVEL] Stufe 16: Beschriftung am rechten Ende
+
+input bool   RL17_Active = false;   // [R-LEVEL] Stufe 17: 10.0 R einblenden?
+input double RL17_Mult   = 10.0;   // [R-LEVEL] Stufe 17: Vielfaches von 1 R (negativ = Verlustseite)
+input color  RL17_Color  = clrWhite;   // [R-LEVEL] Stufe 17: Linienfarbe
+input string RL17_Text   = "10R";   // [R-LEVEL] Stufe 17: Beschriftung am rechten Ende
+
+//+------------------------------------------------------------------+
+//| SL AUF SEINER LINIE HALTEN                                        |
+//|                                                                   |
+//| Der Chart zeigt die SL-Linie und die Minus-Level darunter. Der    |
+//| Stop der Order kann davon wegwandern - von Hand, durch einen      |
+//| zweiten EA auf demselben Konto, oder weil eine der SL-Quellen des |
+//| Managers ihn verschiebt. Dieser Schalter setzt ihn zurueck auf    |
+//| die Linie, und zwar in BEIDE Richtungen: enger und weiter.        |
+//|                                                                   |
+//| Er laesst wieder los, sobald eines von beidem eintritt:           |
+//|   - der Trade hat Pin_ReleaseRR erreicht                          |
+//|   - eine BE-Stufe hat gefeuert                                    |
+//| Das zweite ist wichtig: sonst zoege der Halter den Stop, den      |
+//| BE-Stufe 1 gerade auf Einstieg gesetzt hat, sofort wieder in den  |
+//| Verlust zurueck - und beide wuerden sich ewig streiten.           |
+//|                                                                   |
+//| Steht ab Werk AUS. Der Manager-Motor dieses EA hat mehr           |
+//| SL-Quellen als der Vorlagen-EA (ATR-SL, Overshoot, Kerzen-SL,     |
+//| EMA-SL); wer den Halter einschaltet, stellt sie unterhalb von     |
+//| Pin_ReleaseRR faktisch still.                                     |
+//+------------------------------------------------------------------+
+input string Note_Pin = "  ===== 16. 8EMA - SL AUF SEINER LINIE HALTEN =====  "; // ------------------------------
+input bool   Pin_Active     = false;  // [SL-HALTER] Stop zurueck auf seine Linie setzen?
+input ENUM_PIN_MODE Pin_Mode  = PINM_FIXED;  // [SL-HALTER] Auf welcher Linie wird der Stop gehalten?
+input double Pin_Level      = -1.0;   // [SL-HALTER] fester Level in R (nur bei Modus 2 | -1.0 = die SL-Linie)
+input double Pin_ReleaseRR  = 1.5;    // [SL-HALTER] loslassen, sobald der Trade so viel R erreicht (0 = nie loslassen)
+input double Pin_TolPips    = 0.0;    // [SL-HALTER] Toleranz in Pips, bevor zurueckgesetzt wird (0 = sofort)
+input bool   Pin_Log        = true;   // [SL-HALTER] jedes Zurueckssetzen ins Journal schreiben?
+
+input string Note_14 = "  ===== 17. 8EMA - ORDER-KOMMENTAR =====  "; // ------------------------------
 input bool   Comment_Custom     = true;      // [KOMMENTAR] Kommentar aus Bausteinen bauen? false = Text aus Gruppe 1
 input string Comment_Sep        = "-";       // [KOMMENTAR] Trennzeichen zwischen den Bausteinen
 input string Comment_Wrap       = "";        // [KOMMENTAR] Zeichen vor und hinter dem ganzen Kommentar ("" = ohne)
 input string Comment_Name       = "8EMATC";  // [KOMMENTAR] Baustein 1: Kurzname des EA ("" = weglassen)
-input string Comment_Version    = "v12";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
+input string Comment_Version    = "v13";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
 input bool   Comment_ShowSymbol = true;      // [KOMMENTAR] Baustein 3: Symbolkuerzel anzeigen?
-input string Comment_Symbol     = "BTC";       // [KOMMENTAR] Baustein 3: Kuerzel ("" = automatisch die ersten 3 Zeichen des Symbols)
+input string Comment_Symbol     = "";       // [KOMMENTAR] Baustein 3: Kuerzel ("" = automatisch die ersten 3 Zeichen des Symbols)
 input bool   Comment_ShowDir    = true;      // [KOMMENTAR] Baustein 4: Richtung anzeigen?
 input string Comment_DirLong    = "L";       // [KOMMENTAR] Baustein 4: Text fuer Long
 input string Comment_DirShort   = "S";       // [KOMMENTAR] Baustein 4: Text fuer Short
@@ -618,46 +708,46 @@ input bool   Comment_LogCut     = true;      // [KOMMENTAR] Meldung ins Journal,
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_Base = "  ===== 17. MANAGER - ALLGEMEIN =====  "; // ------------------------------
+input string Note_Base = "  ===== 18. MANAGER - ALLGEMEIN =====  "; // ------------------------------
 input bool   ManageForeignTrades = false;  // [MANAGER] auch Positionen ohne die Magic dieses EA verwalten? (nur auf diesem Symbol)
 input int    CheckIntervalSec    = 3;      // [MANAGER] Pruefintervall des Timers in Sekunden
 input bool   DebugLog            = false;  // [MANAGER] detailliertes Logging
 input int    CleanupIntervalSec  = 300;    // [MANAGER] Abstand der Aufraeumlaeufe in Sekunden
 
-input string Note_CloseReason = "  ===== 18. MANAGER - SCHLIESS-PROTOKOLL UND REIHENFOLGE =====  "; // ------------------------------
+input string Note_CloseReason = "  ===== 19. MANAGER - SCHLIESS-PROTOKOLL UND REIHENFOLGE =====  "; // ------------------------------
 input bool   CloseReason_Log        = true;  // [MANAGER] jeden Voll-Schluss mit Grund, Ticket und ausloesendem Wert ins Journal schreiben?
 input bool   CycleOrder_StagesFirst = false; // [MANAGER] false = Geld-Schluesse VOR den Stufen | true = BE-/TS-Stufen zuerst
 
-input string Note_Strict = "  ===== 19. MANAGER - STRICT MODE =====  "; // ------------------------------
+input string Note_Strict = "  ===== 20. MANAGER - STRICT MODE =====  "; // ------------------------------
 input bool   StrictMode_Active = true;  // [STRICT] SL/TP-Werte erzwingen: von Hand verschobene Marken werden zurueckgeholt
 
-input string Note_SLTP = "  ===== 20. MANAGER - SL/TP (FESTE PIPS) =====  "; // ------------------------------
-input double SL_Pips      = 6000;   // [ALT-SL] fester SL in Pips. Gilt nur bei ATRSL_Mode = 0 und SL_UseATR = false
+input string Note_SLTP = "  ===== 21. MANAGER - SL/TP (FESTE PIPS) =====  "; // ------------------------------
+input double SL_Pips      = 50;   // [ALT-SL] fester SL in Pips. Gilt nur bei ATRSL_Mode = 0 und SL_UseATR = false
 input bool   SL_UseATR    = false;  // [ALT-SL] SL aus dem ATR. Wird ignoriert, solange ATRSL_Mode ungleich 0 ist
 input double SL_ATR_Mult  = 1.0;    // [ALT-SL] Faktor dazu. Nur wirksam bei SL_UseATR = true UND ATRSL_Mode = 0
-input double TP_Pips      = 120000; // [ALT-TP] fester TP in Pips. Gilt nur bei ATRTP_Active = false und TP_UseATR = false
+input double TP_Pips      = 1000; // [ALT-TP] fester TP in Pips. Gilt nur bei ATRTP_Active = false und TP_UseATR = false
 input bool   TP_UseATR    = false;  // [ALT-TP] TP aus dem ATR. Wird ignoriert, solange ATRTP_Active greift
 input double TP_ATR_Mult  = 20.0;   // [ALT-TP] Faktor dazu. Nur wirksam bei TP_UseATR = true UND ATRSL_Mode = 0
 
-input string Note_Overshoot = "  ===== 21. MANAGER - SL-OVERSHOOT-SCHUTZ =====  "; // ------------------------------
+input string Note_Overshoot = "  ===== 22. MANAGER - SL-OVERSHOOT-SCHUTZ =====  "; // ------------------------------
 input bool   Overshoot_Active         = true;  // [OVERSHOOT] Schutz aktiv? Market-Schluss, wenn kein wirksamer SL da ist
 input int    Overshoot_GraceSeconds   = 180;   // [OVERSHOOT] Gnadenfrist in Sekunden ohne wirksamen SL
 input bool   Overshoot_HardMax_Active = true;  // [OVERSHOOT] harte Notbremse aktiv? (sofort)
-input double Overshoot_HardMax_Pips   = 18000; // [OVERSHOOT] Notbremse-Schwelle in Pips Verlust
+input double Overshoot_HardMax_Pips   = 150; // [OVERSHOOT] Notbremse-Schwelle in Pips Verlust
 input ENUM_OS_SLREF   Overshoot_SLRef   = OSREF_EFFECTIVE; // [OVERSHOOT] Bezugswert der Gnadenfrist
 input ENUM_OS_HARDREF Overshoot_HardRef = OSHARD_ATR;      // [OVERSHOOT] Bezugswert der Notbremse
 input double Overshoot_HardMax_ATR    = 3.0;   // [OVERSHOOT] Notbremse als Vielfaches des ATR (nur bei HardRef = 1)
-input double Overshoot_SLPips         = 6000;  // [OVERSHOOT] eigener Bezugswert in Pips (nur bei SLRef = 2)
+input double Overshoot_SLPips         = 50;  // [OVERSHOOT] eigener Bezugswert in Pips (nur bei SLRef = 2)
 input bool   Overshoot_DebugLog       = false; // [OVERSHOOT] detailliertes Logging
 
-input string Note_ATR = "  ===== 22. MANAGER - ATR ROHWERT (SCHRITT 1 VON 2) =====  "; // ------------------------------
+input string Note_ATR = "  ===== 23. MANAGER - ATR ROHWERT (SCHRITT 1 VON 2) =====  "; // ------------------------------
 input bool   ATR_Enabled  = true;             // [ATR] ATR-Berechnung aktiv? Basis fuer SL, TP und alle BE-/TS-Stufen
 input ENUM_ATR_TF2 ATR_Timeframe = ATRTF_M5;  // [ATR] Timeframe des ATR. Dieser Rohwert steht im Dashboard als erste Zahl
 input int    ATR_Period   = 14;               // [ATR] Periode des ATR (Standard 14)
 input ENUM_ATR_SMOOTH2 ATR_Smoothing = ATR2_WILDER; // [ATR] Glaettung: 0 = Wilder (wie iATR) | 1 = SMA | 2 = EMA
 input double ATR_Multiplier = 1.0;            // [ATR] ALTER Faktor. Wirkt NUR bei ATRSL_Mode = 0 oder ATRSL_UseSlotMult = true
 
-input string Note_ATRSL = "  ===== 23. MANAGER - ATR ALS SL (SCHRITT 2 VON 2, HIER STEHT 1 R) =====  "; // ------------------------------
+input string Note_ATRSL = "  ===== 24. MANAGER - ATR ALS SL (SCHRITT 2 VON 2, HIER STEHT 1 R) =====  "; // ------------------------------
 input ENUM_ATRSL_MODE ATRSL_Mode = ATRSL_ENTRY_LIVE; // [ATR-SL] Ankerpunkt des SL: 0 = aus | 1+2 am EINSTIEG | 3 am PREIS (Trailing)
 input double ATRSL_Mult        = 0.5;   // [ATR-SL] >> HAUPTFAKTOR << 1 R = dieser Wert x ATR. Gilt fuer SL, TP und alle Stufen
 input bool   ATRSL_UseSlotMult = false; // [ATR-SL] ATR_Multiplier zusaetzlich draufrechnen? false = nur ATRSL_Mult zaehlt (empfohlen)
@@ -669,14 +759,14 @@ input bool   ATRSL_StagesFollow  = true; // [ATR-SL] BE-/TS-Stufen mit UseATR = 
 input bool   ATRSL_StagesLiveATR = true; // [ATR-SL] Stufen mit dem LAUFENDEN ATR rechnen? false = ATR vom Eroeffnungsmoment
 input bool   ATRSL_DebugLog      = false; // [ATR-SL] jeden Rechenschritt des SL ins Journal schreiben?
 
-input string Note_ATRTP = "  ===== 24. MANAGER - ATR ALS TP (VIELFACHES VON 1 R) =====  "; // ------------------------------
+input string Note_ATRTP = "  ===== 25. MANAGER - ATR ALS TP (VIELFACHES VON 1 R) =====  "; // ------------------------------
 input bool   ATRTP_Active = true;  // [ATR-TP] TP aus 1 R rechnen? Greift nur, solange ATRSL_Mode ungleich 0 ist
 input double ATRTP_Mult   = 20.0;  // [ATR-TP] TP = dieser Faktor x 1 R (20 = TP liegt 20x so weit weg wie der SL)
 
-input string Note_AbsLevels = "  ===== 25. MANAGER - ABSOLUTE KURSMARKEN STATT PIPS =====  "; // ------------------------------
+input string Note_AbsLevels = "  ===== 26. MANAGER - ABSOLUTE KURSMARKEN STATT PIPS =====  "; // ------------------------------
 input bool   AbsLevels_Active   = false;  // [KURSMARKEN] SL/TP als festen Kurs setzen? Ueberschreibt ATR-SL, Stufen, Kerzen- und EMA-SL
-input double AbsLevels_SL_Price = 50000;      // [KURSMARKEN] absoluter SL-Kurs (0 = aus)
-input double AbsLevels_TP_Price = 150000;      // [KURSMARKEN] absoluter TP-Kurs (0 = aus)
+input double AbsLevels_SL_Price = 1.03265;      // [KURSMARKEN] absoluter SL-Kurs (0 = aus)
+input double AbsLevels_TP_Price = 2.115;      // [KURSMARKEN] absoluter TP-Kurs (0 = aus)
 input bool   AbsLevels_UseBE    = false;  // [KURSMARKEN] BE-Stufen samt Teil-Schluessen weiterlaufen lassen?
 input ENUM_ABS_STAGES AbsLevels_MaxBEStages = ABSST_5;  // [KURSMARKEN] bis zu welcher BE-Stufe darf gearbeitet werden? 0 = alle
 input bool   AbsLevels_UseTS    = false;  // [KURSMARKEN] Trailing-Stufen weiterlaufen lassen?
@@ -684,7 +774,7 @@ input ENUM_ABS_STAGES AbsLevels_MaxTSStages = ABSST_10; // [KURSMARKEN] bis zu w
 input bool   AbsLevels_Log      = true;   // [KURSMARKEN] gesetzte und verworfene Marken ins Journal schreiben?
 input bool   AbsLevels_SuspendOvershoot = true; // [KURSMARKEN] Overshoot-Schutz aussetzen, solange eine SL-Marke gesetzt ist?
 
-input string Note_Stages = "  ===== 26. MANAGER - STUFEN-SYSTEM =====  "; // ------------------------------
+input string Note_Stages = "  ===== 27. MANAGER - STUFEN-SYSTEM =====  "; // ------------------------------
 input bool   Stages_Active = true;            // [STUFEN] 10 BE-/10 TS-Stufen aktiv? (false = nur Legacy BE/TS)
 input bool   Partial_RoundUpToMinLot = false; // [TEILSCHLUSS] Teil unter der Mindest-Lotgroesse: false = faellt aus | true = aufrunden
 input bool   Partial_LogSkipped      = false; // [TEILSCHLUSS] ausgefallene und aufgerundete Teil-Schluesse ins Journal schreiben?
@@ -695,7 +785,7 @@ input bool   StrictSL_LogRestore     = true;  // [SL-HALTEN] jede Rueckholung in
 input bool   StrictSL_CatchUpStages  = true;  // [SL-HALTEN] SL immer auf das Niveau ziehen, das der aktuelle Gewinn rechtfertigt
 input bool   StrictSL_LogCatchUp     = true;  // [SL-HALTEN] Nachziehen und blockierte Stufen ins Journal schreiben?
 
-input string Note_ManualSL = "  ===== 27. MANAGER - SL VON HAND VERSCHIEBEN =====  "; // ------------------------------
+input string Note_ManualSL = "  ===== 28. MANAGER - SL VON HAND VERSCHIEBEN =====  "; // ------------------------------
 input bool   ManualSL_Allow      = false; // [HAND-SL] von Hand gesetzten SL akzeptieren statt ihn zurueckzuholen?
 input bool   ManualSL_AllowWider = true;  // [HAND-SL] darf der SL von Hand WEITER weg vom Kurs geschoben werden?
 input bool   ManualSL_AllowCloser= true;  // [HAND-SL] darf der SL von Hand NAEHER an den Kurs geschoben werden?
@@ -706,7 +796,7 @@ input bool   StageState_PositionKeyed = true; // [MERKER] Erledigt-Markierung au
 input ENUM_STM_POSKEY StageState_KeyMode = STMKEY_TIME_PRICE; // [MERKER] Woran der Merker haengt
 input bool   StageState_Log = true;      // [MERKER] wiederhergestellte Merker ins Journal schreiben?
 
-input string Note_CandleSL = "  ===== 28. MANAGER - SL AN DER KERZE =====  "; // ------------------------------
+input string Note_CandleSL = "  ===== 29. MANAGER - SL AN DER KERZE =====  "; // ------------------------------
 input bool   CandleSL_Active     = false;  // [KERZEN-SL] SL an die letzte Gegenkerze legen? Long = Tief der roten Kerze
 input ENUM_ATR_TF2 CandleSL_Timeframe = ATRTF_M5; // [KERZEN-SL] Timeframe der Kerzen (unabhaengig vom ATR-Timeframe)
 input int    CandleSL_Count      = 1;      // [KERZEN-SL] 1 = naechste Gegenkerze | 2 = die vorletzte | usw.
@@ -718,7 +808,7 @@ input int    CandleSL_MaxBars    = 200;    // [KERZEN-SL] so viele Kerzen wird z
 input bool   CandleSL_OnlyTighten= true;   // [KERZEN-SL] SL darf nur enger werden. false = Modus fuehrt und darf aufweiten
 input bool   CandleSL_Log        = false;  // [KERZEN-SL] jede Verschiebung ins Journal schreiben?
 
-input string Note_EmaSL = "  ===== 29. MANAGER - SL AN DER GLEITENDEN LINIE =====  "; // ------------------------------
+input string Note_EmaSL = "  ===== 30. MANAGER - SL AN DER GLEITENDEN LINIE =====  "; // ------------------------------
 input bool   EmaSL_Active        = false;  // [EMA-SL] SL permanent auf dem Wert der gleitenden Linie halten?
 input ENUM_ATR_TF2 EmaSL_Timeframe = ATRTF_M1; // [EMA-SL] Timeframe der Linie (z.B. M1)
 input int    EmaSL_Period        = 8;      // [EMA-SL] Periode der Linie (z.B. 8)
@@ -729,14 +819,14 @@ input double EmaSL_BufferPips    = 0;      // [EMA-SL] zusaetzlicher Abstand in 
 input bool   EmaSL_OnlyTighten   = true;   // [EMA-SL] SL darf nur enger werden. false = SL haelt die Linie exakt
 input bool   EmaSL_Log           = false;  // [EMA-SL] jede Verschiebung ins Journal schreiben?
 
-input string Note_Legacy = "  ===== 30. MANAGER - LEGACY BE / TS (nur wenn Stufen aus) =====  "; // ------------------------------
+input string Note_Legacy = "  ===== 31. MANAGER - LEGACY BE / TS (nur wenn Stufen aus) =====  "; // ------------------------------
 input bool   BE_Active    = true;   // [LEGACY] einfaches Break-Even (nur wenn Stages_Active = false)
-input int    BE_Trigger   = 9000;   // [LEGACY] BE-Ausloeser in Pips
-input int    BE_Shift     = 60;     // [LEGACY] BE-Verschiebung in Pips
+input int    BE_Trigger   = 75;   // [LEGACY] BE-Ausloeser in Pips
+input int    BE_Shift     = 1;     // [LEGACY] BE-Verschiebung in Pips
 input bool   TS_Active    = true;   // [LEGACY] einfacher Trailing Stop (nur wenn Stages_Active = false)
-input int    TS_Trigger   = 18000;  // [LEGACY] TS-Ausloeser in Pips
-input int    TS_Distance  = 6000;   // [LEGACY] TS-Abstand in Pips
-input int    TS_Step      = 60;     // [LEGACY] TS-Schrittweite in Pips
+input int    TS_Trigger   = 150;  // [LEGACY] TS-Ausloeser in Pips
+input int    TS_Distance  = 50;   // [LEGACY] TS-Abstand in Pips
+input int    TS_Step      = 1;     // [LEGACY] TS-Schrittweite in Pips
 //+------------------------------------------------------------------+
 //| ####################################################################
 //| #                                                                  #
@@ -744,9 +834,9 @@ input int    TS_Step      = 60;     // [LEGACY] TS-Schrittweite in Pips
 //| #                                                                  #
 //| #   Jede Stufe hat einen Ausloeser (Gewinn) und ein SL-Ziel.       #
 //| #   Beides entweder als feste Pips oder als Vielfaches von 1 R.    #
-//| #   1 R kommt aus dem ATR - siehe Gruppe 23, ATRSL_Mult.           #
+//| #   1 R kommt aus dem ATR - siehe Gruppe 24, ATRSL_Mult.           #
 //| #   Beim Ausloesen wird optional ein Teil der Position geschlossen.#
-//| #   Der Grundschalter dazu steht in Gruppe 26.                     #
+//| #   Der Grundschalter dazu steht in Gruppe 27.                     #
 //| #                                                                  #
 //| ####################################################################
 //+------------------------------------------------------------------+
@@ -754,10 +844,10 @@ input int    TS_Step      = 60;     // [LEGACY] TS-Schrittweite in Pips
 input string Note_BE01 = "  === BE-STUFE 1 (1.5R -> SL 1% vom SL, 25% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE01_Enabled     = true;   // [BE1] Stufe aktivieren?
 input bool   BE01_UseATR      = true;   // [BE1] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE01_TrigFixed   = 9000;   // [BE1] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE01_TrigFixed   = 75;   // [BE1] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE01_TrigATR     = 1.50;   // [BE1] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE01_SLFixed     = 60;   // [BE1] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
-input double BE01_SLATR       = 0.01;   // [BE1] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
+input double BE01_SLFixed     = 1;   // [BE1] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE01_SLATR       = 0.02;   // [BE1] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE01_PartialOn   = true;   // [BE1] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE01_PartialType = PART2_PERCENT; // [BE1] Teil-Schluss in Prozent oder feste Lotgroesse?
 input double BE01_PartialVal  = 25;   // [BE1] Teil-Schluss-Wert (Prozent: 20 = 20% | Lot: 0.02 = 0.02 Lots)
@@ -765,9 +855,9 @@ input double BE01_PartialVal  = 25;   // [BE1] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE02 = "  === BE-STUFE 2 (2R -> SL 1R, 20% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE02_Enabled     = true;   // [BE2] Stufe aktivieren?
 input bool   BE02_UseATR      = true;   // [BE2] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE02_TrigFixed   = 12000;   // [BE2] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE02_TrigFixed   = 100;   // [BE2] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE02_TrigATR     = 2.00;   // [BE2] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE02_SLFixed     = 6000;   // [BE2] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE02_SLFixed     = 50;   // [BE2] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE02_SLATR       = 1.00;   // [BE2] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE02_PartialOn   = true;   // [BE2] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE02_PartialType = PART2_PERCENT; // [BE2] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -776,9 +866,9 @@ input double BE02_PartialVal  = 20;   // [BE2] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE03 = "  === BE-STUFE 3 (3R -> SL 2R, 15% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE03_Enabled     = true;   // [BE3] Stufe aktivieren?
 input bool   BE03_UseATR      = true;   // [BE3] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE03_TrigFixed   = 18000;   // [BE3] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE03_TrigFixed   = 150;   // [BE3] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE03_TrigATR     = 3.00;   // [BE3] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE03_SLFixed     = 12000;   // [BE3] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE03_SLFixed     = 100;   // [BE3] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE03_SLATR       = 2.00;   // [BE3] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE03_PartialOn   = true;   // [BE3] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE03_PartialType = PART2_PERCENT; // [BE3] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -787,9 +877,9 @@ input double BE03_PartialVal  = 15;   // [BE3] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE04 = "  === BE-STUFE 4 (4R -> SL 3R, 15% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE04_Enabled     = true;   // [BE4] Stufe aktivieren?
 input bool   BE04_UseATR      = true;   // [BE4] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE04_TrigFixed   = 24000;   // [BE4] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE04_TrigFixed   = 200;   // [BE4] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE04_TrigATR     = 4.00;   // [BE4] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE04_SLFixed     = 18000;   // [BE4] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE04_SLFixed     = 150;   // [BE4] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE04_SLATR       = 3.00;   // [BE4] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE04_PartialOn   = true;   // [BE4] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE04_PartialType = PART2_PERCENT; // [BE4] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -798,9 +888,9 @@ input double BE04_PartialVal  = 15;   // [BE4] Teil-Schluss-Wert (Prozent: 20 = 
 input string Note_BE05 = "  === BE-STUFE 5 (5R -> SL 4R, 10% Teil-Schluss) ===  "; // ------------------------------
 input bool   BE05_Enabled     = true;   // [BE5] Stufe aktivieren?
 input bool   BE05_UseATR      = true;   // [BE5] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double BE05_TrigFixed   = 30000;   // [BE5] Ausloeser in Pips Gewinn (nur bei UseATR = false)
+input double BE05_TrigFixed   = 250;   // [BE5] Ausloeser in Pips Gewinn (nur bei UseATR = false)
 input double BE05_TrigATR     = 5.00;   // [BE5] Ausloeser als Vielfaches von 1 R (nur bei UseATR = true)
-input double BE05_SLFixed     = 24000;   // [BE5] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
+input double BE05_SLFixed     = 200;   // [BE5] SL-Ziel in Pips Gewinn, 0 = Einstieg (nur bei UseATR = false)
 input double BE05_SLATR       = 4.00;   // [BE5] SL-Ziel als Vielfaches von 1 R (nur bei UseATR = true)
 input bool   BE05_PartialOn   = true;   // [BE5] Teil-Schluss beim Ausloesen?
 input ENUM_PARTIAL_TYPE2 BE05_PartialType = PART2_PERCENT; // [BE5] Teil-Schluss in Prozent oder feste Lotgroesse?
@@ -878,110 +968,110 @@ input double BE10_PartialVal  = 20;   // [BE10] Teil-Schluss-Wert (Prozent: 20 =
 input string Note_TS01 = "  === TRAILING-STUFE 1 ===  "; // ------------------------------
 input bool   TS01_Enabled    = true;   // [TS1] Stufe aktivieren?
 input bool   TS01_UseATR     = true;   // [TS1] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS01_StartFixed = 30001;   // [TS1] Start in Pips Gewinn (nur bei UseATR = false)
-input double TS01_StartATR   = 5.01;   // [TS1] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS01_GapFixed   = 6000;   // [TS1] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS01_StartFixed = 251;   // [TS1] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS01_StartATR   = 5.02;   // [TS1] Start als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS01_GapFixed   = 50;   // [TS1] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS01_GapATR     = 1.00;   // [TS1] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS01_StepFixed  = 60;   // [TS1] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS01_StepATR    = 0.01;   // [TS1] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS01_StepFixed  = 1;   // [TS1] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS01_StepATR    = 0.02;   // [TS1] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS02 = "  === TRAILING-STUFE 2 ===  "; // ------------------------------
 input bool   TS02_Enabled    = true;   // [TS2] Stufe aktivieren?
 input bool   TS02_UseATR     = true;   // [TS2] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS02_StartFixed = 36000;   // [TS2] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS02_StartFixed = 300;   // [TS2] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS02_StartATR   = 6.00;   // [TS2] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS02_GapFixed   = 4800;   // [TS2] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS02_GapFixed   = 40;   // [TS2] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS02_GapATR     = 0.80;   // [TS2] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS02_StepFixed  = 60;   // [TS2] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS02_StepATR    = 0.01;   // [TS2] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS02_StepFixed  = 1;   // [TS2] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS02_StepATR    = 0.02;   // [TS2] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS03 = "  === TRAILING-STUFE 3 ===  "; // ------------------------------
 input bool   TS03_Enabled    = true;   // [TS3] Stufe aktivieren?
 input bool   TS03_UseATR     = true;   // [TS3] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS03_StartFixed = 42000;   // [TS3] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS03_StartFixed = 350;   // [TS3] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS03_StartATR   = 7.00;   // [TS3] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS03_GapFixed   = 3600;   // [TS3] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS03_GapFixed   = 30;   // [TS3] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS03_GapATR     = 0.60;   // [TS3] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS03_StepFixed  = 60;   // [TS3] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS03_StepATR    = 0.01;   // [TS3] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS03_StepFixed  = 1;   // [TS3] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS03_StepATR    = 0.02;   // [TS3] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS04 = "  === TRAILING-STUFE 4 ===  "; // ------------------------------
 input bool   TS04_Enabled    = true;   // [TS4] Stufe aktivieren?
 input bool   TS04_UseATR     = true;   // [TS4] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS04_StartFixed = 48000;   // [TS4] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS04_StartFixed = 400;   // [TS4] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS04_StartATR   = 8.00;   // [TS4] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS04_GapFixed   = 2400;   // [TS4] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS04_GapFixed   = 20;   // [TS4] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS04_GapATR     = 0.40;   // [TS4] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS04_StepFixed  = 60;   // [TS4] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS04_StepATR    = 0.01;   // [TS4] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS04_StepFixed  = 1;   // [TS4] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS04_StepATR    = 0.02;   // [TS4] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS05 = "  === TRAILING-STUFE 5 ===  "; // ------------------------------
 input bool   TS05_Enabled    = true;   // [TS5] Stufe aktivieren?
 input bool   TS05_UseATR     = true;   // [TS5] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS05_StartFixed = 54000;   // [TS5] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS05_StartFixed = 450;   // [TS5] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS05_StartATR   = 9.00;   // [TS5] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS05_GapFixed   = 1200;   // [TS5] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS05_GapFixed   = 10;   // [TS5] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS05_GapATR     = 0.20;   // [TS5] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS05_StepFixed  = 60;   // [TS5] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS05_StepATR    = 0.01;   // [TS5] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS05_StepFixed  = 1;   // [TS5] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS05_StepATR    = 0.02;   // [TS5] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS06 = "  === TRAILING-STUFE 6 ===  "; // ------------------------------
 input bool   TS06_Enabled    = true;   // [TS6] Stufe aktivieren?
 input bool   TS06_UseATR     = true;   // [TS6] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS06_StartFixed = 60000;   // [TS6] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS06_StartFixed = 500;   // [TS6] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS06_StartATR   = 10.00;   // [TS6] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS06_GapFixed   = 1080;   // [TS6] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS06_GapFixed   = 9;   // [TS6] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS06_GapATR     = 0.18;   // [TS6] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS06_StepFixed  = 60;   // [TS6] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS06_StepATR    = 0.01;   // [TS6] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS06_StepFixed  = 1;   // [TS6] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS06_StepATR    = 0.02;   // [TS6] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS07 = "  === TRAILING-STUFE 7 ===  "; // ------------------------------
 input bool   TS07_Enabled    = true;   // [TS7] Stufe aktivieren?
 input bool   TS07_UseATR     = true;   // [TS7] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS07_StartFixed = 66000;   // [TS7] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS07_StartFixed = 550;   // [TS7] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS07_StartATR   = 11.00;   // [TS7] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS07_GapFixed   = 960;   // [TS7] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS07_GapFixed   = 8;   // [TS7] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS07_GapATR     = 0.16;   // [TS7] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS07_StepFixed  = 60;   // [TS7] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS07_StepATR    = 0.01;   // [TS7] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS07_StepFixed  = 1;   // [TS7] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS07_StepATR    = 0.02;   // [TS7] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS08 = "  === TRAILING-STUFE 8 ===  "; // ------------------------------
 input bool   TS08_Enabled    = true;   // [TS8] Stufe aktivieren?
 input bool   TS08_UseATR     = true;   // [TS8] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS08_StartFixed = 72000;   // [TS8] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS08_StartFixed = 600;   // [TS8] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS08_StartATR   = 12.00;   // [TS8] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS08_GapFixed   = 840;   // [TS8] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS08_GapFixed   = 7;   // [TS8] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS08_GapATR     = 0.14;   // [TS8] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS08_StepFixed  = 60;   // [TS8] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS08_StepATR    = 0.01;   // [TS8] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS08_StepFixed  = 1;   // [TS8] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS08_StepATR    = 0.02;   // [TS8] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS09 = "  === TRAILING-STUFE 9 ===  "; // ------------------------------
 input bool   TS09_Enabled    = true;   // [TS9] Stufe aktivieren?
 input bool   TS09_UseATR     = true;   // [TS9] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS09_StartFixed = 78000;   // [TS9] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS09_StartFixed = 650;   // [TS9] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS09_StartATR   = 13.00;   // [TS9] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS09_GapFixed   = 720;   // [TS9] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS09_GapFixed   = 6;   // [TS9] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS09_GapATR     = 0.12;   // [TS9] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS09_StepFixed  = 60;   // [TS9] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS09_StepATR    = 0.01;   // [TS9] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS09_StepFixed  = 1;   // [TS9] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS09_StepATR    = 0.02;   // [TS9] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
 input string Note_TS10 = "  === TRAILING-STUFE 10 ===  "; // ------------------------------
 input bool   TS10_Enabled    = true;   // [TS10] Stufe aktivieren?
 input bool   TS10_UseATR     = true;   // [TS10] true = Werte als ATR-Vielfache (1 R) | false = feste Pips
-input double TS10_StartFixed = 84000;   // [TS10] Start in Pips Gewinn (nur bei UseATR = false)
+input double TS10_StartFixed = 700;   // [TS10] Start in Pips Gewinn (nur bei UseATR = false)
 input double TS10_StartATR   = 14.00;   // [TS10] Start als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS10_GapFixed   = 600;   // [TS10] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
+input double TS10_GapFixed   = 5;   // [TS10] SL-Abstand zum Preis in Pips (nur bei UseATR = false)
 input double TS10_GapATR     = 0.10;   // [TS10] SL-Abstand als Vielfaches von 1 R (nur bei UseATR = true)
-input double TS10_StepFixed  = 60;   // [TS10] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
-input double TS10_StepATR    = 0.01;   // [TS10] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
+input double TS10_StepFixed  = 1;   // [TS10] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
+input double TS10_StepATR    = 0.02;   // [TS10] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
-input string Note_Single = "  ===== 31. MANAGER - EINZELNE ORDER SCHLIESSEN =====  "; // ------------------------------
+input string Note_Single = "  ===== 32. MANAGER - EINZELNE ORDER SCHLIESSEN =====  "; // ------------------------------
 input bool   SingleSL_Active = false;  // [EINZEL] einzelne Order bei Maximalverlust schliessen?
 input double SingleSL_Loss   = 100.0;  // [EINZEL] max. Verlust je Order in Kontowaehrung (positiv eintragen)
 input bool   SingleTP_Active = false;  // [EINZEL] einzelne Order bei Zielgewinn schliessen?
 input double SingleTP_Target = 100.0;  // [EINZEL] Ziel-Gewinn je Order in Kontowaehrung
 
-input string Note_CloseAll = "  ===== 32. MANAGER - ALLE POSITIONEN SCHLIESSEN =====  "; // ------------------------------
+input string Note_CloseAll = "  ===== 33. MANAGER - ALLE POSITIONEN SCHLIESSEN =====  "; // ------------------------------
 input bool   CloseAll_SL_Active = false;  // [SCHLIESSEN] alle Positionen dieses Symbols bei Gesamtverlust schliessen?
 input double CloseAll_SL_Loss   = 100.0;  // [SCHLIESSEN] max. Gesamtverlust in Kontowaehrung (positiv eintragen)
 input bool   CloseAll_Active    = false;  // [SCHLIESSEN] alle Positionen dieses Symbols bei Gesamtgewinn schliessen?
@@ -997,7 +1087,7 @@ input double CloseAll_Profit    = 100.0;  // [SCHLIESSEN] Ziel-Gewinn in Kontowa
 //| MinBEStages haelt den Ausgleich zurueck, bis das Stufensystem     |
 //| seine Teil-Schluesse nehmen durfte.                               |
 //+------------------------------------------------------------------+
-input string Note_Recover = "  ===== 33. MANAGER - VERLUST-AUSGLEICH / PROFIT-ZIEL =====  "; // ------------------------------
+input string Note_Recover = "  ===== 34. MANAGER - VERLUST-AUSGLEICH / PROFIT-ZIEL =====  "; // ------------------------------
 input bool   Recover_Active = true;   // [AUSGLEICH] Verlust-Ausgleich aktivieren? (schliesst bei Referenzverlust + Puffer)
 input ENUM_REF_BASIS Ref_Basis = REF_ALL_LOSS_TODAY; // [AUSGLEICH] Referenzbasis: welcher vergangene Wert gilt als Bezug?
 input ENUM_MG_BUFFER_TYPE Recover_BufferType = BUF_PERCENT; // [AUSGLEICH] Pufferart: Prozent auf den Verlust oder fester Betrag
@@ -1016,16 +1106,16 @@ input bool   Recover_PartialOnly = true;  // [AUSGLEICH] nur so viele Lots schli
 //| Lotgroesse zusaetzlich den Einstieg steuern, wenn in Gruppe 11    |
 //| die Positionsgroesse auf Modus 3 gestellt wird.                   |
 //+------------------------------------------------------------------+
-input string Note_MG = "  ===== 34. MANAGER - MARTINGALE ALLGEMEIN =====  "; // ------------------------------
+input string Note_MG = "  ===== 35. MANAGER - MARTINGALE ALLGEMEIN =====  "; // ------------------------------
 input bool   MG_Active = false;              // [MG] MG-Tracking aktivieren?
 input ENUM_MG_MODE MG_Mode = MG_MANUAL;      // [MG] manuelle Stufen-Tabelle oder Formel-Modus verwenden?
 input bool   MG_ResetOnLast = true;          // [MG] nach der letzten aktiven Stufe auf Stufe 1 zuruecksetzen?
 input bool   MG_TradeOnlyActive = false;     // [MG] Trade-Only: nur eine feste Stufe nutzen (Verlustserie ignorieren)
 input int    MG_TradeOnlyStage  = 1;         // [MG] welche Stufe (1-20) bei Trade-Only?
 
-input string Note_MG_Formula = "  ===== 35. MANAGER - MARTINGALE FORMEL =====  "; // ------------------------------
+input string Note_MG_Formula = "  ===== 36. MANAGER - MARTINGALE FORMEL =====  "; // ------------------------------
 input double MG_F_StartLot    = 0.01;        // [MG-FORMEL] Start-Lot Stufe 1 (wird genutzt wenn > 0)
-input double MG_F_StartMoney  = 10;// [MG-FORMEL] Start-Betrag Stufe 1 (nur wenn StartLot = 0)
+input double MG_F_StartMoney  = 0;// [MG-FORMEL] Start-Betrag Stufe 1 (nur wenn StartLot = 0)
 input int    MG_F_Steps       = 10;          // [MG-FORMEL] Anzahl genutzter Stufen (1-20)
 input double MG_F_DefaultMult = 2.34;        // [MG-FORMEL] Standard-Multiplikator je Stufe
 input double MG_F_Mult01 = 0;                 // [MG-FORMEL] St.1: eigener Multiplikator (0 = Standard nutzen)
@@ -1163,7 +1253,7 @@ input double MG20_Money = 0;   // [MG20] Risikobetrag in Kontowaehrung (0 = Stuf
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_Time = "  ===== 36. ZEITFILTER =====  "; // ------------------------------
+input string Note_Time = "  ===== 37. ZEITFILTER =====  "; // ------------------------------
 input bool   TimeFilter_Active = false;             // [ZEIT] Hauptschalter: Zeitfilter ueberhaupt anwenden?
 input bool   Time_Mon_Active   = true;              // [ZEIT] Montag handeln?
 input string Time_Mon_Window   = "21:59-02:00";     // [ZEIT] Montag: Handelsfenster "HH:MM-HH:MM"
@@ -1198,7 +1288,7 @@ input bool   TimeFilter_Log    = false;             // [ZEIT] abgelehnte Einstie
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_DbGeneral = "  ===== 37. DASHBOARD - ALLGEMEIN =====  "; // ------------------------------
+input string Note_DbGeneral = "  ===== 38. DASHBOARD - ALLGEMEIN =====  "; // ------------------------------
 input bool   ShowDashboard      = true;      // [DASHBOARD] Dashboard ueberhaupt anzeigen?
 input bool   Dashboard_KeepOnTop= true;      // [DASHBOARD] Panel im Vordergrund halten, wenn Indikatoren dazukommen?
 input int    Dashboard_TopCheckSec = 3;      // [DASHBOARD] wie oft auf neue Chart-Objekte geprueft wird (Sekunden)
@@ -1216,13 +1306,13 @@ input int    Dashboard_MaxChars = 63;        // [DASHBOARD] Zeichen je Chart-Obj
 input bool   Dashboard_AutoWrap = true;      // [DASHBOARD] ueberlaufenden Teil der ATR-Zeile in einem Anschluss-Label weiterfuehren?
 input bool   Dashboard_WarnTooLong = true;   // [DASHBOARD] Journal-Warnung, wenn eine Zeile an MT4s Zeichengrenze stoesst?
 
-input string Note_DbTitle = "  ===== 38. DASHBOARD - TITEL =====  "; // ------------------------------
+input string Note_DbTitle = "  ===== 39. DASHBOARD - TITEL =====  "; // ------------------------------
 input bool   Show_DashboardTitle = true;                 // [TITEL] Dashboard-Titel einblenden?
-input string Text_DashboardTitle = "-8EMATC-BTC-";       // [TITEL] Beschriftung
+input string Text_DashboardTitle = "-8EMATC-UNI-";       // [TITEL] Beschriftung
 input color  Color_DashboardTitle = clrGold;             // [TITEL] Farbe
 input int    Size_DashboardTitle = 13;                   // [TITEL] Schriftgroesse
 
-input string Note_DbButtons = "  ===== 39. DASHBOARD - BUTTON-LEISTE =====  "; // ------------------------------
+input string Note_DbButtons = "  ===== 40. DASHBOARD - BUTTON-LEISTE =====  "; // ------------------------------
 input int    Button_Height      = 18;   // [BUTTONS] Hoehe aller Buttons (Pixel)
 input int    Button_Y_Offset    = 0;    // [BUTTONS] Y-Abstand von der Dashboard-Oberkante
 input int    Button_Gap         = 3;    // [BUTTONS] horizontaler Abstand zwischen den Buttons
@@ -1288,7 +1378,7 @@ input color  ColorTxt_ButtonMin   = clrWhite;    // [BTN MIN] Textfarbe wenn aus
 input color  Color_ButtonMinClosed = clrDimGray; // [BTN MIN] Hintergrund wenn eingeklappt
 input color  ColorTxt_ButtonMinClosed = clrWhite;// [BTN MIN] Textfarbe wenn eingeklappt
 
-input string Note_DbHeader = "  ===== 40. DASHBOARD - KOPFZEILE =====  "; // ------------------------------
+input string Note_DbHeader = "  ===== 41. DASHBOARD - KOPFZEILE =====  "; // ------------------------------
 input bool   Show_DashboardTitleSepTop = true;                            // [KOPF] Trennlinie unter dem Titel?
 input string Text_DashboardTitleSepTop = "-----------------------------"; // [KOPF] Trennlinie unter dem Titel
 input color  Color_DashboardTitleSepTop = clrDimGray;                     // [KOPF] Farbe der oberen Trennlinie
@@ -1326,7 +1416,7 @@ input string Text_DashboardTitleSep = "-----------------------------";    // [KO
 input color  Color_DashboardTitleSep = clrDimGray;                        // [KOPF] Farbe der Header-Trennlinie
 input int    Size_DashboardTitleSep = 8;                                  // [KOPF] Schriftgroesse der Header-Trennlinie
 
-input string Note_DbTrade = "  ===== 41. DASHBOARD - HANDEL / MODUS / SUFFIX / STRICT =====  "; // ------------------------------
+input string Note_DbTrade = "  ===== 42. DASHBOARD - HANDEL / MODUS / SUFFIX / STRICT =====  "; // ------------------------------
 input bool   Show_DashboardTrade = true;              // [HANDEL] "-Handel: On/Off" anzeigen?
 input string Text_DashboardTradeLabel = "-Handel:";   // [HANDEL] Beschriftung vor dem Zustand
 input color  Color_DashboardTradeLabel = clrWhite;    // [HANDEL] Farbe der Beschriftung
@@ -1363,7 +1453,7 @@ input string Text_DashboardSep1 = "-----------------------------";        // [TR
 input color  Color_DashboardSep1 = clrDimGray;                            // [TRENNER] Farbe dieser Trennlinie
 input int    Size_DashboardSep1 = 8;                                      // [TRENNER] Schriftgroesse dieser Trennlinie
 
-input string Note_DbSlot = "  ===== 42. DASHBOARD - SLOT-ZEILE (SYMBOL / SL / TP) =====  "; // ------------------------------
+input string Note_DbSlot = "  ===== 43. DASHBOARD - SLOT-ZEILE (SYMBOL / SL / TP) =====  "; // ------------------------------
 input bool   Show_DashboardSlot = true;               // [SLOT] Slot-Zeile einblenden?
 input string Text_SlotPrefix    = "-";                // [SLOT] Zeichen vor der Slot-Nummer
 input string Text_AssetPrefix   = "-";                // [SLOT] Zeichen vor dem Symbolnamen
@@ -1373,7 +1463,7 @@ input string Text_SlotON        = "ON";               // [SLOT] Text wenn der EA
 input string Text_SlotOFF       = "OFF";              // [SLOT] Text wenn der EA pausiert
 input int    Size_DashboardSlots = 9;                 // [SLOT] Schriftgroesse der Slot-Zeile
 
-input string Note_DbBETS = "  ===== 43. DASHBOARD - BE/TS ANZEIGE =====  "; // ------------------------------
+input string Note_DbBETS = "  ===== 44. DASHBOARD - BE/TS ANZEIGE =====  "; // ------------------------------
 input bool   Show_DashboardBETS = true;                  // [BE/TS] BE/TS-Zeile einblenden?
 input int    Size_DashboardBE = 8;                       // [BE-ANZEIGE] Schriftgroesse
 input string Text_DashboardBELabel = "-BE:";             // [BE-ANZEIGE] Beschriftung am Zeilenanfang
@@ -1402,7 +1492,7 @@ input color  Color_DashboardTS_Active = clrYellowGreen;  // [TS-ANZEIGE] Farbe w
 input color  Color_DashboardTS_Inactive = clrGray;       // [TS-ANZEIGE] Farbe wenn aus
 input string Text_DashboardTS_ButtonOff = " -AUS-";      // [TS-ANZEIGE] Marker wenn der TS-Button aus ist
 
-input string Note_DbPrice = "  ===== 44. DASHBOARD - PRICE, RANGE, SPREAD =====  "; // ------------------------------
+input string Note_DbPrice = "  ===== 45. DASHBOARD - PRICE, RANGE, SPREAD =====  "; // ------------------------------
 input bool   Dashboard_PriceInPips = false;              // [PRICE] Preis-Zeile: true = in Pips | false = in Kurswaehrung
 input bool   Dashboard_DChangeInPips = false;            // [PRICE] Tagesveraenderung: true = in Pips | false = in Kurswaehrung
 input bool   Dashboard_YDRangeInPips = true;             // [RANGE] Gestern-Range: true = in Pips | false = in Kurswaehrung
@@ -1435,7 +1525,7 @@ input color  Color_DashboardSpread = clrWhite;           // [SPREAD] Textfarbe d
 input color  Color_DashboardSpreadHigh = clrOrangeRed;   // [SPREAD] Textfarbe wenn der Spread ueber InpMaxSpreadPips liegt
 input int    Size_DashboardSpread = 8;                   // [SPREAD] Schriftgroesse der Spread-Zeile
 
-input string Note_DbATR = "  ===== 45. DASHBOARD - ATR-ZEILE MIT [SET] =====  "; // ------------------------------
+input string Note_DbATR = "  ===== 46. DASHBOARD - ATR-ZEILE MIT [SET] =====  "; // ------------------------------
 input bool   Show_DashboardATR = true;                   // [ATR-ANZEIGE] ATR-Zeile einblenden?
 input string Text_DashboardATRLabel = "-ATR";            // [ATR-ANZEIGE] Beschriftung am Zeilenanfang
 input bool   ATR_Show_Value1   = true;                   // [ATR-ANZEIGE] ersten Wert anzeigen?
@@ -1478,7 +1568,7 @@ input int    ATRSL_Mode_Width    = 62;                   // [ATR-ANZEIGE] Breite
 input int    ATRSL_Mode_X_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label horizontal verschieben
 input int    ATRSL_Mode_Y_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label vertikal verschieben
 
-input string Note_DbStats = "  ===== 46. DASHBOARD - TRADE-STATS, WINRATE, DRAWDOWN =====  "; // ------------------------------
+input string Note_DbStats = "  ===== 47. DASHBOARD - TRADE-STATS, WINRATE, DRAWDOWN =====  "; // ------------------------------
 input bool   Show_DashboardTradeStats = true;                     // [STATS] Trade-Statistik-Zeile einblenden?
 input string Text_DashboardTradeStatsLabel = "-Trades:";          // [STATS] Beschriftung Trades
 input string Text_DashboardLossesLabel = " | -L:";                // [STATS] Beschriftung Verlierer
@@ -1514,7 +1604,7 @@ input int    Drawdown_CalcInterval = 5;                           // [DRAWDOWN] 
 input bool   Drawdown_ShowInPips = true;                          // [DRAWDOWN] true = in Pips | false = in Kontowaehrung
 input bool   Dashboard_ShowDrawdownUnit = true;                   // [DRAWDOWN] Einheit hinter den Werten anzeigen?
 
-input string Note_DbFloating = "  ===== 47. DASHBOARD - FLOATING, EST.LOSS, EST.PROFIT =====  "; // ------------------------------
+input string Note_DbFloating = "  ===== 48. DASHBOARD - FLOATING, EST.LOSS, EST.PROFIT =====  "; // ------------------------------
 input bool   Show_DashboardFloating = true;                    // [FLOATING] Floating-Zeile einblenden?
 input string Text_DashboardFloatingLabel = "-Floating:";       // [FLOATING] Beschriftung
 input color  Color_DashboardFloatingLabel = clrWhite;          // [FLOATING] Farbe der Beschriftung
@@ -1578,7 +1668,7 @@ input string Text_DashboardEstProfitPctSymbol = "-%";          // [EST.PROFIT] P
 //| oben im Manager-Block - hier kommt nichts davon ein zweites Mal.  |
 //+------------------------------------------------------------------+
 
-input string Note_DbMG = "  ===== 48. DASHBOARD - MARTINGALE-ANZEIGE =====  "; // ------------------------------
+input string Note_DbMG = "  ===== 49. DASHBOARD - MARTINGALE-ANZEIGE =====  "; // ------------------------------
 input bool   Show_DashboardMG = false;                  // [MG-ANZEIGE] Martingale-Zeile einblenden?
 input string Text_DashboardMGLabel = "-MG:";            // [MG-ANZEIGE] Beschriftung am Zeilenanfang
 input string Text_DashboardMGStageSep = "-Stufe-";      // [MG-ANZEIGE] Trenner vor der Stufennummer
@@ -1589,7 +1679,7 @@ input color  Color_DashboardMG_Inactive = clrGray;      // [MG-ANZEIGE] Farbe we
 input int    Size_DashboardMG = 8;                      // [MG-ANZEIGE] Schriftgroesse
 input int    Dashboard_MG_Decimals = 2;                 // [MG-ANZEIGE] Nachkommastellen der Lotgroesse
 
-input string Note_Db8Ema = "  ===== 49. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
+input string Note_Db8Ema = "  ===== 50. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
 input bool   Show_DashboardSep2 = true;                                 // [8EMA] Trennlinie vor dem 8EMA-Block?
 input string Text_DashboardSep2 = "-----------------------------";      // [8EMA] Trennlinie vor dem 8EMA-Block
 input color  Color_DashboardSep2 = clrDimGray;                          // [8EMA] Farbe dieser Trennlinie
@@ -1661,7 +1751,7 @@ input int    Size_DbDirCount = 8;                     // [8EMA] Schriftgroesse d
 //| Die Spalten werden mit Leerzeichen gesetzt. In der proportionalen  |
 //| Schrift stehen sie damit nahe beieinander, aber nicht pixelgenau.  |
 //+------------------------------------------------------------------+
-input string Note_DbFilters = "  ===== 50. DASHBOARD - FILTER-UEBERSICHT =====  "; // ------------------------------
+input string Note_DbFilters = "  ===== 51. DASHBOARD - FILTER-UEBERSICHT =====  "; // ------------------------------
 input bool   Show_DbFilterList = true;                // [FILTER] Filter-Uebersicht einblenden?
 input bool   Show_DashboardSepF = true;               // [FILTER] Trennlinie vor der Uebersicht?
 input string Text_DashboardSepF = "-----------------------------"; // [FILTER] Trennlinie vor der Uebersicht
@@ -1698,7 +1788,7 @@ input int    DbFilter_ColName  = 26;                  // [FILTER] Spaltenbreite 
 input int    DbFilter_ColGrp   = 8;                   // [FILTER] Spaltenbreite Gruppe (in Zeichen)
 input int    DbFilter_ColState = 9;                   // [FILTER] Spaltenbreite Status (in Zeichen)
 
-input string Note_DbMatrix = "  ===== 51. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
+input string Note_DbMatrix = "  ===== 52. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
 input bool   Show_DashboardSep3 = true;                                 // [MATRIX] Trennlinie vor der Matrix?
 input string Text_DashboardSep3 = "-----------------------------";      // [MATRIX] Trennlinie vor der Matrix
 input color  Color_DashboardSep3 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
@@ -1717,7 +1807,7 @@ input string Text_DbAlignNone  = "  ->  kein Einstieg"; // [MATRIX] Text wenn ni
 input color  Color_DbAlign = clrWhite;                // [MATRIX] Farbe der Zusammenfassung
 input int    Size_DbAlign = 8;                        // [MATRIX] Schriftgroesse der Zusammenfassung
 
-input string Note_DbTotal = "  ===== 52. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
+input string Note_DbTotal = "  ===== 53. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
 input bool   Show_DashboardSep4 = true;                                 // [GESAMT] Trennlinie vor der Gesamt-Statistik?
 input string Text_DashboardSep4 = "-----------------------------";      // [GESAMT] Trennlinie vor der Gesamt-Statistik
 input color  Color_DashboardSep4 = clrDimGray;                          // [GESAMT] Farbe dieser Trennlinie
@@ -1734,7 +1824,7 @@ input color  Color_DbStatsPlus  = clrLime;            // [GESAMT] Farbe positive
 input color  Color_DbStatsMinus = clrRed;             // [GESAMT] Farbe negativer Werte
 input int    Size_DbStats = 8;                        // [GESAMT] Schriftgroesse
 
-input string Note_DbOffsets = "  ===== 53. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
+input string Note_DbOffsets = "  ===== 54. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
 input int    DB_LineHeight        = 17;   // [OFFSET] Zeilenhoehe des Dashboards
 input int    DateValueOffset      = 60;   // [OFFSET] Datum-Wert
 input int    TimeLabelOffset      = 150;  // [OFFSET] Zeit-Beschriftung
@@ -1775,7 +1865,7 @@ input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
 input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
 input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
 
-input string Note_DbDecimals = "  ===== 54. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
+input string Note_DbDecimals = "  ===== 55. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
 input int    Dashboard_Balance_Decimals = 2;  // [DEZIMAL] Balance
 input int    Dashboard_SLTP_Decimals    = 0;  // [DEZIMAL] SL-/TP-Pips in der Slot-Zeile und auf dem [SET]-Button
 input int    Dashboard_Pips_Decimals    = 1;  // [DEZIMAL] Pip-Werte (EMA-Abstand)
@@ -1792,9 +1882,9 @@ input int    Dashboard_Money_Decimals   = 2;  // [DEZIMAL] uebrige Geldwerte
 input int    Dashboard_Pct_Decimals     = 2;  // [DEZIMAL] Prozentwerte
 input int    Dashboard_SlotProfit_Decimals = 2; // [DEZIMAL] Profit in der Trade-Stats-Zeile
 
-input string Note_Popup = "  ===== 55. START-POPUPS =====  "; // ------------------------------
+input string Note_Popup = "  ===== 56. START-POPUPS =====  "; // ------------------------------
 input bool   Show_PopupMessage1 = false;                 // [POPUP] Meldung 1 beim Start zeigen?
-input string PopupMessage1_Title = "8EMATC EA BITCOIN";         // [POPUP] Titel der Meldung 1
+input string PopupMessage1_Title = "8EMATC EA UNIVERSAL";         // [POPUP] Titel der Meldung 1
 input string PopupMessage1_Text  = "EA gestartet.";      // [POPUP] Text der Meldung 1
 input ENUM_POPUP_STYLE PopupMessage1_Style = POPUP_ALERT;// [POPUP] Art der Meldung 1
 input bool   PopupMessage1_ShowOnTFChange = false;       // [POPUP] auch nach einem Timeframe-Wechsel zeigen?
@@ -1978,6 +2068,9 @@ double   g_trkOpenPrice[STM_MAX_TRACK];
 double   g_trkBestSL[STM_MAX_TRACK];
 double   g_trkLastSL[STM_MAX_TRACK];
 int      g_trkManual[STM_MAX_TRACK];
+//--- Das eingefrorene 1 R der Position in Kurs-Einheiten: |Einstieg - erster SL|.
+//--- Muss eingefroren sein, sonst wandern die R-Level mit dem nachgezogenen SL.
+double   g_trkRisk0[STM_MAX_TRACK];
 int      g_trkCount = 0;
 
 //+------------------------------------------------------------------+
@@ -3173,6 +3266,113 @@ bool TradingAllowed(const int dir)
   }
 
 //+------------------------------------------------------------------+
+//| Zugriff auf die 17 R-Level                                       |
+//|                                                                   |
+//| MQL4 kennt keine Arrays aus input-Variablen, deshalb diese vier   |
+//| Schalttafeln. Sie stehen hier oben, weil sowohl der Manager-Motor |
+//| (SL-Halter) als auch die Zeichenroutine sie brauchen.             |
+//+------------------------------------------------------------------+
+bool RLevelActive(const int i)
+  {
+   switch(i)
+     {
+      case  1: return(RL01_Active);
+      case  2: return(RL02_Active);
+      case  3: return(RL03_Active);
+      case  4: return(RL04_Active);
+      case  5: return(RL05_Active);
+      case  6: return(RL06_Active);
+      case  7: return(RL07_Active);
+      case  8: return(RL08_Active);
+      case  9: return(RL09_Active);
+      case 10: return(RL10_Active);
+      case 11: return(RL11_Active);
+      case 12: return(RL12_Active);
+      case 13: return(RL13_Active);
+      case 14: return(RL14_Active);
+      case 15: return(RL15_Active);
+      case 16: return(RL16_Active);
+      case 17: return(RL17_Active);
+     }
+   return(false);
+  }
+
+double RLevelMult(const int i)
+  {
+   switch(i)
+     {
+      case  1: return(RL01_Mult);
+      case  2: return(RL02_Mult);
+      case  3: return(RL03_Mult);
+      case  4: return(RL04_Mult);
+      case  5: return(RL05_Mult);
+      case  6: return(RL06_Mult);
+      case  7: return(RL07_Mult);
+      case  8: return(RL08_Mult);
+      case  9: return(RL09_Mult);
+      case 10: return(RL10_Mult);
+      case 11: return(RL11_Mult);
+      case 12: return(RL12_Mult);
+      case 13: return(RL13_Mult);
+      case 14: return(RL14_Mult);
+      case 15: return(RL15_Mult);
+      case 16: return(RL16_Mult);
+      case 17: return(RL17_Mult);
+     }
+   return(0.0);
+  }
+
+color RLevelColor(const int i)
+  {
+   switch(i)
+     {
+      case  1: return(RL01_Color);
+      case  2: return(RL02_Color);
+      case  3: return(RL03_Color);
+      case  4: return(RL04_Color);
+      case  5: return(RL05_Color);
+      case  6: return(RL06_Color);
+      case  7: return(RL07_Color);
+      case  8: return(RL08_Color);
+      case  9: return(RL09_Color);
+      case 10: return(RL10_Color);
+      case 11: return(RL11_Color);
+      case 12: return(RL12_Color);
+      case 13: return(RL13_Color);
+      case 14: return(RL14_Color);
+      case 15: return(RL15_Color);
+      case 16: return(RL16_Color);
+      case 17: return(RL17_Color);
+     }
+   return(clrGray);
+  }
+
+string RLevelText(const int i)
+  {
+   switch(i)
+     {
+      case  1: return(RL01_Text);
+      case  2: return(RL02_Text);
+      case  3: return(RL03_Text);
+      case  4: return(RL04_Text);
+      case  5: return(RL05_Text);
+      case  6: return(RL06_Text);
+      case  7: return(RL07_Text);
+      case  8: return(RL08_Text);
+      case  9: return(RL09_Text);
+      case 10: return(RL10_Text);
+      case 11: return(RL11_Text);
+      case 12: return(RL12_Text);
+      case 13: return(RL13_Text);
+      case 14: return(RL14_Text);
+      case 15: return(RL15_Text);
+      case 16: return(RL16_Text);
+      case 17: return(RL17_Text);
+     }
+   return("");
+  }
+
+//+------------------------------------------------------------------+
 //| Die einzelnen SL-Kandidaten                                       |
 //|                                                                   |
 //| Jede Funktion liefert einen Kurs oder 0.0, wenn sie gerade nichts |
@@ -3682,15 +3882,41 @@ void DrawOneLine(const string id, const double price, const color col,
    ObjectSetInteger(0, tn, OBJPROP_HIDDEN, true);
   }
 
-//--- Ein R-Level. Getrennte Funktion, weil zehn Stufen sonst zehnmal
-//--- denselben Block ergaeben.
-void DrawRLevel(const int idx, const bool active, const double mult, const color col,
-                const string label, const int dir, const double entry, const double r,
-                const datetime t1, const datetime t2)
+//+------------------------------------------------------------------+
+//| Wo sitzt die Einstiegslinie in der Vorschau?                     |
+//|                                                                   |
+//| Modus 0 nimmt den Kurs, zu dem jetzt eingestiegen wuerde. Die     |
+//| anderen setzen sie auf die Setup-Kerze - dieselben Varianten wie  |
+//| im EMA8-VWAP-Cross-Pro: Close, Open, Extrem nach Kerzenfarbe oder |
+//| Extrem nach Richtung.                                             |
+//+------------------------------------------------------------------+
+double LineEntryPrice(const int dir, const int bar, const double livePrice)
   {
-   if(!active || mult == 0.0 || r <= 0.0) return;
-   double px = entry + dir * r * mult;
-   DrawOneLine("R" + IntegerToString(idx), px, col, Style_LineR, label, t1, t2);
+   if(Lines_EntryMode == LENT_PRICE) return(livePrice);
+   if(bar < 0 || bar >= g_bars[SLOT_SIGNAL]) return(livePrice);
+
+   double o = g_open [0][bar], c = g_close[0][bar];
+   double h = g_high [0][bar], l = g_low  [0][bar];
+   double px   = c;
+   int    away = 0;
+
+   switch(Lines_EntryMode)
+     {
+      case LENT_CLOSE: px = c; break;
+      case LENT_OPEN:  px = o; break;
+      case LENT_COLOR:
+         if(c >= o) { px = h; away =  1; }
+         else       { px = l; away = -1; }
+         break;
+      case LENT_DIR:
+         if(dir > 0) { px = h; away =  1; }
+         else        { px = l; away = -1; }
+         break;
+     }
+
+   if(away != 0 && Lines_EntryOffPips != 0.0)
+      px += away * Lines_EntryOffPips * g_pip;
+   return(px);
   }
 
 //+------------------------------------------------------------------+
@@ -3703,8 +3929,9 @@ void DrawTradeLines()
    g_lineUsed = "";
 
    int      dir   = 0;
-   double   entry = 0.0, sl = 0.0, tp = 0.0;
+   double   entry = 0.0, sl = 0.0, tp = 0.0, risk = 0.0;
    datetime t1    = 0;
+   int      anchorBar = MathMax(1, MathMin(Lines_BarsBack, Bars - 2));
    bool     have  = false;
 
    //--- Eine offene Position hat Vorrang: sie ist das, was wirklich laeuft.
@@ -3721,7 +3948,11 @@ void DrawTradeLines()
          sl    = OrderStopLoss();
          tp    = OrderTakeProfit();
          t1    = OrderOpenTime();
-         have  = true;
+         //--- Das eingefrorene 1 R, damit die Level nicht mitwandern, sobald
+         //--- der Manager den SL nachzieht.
+         int tk = TrackIndex(OrderTicket());
+         risk = InitialRisk(tk, OrderTicket(), OrderType(), entry, sl);
+         have = true;
          break;
         }
      }
@@ -3730,9 +3961,12 @@ void DrawTradeLines()
    if(!have && Lines_Source != LSRC_POSITION && g_allowedDir != 0)
      {
       dir   = g_allowedDir;
-      entry = (dir > 0) ? Ask : Bid;
+      double live = (dir > 0) ? Ask : Bid;
+      int    sb   = (g_setupBar >= 1 && g_setupBar < g_bars[SLOT_SIGNAL]) ? g_setupBar : 1;
+      entry = LineEntryPrice(dir, sb, live);
       sl    = ComputeStopLoss(dir, entry);
       tp    = ComputeTakeProfit(dir, entry, sl);
+      if(Lines_EntryMode != LENT_PRICE) anchorBar = MathMax(anchorBar, sb);
       have  = true;
      }
 
@@ -3756,10 +3990,20 @@ void DrawTradeLines()
          sl = SlCandFixed(dir, entry);
      }
 
-   int bb = MathMax(1, MathMin(Lines_BarsBack, Bars - 2));
-   if(t1 <= 0) t1 = iTime(_Symbol, PERIOD_CURRENT, bb);
-   datetime t2 = (datetime)(iTime(_Symbol, PERIOD_CURRENT, 0) +
-                            (long)PeriodSeconds() * MathMax(1, Lines_BarsForward));
+   if(risk <= 0.0 && sl > 0.0) risk = MathAbs(entry - sl);
+
+   if(t1 <= 0) t1 = iTime(_Symbol, PERIOD_CURRENT, anchorBar);
+
+   //--- Laenge nach rechts: feste Kerzenzahl ab dem Startpunkt, bis zur
+   //--- aktuellen Kerze, oder aktuelle Kerze plus X.
+   int      fwd = MathMax(1, Lines_BarsForward);
+   long     per = (long)PeriodSeconds();
+   datetime now = iTime(_Symbol, PERIOD_CURRENT, 0);
+   datetime t2;
+   if(Lines_ExtendMode == LEXT_FIXED)     t2 = (datetime)(t1  + per * fwd);
+   else if(Lines_ExtendMode == LEXT_LIVE) t2 = now;
+   else                                   t2 = (datetime)(now + per * fwd);
+   if(t2 <= t1) t2 = (datetime)(now + per * fwd);
 
    if(Show_LineEntry) DrawOneLine("ENTRY", entry, Color_LineEntry, Style_LineEntry, Text_LineEntry, t1, t2);
    if(Show_LineSL && sl > 0.0) DrawOneLine("SL", sl, Color_LineSL, Style_LineSL, Text_LineSL, t1, t2);
@@ -3775,19 +4019,19 @@ void DrawTradeLines()
                      Style_LineSLCand, nm2[i], t1, t2);
      }
 
-   if(Show_LineR)
+   //--- Die R-Level. Negative Vielfache landen auf der Verlustseite - genau
+   //--- die Linien, auf denen der SL-Halter aus Gruppe 16 den Stop festhaelt.
+   if(Show_LineR && risk > 0.0)
      {
-      double r = MathAbs(entry - sl);
-      DrawRLevel(1,  RL01_Active, RL01_Mult, RL01_Color, RL01_Text, dir, entry, r, t1, t2);
-      DrawRLevel(2,  RL02_Active, RL02_Mult, RL02_Color, RL02_Text, dir, entry, r, t1, t2);
-      DrawRLevel(3,  RL03_Active, RL03_Mult, RL03_Color, RL03_Text, dir, entry, r, t1, t2);
-      DrawRLevel(4,  RL04_Active, RL04_Mult, RL04_Color, RL04_Text, dir, entry, r, t1, t2);
-      DrawRLevel(5,  RL05_Active, RL05_Mult, RL05_Color, RL05_Text, dir, entry, r, t1, t2);
-      DrawRLevel(6,  RL06_Active, RL06_Mult, RL06_Color, RL06_Text, dir, entry, r, t1, t2);
-      DrawRLevel(7,  RL07_Active, RL07_Mult, RL07_Color, RL07_Text, dir, entry, r, t1, t2);
-      DrawRLevel(8,  RL08_Active, RL08_Mult, RL08_Color, RL08_Text, dir, entry, r, t1, t2);
-      DrawRLevel(9,  RL09_Active, RL09_Mult, RL09_Color, RL09_Text, dir, entry, r, t1, t2);
-      DrawRLevel(10, RL10_Active, RL10_Mult, RL10_Color, RL10_Text, dir, entry, r, t1, t2);
+      for(int i = 1; i <= 17; i++)
+        {
+         if(!RLevelActive(i)) continue;
+         double m = RLevelMult(i);
+         if(m == 0.0) continue;
+         double px = entry + dir * risk * m;
+         DrawOneLine("R" + IntegerToString(i), px, RLevelColor(i),
+                     Style_LineR, RLevelText(i), t1, t2);
+        }
      }
 
    LinesSweep();
@@ -4118,6 +4362,7 @@ int TrackEnsure(const int ticket, const datetime openTime, const double openPric
    g_trkLastSL[t]    = 0.0;
    g_trkManual[t]    = 0;
    g_trkR[t]         = ATR_GetPips();
+   g_trkRisk0[t]     = 0.0;
 
    //--- Zustand aus einem frueheren Lauf zurueckholen
    if(GlobalVariableCheck(STM_GV(ticket, "R")))
@@ -4130,6 +4375,8 @@ int TrackEnsure(const int ticket, const datetime openTime, const double openPric
       g_trkStep[t]   = GlobalVariableGet(STM_GV(ticket, "STP"));
       g_trkBestSL[t] = GlobalVariableGet(STM_GV(ticket, "BSL"));
       g_trkLastSL[t] = GlobalVariableGet(STM_GV(ticket, "LSL"));
+      if(GlobalVariableCheck(STM_GV(ticket, "R0")))
+         g_trkRisk0[t] = GlobalVariableGet(STM_GV(ticket, "R0"));
       g_trkManual[t] = (int)GlobalVariableGet(STM_GV(ticket, "MAN"));
      }
    //--- Nach einem Teil-Schluss hat die Position eine NEUE Ticketnummer.
@@ -5001,6 +5248,75 @@ void CheckProfitTargetClose()
 //+------------------------------------------------------------------+
 //| Der Hauptmotor: alle Positionen dieses Symbols verwalten         |
 //+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
+//| SL AUF SEINER LINIE HALTEN                                        |
+//+------------------------------------------------------------------+
+//--- Das 1 R der Position, einmal eingefroren. Ohne diesen Anker wuerden
+//--- die R-Level jedes Mal wandern, wenn der SL nachgezogen wird.
+double InitialRisk(const int t, const int ticket, const int otype,
+                   const double open, const double curSL)
+  {
+   if(t >= 0 && g_trkRisk0[t] > 0.0) return(g_trkRisk0[t]);
+
+   double pip = GetPipSize();
+   double d = 0.0;
+   if(curSL > 0.0)
+      d = (otype == OP_BUY) ? (open - curSL) : (curSL - open);
+
+   //--- Noch kein SL eingetragen: der Wert, den der Manager gleich setzen wird.
+   if(d <= 0.0)
+     {
+      double p = GetEffectiveInitialSLPips();
+      if(p > 0.0) d = p * pip;
+     }
+   if(d <= 0.0) return(0.0);
+
+   if(t >= 0)
+     {
+      g_trkRisk0[t] = d;
+      GlobalVariableSet(STM_GV(ticket, "R0"), d);
+     }
+   return(d);
+  }
+
+//--- Auf welchem Level haelt der Halter den Stop? In den beiden
+//--- automatischen Modi sucht er unter den eingeschalteten Minus-Levels,
+//--- damit der Stop immer auf einer Linie sitzt, die auch zu sehen ist.
+double PinLevelValue()
+  {
+   if(Pin_Mode == PINM_FIXED) return(Pin_Level);
+
+   double best = 0.0;
+   for(int i = 1; i <= 17; i++)
+     {
+      if(!RLevelActive(i)) continue;
+      double m = RLevelMult(i);
+      if(m >= 0.0) continue;
+      if(best == 0.0) { best = m; continue; }
+      if(Pin_Mode == PINM_NEAREST) { if(m > best) best = m; }
+      else                           { if(m < best) best = m; }
+     }
+   //--- Kein Minus-Level eingeschaltet: dann eben die SL-Linie selbst.
+   return(best == 0.0 ? -1.0 : best);
+  }
+
+bool PinIsActive(const int t, const int otype, const double open, const double risk)
+  {
+   if(!Pin_Active || risk <= 0.0) return(false);
+
+   //--- Sobald eine BE-Stufe gefeuert hat, gehoert der Stop ihr.
+   if(t >= 0 && g_trkBE[t] != 0) return(false);
+
+   if(Pin_ReleaseRR > 0.0)
+     {
+      double px = (otype == OP_BUY) ? MarketInfo(_Symbol, MODE_BID)
+                                    : MarketInfo(_Symbol, MODE_ASK);
+      double profit = (otype == OP_BUY) ? (px - open) : (open - px);
+      if(profit >= risk * Pin_ReleaseRR) return(false);
+     }
+   return(true);
+  }
+
 void ManagePositions()
   {
    int modified = 0, skipped = 0;
@@ -5317,6 +5633,27 @@ void ManagePositions()
                                             : (g_trkBestSL[tTrk] <= 0.0 || finalSL < g_trkBestSL[tTrk]);
             if(better) { g_trkBestSL[tTrk] = finalSL; TrackSave(tTrk); }
            }
+        }
+
+      //--- SL-HALTER: solange er greift, setzt er den Stop auf seine Linie -
+      //--- auch weiter weg. Er steht vor den Kursmarken, damit eine gesetzte
+      //--- Marke weiterhin das letzte Wort behaelt.
+      double pinRisk = InitialRisk(tTrk, ticket, otype, open, curSL);
+      if(PinIsActive(tTrk, otype, open, pinRisk))
+        {
+         double pinLvl  = PinLevelValue();
+         double pinWant = NormalizeDouble((otype == OP_BUY) ? open + pinRisk * pinLvl
+                                                            : open - pinRisk * pinLvl, g_digits);
+         double pinTol = Pin_TolPips * pip; if(pinTol < Point) pinTol = Point;
+         if(curSL <= 0.0 || MathAbs(curSL - pinWant) > pinTol)
+           {
+            if(Pin_Log)
+               Print("SL-HALTER: Ticket ", ticket, "  ", DoubleToString(curSL, g_digits),
+                     " -> ", DoubleToString(pinWant, g_digits),
+                     "  (", DoubleToString(pinLvl, 2), " R)");
+            finalSL = pinWant;
+           }
+         else finalSL = curSL;
         }
 
       //--- ABSOLUTE KURSMARKEN haben das letzte Wort. Bewusst hier ganz am
@@ -7061,7 +7398,7 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v12.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v13.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
