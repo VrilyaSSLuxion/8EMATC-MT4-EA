@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                        8EMATC_EA_BTC_v13.00.mq4  |
+//|                                        8EMATC_EA_BTC_v14.00.mq4  |
 //|                     8 EMA Trend Continuation EA (MT4) - BITCOIN  |
-//|                                                            v13.00 |
+//|                                                            v14.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "13.00"
-#property description "-8EMATC-EA-V.1300-BITCOIN-"
+#property version   "14.00"
+#property description "-8EMATC-EA-V.1400-BITCOIN-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 1 (BTCUSD)-"
 #property strict
 
@@ -106,7 +106,8 @@ enum ENUM_PIN_MODE
   {
    PINM_NEAREST  = 0, // 0 - naechster eingeschalteter Minus-Level (engster Stop)
    PINM_FARTHEST = 1, // 1 - weitester eingeschalteter Minus-Level
-   PINM_FIXED    = 2  // 2 - fester Level aus Pin_Level
+   PINM_FIXED    = 2, // 2 - fester Level aus Pin_Level
+   PINM_AVERAGE  = 3  // 3 - Mittelwert aller eingeschalteten Minus-Level
   };
 
 enum ENUM_ENTRY_MODE
@@ -555,6 +556,13 @@ input string Text_SlCandStructure = "SL Struktur";    // [LINIEN] Name des Struk
 input string Text_SlCandATR       = "SL ATR";         // [LINIEN] Name des ATR-Levels
 input string Text_SlCandFixed     = "SL fest";        // [LINIEN] Name des festen Levels
 input string Text_SlCandEma       = "SL EMA8";        // [LINIEN] Name des EMA8-Levels
+input bool   Lines_SkipDuplicateSL = true;            // [LINIEN] R-Level ueberspringen, die genau auf der SL-Linie liegen?
+input bool   Lines_History = true;                    // [HISTORIE] Level vergangener Einstiege stehen lassen?
+input bool   Lines_HistoryOnSignal = false;           // [HISTORIE] auch fuer Setups, aus denen kein Trade wurde?
+input int    Lines_MaxSets = 10;                      // [HISTORIE] wie viele Saetze auf dem Chart bleiben (aeltester faellt raus)
+input int    Lines_HistWidth = 1;                     // [HISTORIE] Linienstaerke der stehengebliebenen Saetze
+input bool   Lines_HistLabels = true;                 // [HISTORIE] die stehengebliebenen Saetze beschriften?
+input int    Lines_HistBarsForward = 6;               // [HISTORIE] Kerzen nach rechts ab dem Einstieg
 input bool   Show_LineR = true;                       // [R-LEVEL] R-Level zeigen?
 input ENUM_LINE_STYLE Style_LineR = STYLE_SOLID;      // [R-LEVEL] Stil der R-Level
 
@@ -568,10 +576,10 @@ input double RL02_Mult   = -1.5;   // [R-LEVEL] Stufe 2: Vielfaches von 1 R (neg
 input color  RL02_Color  = clrFireBrick;   // [R-LEVEL] Stufe 2: Linienfarbe
 input string RL02_Text   = "-1.5R";   // [R-LEVEL] Stufe 2: Beschriftung am rechten Ende
 
-input bool   RL03_Active = false;   // [R-LEVEL] Stufe 3: -1.0 R einblenden? (liegt auf der SL-Linie)
+input bool   RL03_Active = false;   // [R-LEVEL] Stufe 3: -1.0 R = GENAU die SL-Linie. Nur einschalten, wenn Show_LineSL aus ist
 input double RL03_Mult   = -1.0;   // [R-LEVEL] Stufe 3: Vielfaches von 1 R (negativ = Verlustseite)
 input color  RL03_Color  = clrRed;   // [R-LEVEL] Stufe 3: Linienfarbe
-input string RL03_Text   = "-1R";   // [R-LEVEL] Stufe 3: Beschriftung am rechten Ende
+input string RL03_Text   = "SL (-1R)";   // [R-LEVEL] Stufe 3: Beschriftung am rechten Ende
 
 input bool   RL04_Active = false;   // [R-LEVEL] Stufe 4: -0.5 R einblenden? (halber Stop)
 input double RL04_Mult   = -0.5;   // [R-LEVEL] Stufe 4: Vielfaches von 1 R (negativ = Verlustseite)
@@ -677,7 +685,7 @@ input bool   Comment_Custom     = true;      // [KOMMENTAR] Kommentar aus Bauste
 input string Comment_Sep        = "-";       // [KOMMENTAR] Trennzeichen zwischen den Bausteinen
 input string Comment_Wrap       = "";        // [KOMMENTAR] Zeichen vor und hinter dem ganzen Kommentar ("" = ohne)
 input string Comment_Name       = "8EMATC";  // [KOMMENTAR] Baustein 1: Kurzname des EA ("" = weglassen)
-input string Comment_Version    = "v13";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
+input string Comment_Version    = "v14";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
 input bool   Comment_ShowSymbol = true;      // [KOMMENTAR] Baustein 3: Symbolkuerzel anzeigen?
 input string Comment_Symbol     = "BTC";       // [KOMMENTAR] Baustein 3: Kuerzel ("" = automatisch die ersten 3 Zeichen des Symbols)
 input bool   Comment_ShowDir    = true;      // [KOMMENTAR] Baustein 4: Richtung anzeigen?
@@ -2032,6 +2040,12 @@ datetime g_LastCommentWarn = 0;
 //--- Welche Linien in diesem Durchgang gebraucht wurden. Alles, was
 //--- nicht darin steht, raeumt LinesSweep() vom Chart.
 string   g_lineUsed      = "";
+
+//--- Ankerzeiten der stehengebliebenen Level-Saetze, aeltester zuerst,
+//--- damit beim Ueberlauf der aelteste als erster vom Chart faellt.
+#define  LINE_MAX_SETS 200
+datetime g_lineSet[LINE_MAX_SETS];
+int      g_lineSetN      = 0;
 
 //--- Timer ---------------------------------------------------------
 bool     g_TimerOK       = false;
@@ -3759,6 +3773,11 @@ bool OpenTrade(const int dir)
       if(ticket > 0)
         {
          if(dir > 0) g_cntTradeLong++; else g_cntTradeShort++;
+         //--- Einen Satz Level am Einstieg festnageln, der stehen bleibt.
+         //--- Anker ist die Setup-Kerze, sonst die laufende.
+         datetime hkey = SlotTime(SLOT_SIGNAL, g_setupBar);
+         if(hkey <= 0) hkey = iTime(_Symbol, PERIOD_CURRENT, 0);
+         DrawHistorySet(dir, entry, sl, hkey);
          PrintFormat("TRADE OPEN #%d %s %.2f Lots @ %s | SL %s%s | TP %s | Setup: %s",
                      ticket, (dir > 0 ? "BUY" : "SELL"), lots,
                      DoubleToString(entry, g_digits),
@@ -3829,17 +3848,20 @@ void DrawSignalArrow(const int dir, const int bar, const string patName)
 
 void LineMark(const string id) { g_lineUsed = g_lineUsed + "|" + id + "|"; }
 
-//--- Alles wegraeumen, was in diesem Durchgang nicht gebraucht wurde.
+//--- Raeumt nur den LIVE-Satz auf. Die stehengebliebenen Saetze tragen ein
+//--- "H" vor der Ankerzeit und bleiben davon unberuehrt.
 void LinesSweep()
   {
-   int plen = StringLen(LINE_PREFIX);
+   string pre  = LINE_PREFIX + "L_";
+   int    plen = StringLen(pre);
    for(int i = ObjectsTotal(0, -1, -1) - 1; i >= 0; i--)
      {
       string n = ObjectName(0, i);
-      if(StringFind(n, LINE_PREFIX) != 0) continue;
+      if(StringFind(n, pre) != 0) continue;
       string id = StringSubstr(n, plen);
-      //--- Beschriftungen tragen ein "T_" vor der Kennung der Linie.
-      if(StringFind(id, "T_") == 0) id = StringSubstr(id, 2);
+      //--- Beschriftungen haengen ein "_T" hinten an.
+      int tp = StringLen(id) - 2;
+      if(tp > 0 && StringSubstr(id, tp) == "_T") id = StringSubstr(id, 0, tp);
       if(StringFind(g_lineUsed, "|" + id + "|") < 0) ObjectDelete(0, n);
      }
   }
@@ -3847,39 +3869,138 @@ void LinesSweep()
 void LinesClear() { g_lineUsed = ""; LinesSweep(); }
 
 //--- Eine waagerechte Strecke plus Beschriftung am rechten Ende.
+//--- base ist der vollstaendige Objektname ohne das "_T" der Beschriftung.
+void DrawLineObj(const string base, const double price, const color col,
+                 const ENUM_LINE_STYLE style, const int width, const string label,
+                 const datetime t1, const datetime t2)
+  {
+   if(price <= 0.0) return;
+
+   if(ObjectFind(0, base) < 0)
+      ObjectCreate(0, base, OBJ_TREND, 0, t1, price, t2, price);
+   ObjectMove(0, base, 0, t1, price);
+   ObjectMove(0, base, 1, t2, price);
+   ObjectSetInteger(0, base, OBJPROP_COLOR,      col);
+   ObjectSetInteger(0, base, OBJPROP_STYLE,      style);
+   ObjectSetInteger(0, base, OBJPROP_WIDTH,      MathMax(1, MathMin(5, width)));
+   ObjectSetInteger(0, base, OBJPROP_RAY_RIGHT,  false);
+   ObjectSetInteger(0, base, OBJPROP_BACK,       false);
+   ObjectSetInteger(0, base, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, base, OBJPROP_HIDDEN,     true);
+
+   if(label == "") return;
+   string tn = base + "_T";
+   if(ObjectFind(0, tn) < 0)
+      ObjectCreate(0, tn, OBJ_TEXT, 0, t2, price);
+   ObjectMove(0, tn, 0, t2, price);
+   ObjectSetString (0, tn, OBJPROP_TEXT,     " " + label);
+   ObjectSetString (0, tn, OBJPROP_FONT,     Lines_Font);
+   ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, MathMax(6, Lines_FontSize));
+   ObjectSetInteger(0, tn, OBJPROP_COLOR,    col);
+   ObjectSetInteger(0, tn, OBJPROP_ANCHOR,   ANCHOR_LEFT);
+   ObjectSetInteger(0, tn, OBJPROP_BACK,     false);
+   ObjectSetInteger(0, tn, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, tn, OBJPROP_HIDDEN,   true);
+  }
+
+//--- Eine Linie des LIVE-Satzes: wird gemerkt, damit sie beim naechsten
+//--- Durchgang nicht weggeraeumt wird.
 void DrawOneLine(const string id, const double price, const color col,
                  const ENUM_LINE_STYLE style, const string label,
                  const datetime t1, const datetime t2)
   {
    if(price <= 0.0) return;
-
-   string n = LINE_PREFIX + id;
-   if(ObjectFind(0, n) < 0)
-      ObjectCreate(0, n, OBJ_TREND, 0, t1, price, t2, price);
-   ObjectMove(0, n, 0, t1, price);
-   ObjectMove(0, n, 1, t2, price);
-   ObjectSetInteger(0, n, OBJPROP_COLOR,      col);
-   ObjectSetInteger(0, n, OBJPROP_STYLE,      style);
-   ObjectSetInteger(0, n, OBJPROP_WIDTH,      MathMax(1, MathMin(5, Lines_Width)));
-   ObjectSetInteger(0, n, OBJPROP_RAY_RIGHT,  false);
-   ObjectSetInteger(0, n, OBJPROP_BACK,       false);
-   ObjectSetInteger(0, n, OBJPROP_SELECTABLE, false);
-   ObjectSetInteger(0, n, OBJPROP_HIDDEN,     true);
+   DrawLineObj(LINE_PREFIX + "L_" + id, price, col, style, Lines_Width, label, t1, t2);
    LineMark(id);
+  }
 
-   if(label == "") return;
-   string tn = LINE_PREFIX + "T_" + id;
-   if(ObjectFind(0, tn) < 0)
-      ObjectCreate(0, tn, OBJ_TEXT, 0, t2, price);
-   ObjectMove(0, tn, 0, t2, price);
-   ObjectSetString (0, tn, OBJPROP_TEXT,   " " + label);
-   ObjectSetString (0, tn, OBJPROP_FONT,   Lines_Font);
-   ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, MathMax(6, Lines_FontSize));
-   ObjectSetInteger(0, tn, OBJPROP_COLOR,  col);
-   ObjectSetInteger(0, tn, OBJPROP_ANCHOR, ANCHOR_LEFT);
-   ObjectSetInteger(0, tn, OBJPROP_BACK,   false);
-   ObjectSetInteger(0, tn, OBJPROP_SELECTABLE, false);
-   ObjectSetInteger(0, tn, OBJPROP_HIDDEN, true);
+//+------------------------------------------------------------------+
+//| Stehengebliebene Saetze                                           |
+//+------------------------------------------------------------------+
+string HistPrefix(const datetime key)
+  { return(LINE_PREFIX + "H" + IntegerToString((int)key) + "_"); }
+
+void HistDeleteSet(const datetime key)
+  {
+   string pre = HistPrefix(key);
+   for(int i = ObjectsTotal(0, -1, -1) - 1; i >= 0; i--)
+     {
+      string n = ObjectName(0, i);
+      if(StringFind(n, pre) == 0) ObjectDelete(0, n);
+     }
+  }
+
+bool HistHasSet(const datetime key)
+  {
+   for(int i = 0; i < g_lineSetN; i++)
+      if(g_lineSet[i] == key) return(true);
+   return(false);
+  }
+
+//--- Neuen Satz eintragen und den aeltesten wegwerfen, sobald es mehr als
+//--- Lines_MaxSets sind. Ohne Deckel wuerde der Chart mit der Zeit zulaufen.
+void HistRegister(const datetime key)
+  {
+   if(HistHasSet(key)) return;
+   if(g_lineSetN < LINE_MAX_SETS) { g_lineSet[g_lineSetN] = key; g_lineSetN++; }
+
+   int limit = (Lines_MaxSets > 0) ? Lines_MaxSets : LINE_MAX_SETS;
+   if(limit > LINE_MAX_SETS) limit = LINE_MAX_SETS;
+
+   while(g_lineSetN > limit)
+     {
+      HistDeleteSet(g_lineSet[0]);
+      for(int k = 1; k < g_lineSetN; k++) g_lineSet[k - 1] = g_lineSet[k];
+      g_lineSetN--;
+     }
+  }
+
+//--- Nach einem Timeframe- oder Symbolwechsel startet der EA neu, die
+//--- Objekte auf dem Chart bleiben aber stehen. Ohne diesen Abgleich waeren
+//--- sie Waisen: die Registry waere leer und niemand raeumte sie je weg.
+void HistRebuildRegistry()
+  {
+   g_lineSetN = 0;
+   string pre  = LINE_PREFIX + "H";
+   int    plen = StringLen(pre);
+
+   for(int i = 0; i < ObjectsTotal(0, -1, -1); i++)
+     {
+      string n = ObjectName(0, i);
+      if(StringFind(n, pre) != 0) continue;
+      int us = StringFind(n, "_", plen);
+      if(us <= plen) continue;
+      datetime key = (datetime)StringToInteger(StringSubstr(n, plen, us - plen));
+      if(key <= 0 || HistHasSet(key)) continue;
+      if(g_lineSetN >= LINE_MAX_SETS) break;
+      g_lineSet[g_lineSetN] = key;
+      g_lineSetN++;
+     }
+
+   //--- aelteste zuerst, damit HistRegister spaeter richtig herum wegwirft
+   for(int a = 0; a < g_lineSetN - 1; a++)
+      for(int b = a + 1; b < g_lineSetN; b++)
+         if(g_lineSet[b] < g_lineSet[a])
+           {
+            datetime tmp = g_lineSet[a];
+            g_lineSet[a] = g_lineSet[b];
+            g_lineSet[b] = tmp;
+           }
+
+   int limit = (Lines_MaxSets > 0) ? Lines_MaxSets : LINE_MAX_SETS;
+   if(limit > LINE_MAX_SETS) limit = LINE_MAX_SETS;
+   while(g_lineSetN > limit)
+     {
+      HistDeleteSet(g_lineSet[0]);
+      for(int k = 1; k < g_lineSetN; k++) g_lineSet[k - 1] = g_lineSet[k];
+      g_lineSetN--;
+     }
+  }
+
+void HistClearAll()
+  {
+   for(int i = g_lineSetN - 1; i >= 0; i--) HistDeleteSet(g_lineSet[i]);
+   g_lineSetN = 0;
   }
 
 //+------------------------------------------------------------------+
@@ -3919,12 +4040,75 @@ double LineEntryPrice(const int dir, const int bar, const double livePrice)
    return(px);
   }
 
+//--- Fehlt der SL, leiht sich die Zeichnung den weitesten SL-Kandidaten,
+//--- sonst gaebe es kein R und damit keine Level.
+double LinesFallbackSL(const int dir, const double entry)
+  {
+   double lv[8]; string nm[8];
+   int n = CollectSlCandidates(dir, entry, lv, nm);
+   if(n > 0)
+     {
+      double pick = lv[0];
+      for(int i = 1; i < n; i++)
+         if(MathAbs(entry - lv[i]) > MathAbs(entry - pick)) pick = lv[i];
+      return(pick);
+     }
+   return(SlCandFixed(dir, entry));
+  }
+
+//+------------------------------------------------------------------+
+//| Ein Satz, der stehen bleibt - verankert am Einstieg                |
+//+------------------------------------------------------------------+
+void DrawHistorySet(const int dir, const double entryIn, const double slIn, const datetime anchor)
+  {
+   if(!Show_Lines || !Lines_History) return;
+   if(anchor <= 0 || dir == 0) return;
+   if(HistHasSet(anchor)) return;
+
+   double entry = entryIn;
+   double sl    = slIn;
+   if(entry <= 0.0) return;
+   if(sl <= 0.0) sl = LinesFallbackSL(dir, entry);
+   if(sl <= 0.0) return;
+
+   double risk = MathAbs(entry - sl);
+   if(risk <= 0.0) return;
+
+   long     per = (long)PeriodSeconds();
+   datetime t2  = (datetime)(anchor + per * MathMax(1, Lines_HistBarsForward));
+   string   pre = HistPrefix(anchor);
+   string   lbl = Lines_HistLabels ? Text_LineEntry : "";
+
+   if(Show_LineEntry)
+      DrawLineObj(pre + "ENTRY", entry, Color_LineEntry, Style_LineEntry, Lines_HistWidth, lbl, anchor, t2);
+   if(Show_LineSL)
+      DrawLineObj(pre + "SL", sl, Color_LineSL, Style_LineSL, Lines_HistWidth,
+                  (Lines_HistLabels ? Text_LineSL : ""), anchor, t2);
+
+   if(Show_LineR)
+     {
+      bool slDrawn = Show_LineSL;
+      for(int i = 1; i <= 17; i++)
+        {
+         if(!RLevelActive(i)) continue;
+         double m = RLevelMult(i);
+         if(m == 0.0) continue;
+         double px = entry + dir * risk * m;
+         if(Lines_SkipDuplicateSL && slDrawn && MathAbs(px - sl) <= g_pip) continue;
+         DrawLineObj(pre + "R" + IntegerToString(i), px, RLevelColor(i), Style_LineR,
+                     Lines_HistWidth, (Lines_HistLabels ? RLevelText(i) : ""), anchor, t2);
+        }
+     }
+
+   HistRegister(anchor);
+  }
+
 //+------------------------------------------------------------------+
 //| Linien fuer die laufende oder die naechste Position               |
 //+------------------------------------------------------------------+
 void DrawTradeLines()
   {
-   if(!Show_Lines) { LinesClear(); return; }
+   if(!Show_Lines) { LinesClear(); HistClearAll(); return; }
 
    g_lineUsed = "";
 
@@ -3972,24 +4156,7 @@ void DrawTradeLines()
 
    if(!have) { LinesClear(); return; }
 
-   //--- Ohne SL gibt es kein R. Dann leiht sich die Zeichnung den weitesten
-   //--- SL-Kandidaten aus Gruppe 12 - sonst blieben die R-Level leer, nur
-   //--- weil der Manager den SL erst im naechsten Zyklus eintraegt.
-   if(sl <= 0.0)
-     {
-      double lv[8]; string nm[8];
-      int n = CollectSlCandidates(dir, entry, lv, nm);
-      if(n > 0)
-        {
-         double pick = lv[0];
-         for(int i = 1; i < n; i++)
-            if(MathAbs(entry - lv[i]) > MathAbs(entry - pick)) pick = lv[i];
-         sl = pick;
-        }
-      else
-         sl = SlCandFixed(dir, entry);
-     }
-
+   if(sl <= 0.0) sl = LinesFallbackSL(dir, entry);
    if(risk <= 0.0 && sl > 0.0) risk = MathAbs(entry - sl);
 
    if(t1 <= 0) t1 = iTime(_Symbol, PERIOD_CURRENT, anchorBar);
@@ -4021,14 +4188,19 @@ void DrawTradeLines()
 
    //--- Die R-Level. Negative Vielfache landen auf der Verlustseite - genau
    //--- die Linien, auf denen der SL-Halter aus Gruppe 16 den Stop festhaelt.
+   //--- Was rechnerisch auf der SL-Linie liegt (-1 R), wird uebersprungen,
+   //--- solange die SL-Linie selbst gezeichnet wird. Sonst laegen zwei
+   //--- Linien uebereinander und man saehe nur die obere.
    if(Show_LineR && risk > 0.0)
      {
+      bool slDrawn = (Show_LineSL && sl > 0.0);
       for(int i = 1; i <= 17; i++)
         {
          if(!RLevelActive(i)) continue;
          double m = RLevelMult(i);
          if(m == 0.0) continue;
          double px = entry + dir * risk * m;
+         if(Lines_SkipDuplicateSL && slDrawn && MathAbs(px - sl) <= g_pip) continue;
          DrawOneLine("R" + IntegerToString(i), px, RLevelColor(i),
                      Style_LineR, RLevelText(i), t1, t2);
         }
@@ -5286,6 +5458,21 @@ double PinLevelValue()
   {
    if(Pin_Mode == PINM_FIXED) return(Pin_Level);
 
+   //--- Mittelwert: alle eingeschalteten Minus-Level zusammen geteilt
+   //--- durch ihre Anzahl. Bei -1, -2 und -3 landet der Stop also auf -2.
+   if(Pin_Mode == PINM_AVERAGE)
+     {
+      double sum = 0.0; int cnt = 0;
+      for(int a = 1; a <= 17; a++)
+        {
+         if(!RLevelActive(a)) continue;
+         double ma = RLevelMult(a);
+         if(ma >= 0.0) continue;
+         sum += ma; cnt++;
+        }
+      return((cnt > 0) ? sum / cnt : -1.0);
+     }
+
    double best = 0.0;
    for(int i = 1; i <= 17; i++)
      {
@@ -5639,21 +5826,18 @@ void ManagePositions()
       //--- auch weiter weg. Er steht vor den Kursmarken, damit eine gesetzte
       //--- Marke weiterhin das letzte Wort behaelt.
       double pinRisk = InitialRisk(tTrk, ticket, otype, open, curSL);
+      bool   pinHit  = false;
+      double pinLvl  = 0.0;
       if(PinIsActive(tTrk, otype, open, pinRisk))
         {
-         double pinLvl  = PinLevelValue();
+         pinLvl = PinLevelValue();
          double pinWant = NormalizeDouble((otype == OP_BUY) ? open + pinRisk * pinLvl
                                                             : open - pinRisk * pinLvl, g_digits);
          double pinTol = Pin_TolPips * pip; if(pinTol < Point) pinTol = Point;
          if(curSL <= 0.0 || MathAbs(curSL - pinWant) > pinTol)
-           {
-            if(Pin_Log)
-               Print("SL-HALTER: Ticket ", ticket, "  ", DoubleToString(curSL, g_digits),
-                     " -> ", DoubleToString(pinWant, g_digits),
-                     "  (", DoubleToString(pinLvl, 2), " R)");
-            finalSL = pinWant;
-           }
-         else finalSL = curSL;
+           { finalSL = pinWant; pinHit = true; }
+         else
+            finalSL = curSL;
         }
 
       //--- ABSOLUTE KURSMARKEN haben das letzte Wort. Bewusst hier ganz am
@@ -5686,6 +5870,12 @@ void ManagePositions()
         {
          if(tTrk >= 0) { g_trkLastSL[tTrk] = finalSL; TrackSave(tTrk); }
          modified++; g_TotalModified++;
+         //--- Erst jetzt melden. Vorher waere es eine Absichtserklaerung,
+         //--- keine Tatsache - und bei jedem Tick eine neue Zeile.
+         if(pinHit && Pin_Log)
+            Print("SL-HALTER: Ticket ", ticket, "  ", DoubleToString(curSL, g_digits),
+                  " -> ", DoubleToString(finalSL, g_digits),
+                  "  (", DoubleToString(pinLvl, 2), " R)");
         }
       else
         {
@@ -7273,6 +7463,7 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
       g_MG_ResetTime   = TimeCurrent();
       g_barsLongFree = 0; g_barsShortFree = 0;
       g_cntTradeLong = 0; g_cntTradeShort = 0;
+      HistClearAll();
       g_MinSpread = 999999; g_MaxSpread = 0; g_SumSpread = 0.0; g_SpreadCount = 0;
       g_LastDrawdownCalc = 0;
       RefreshStats(true);
@@ -7362,6 +7553,7 @@ int OnInit()
    g_trkCount = 0;
 
    LoadButtonStates();
+   HistRebuildRegistry();
 
    //--- Ohne laufenden Timer haengt der EA allein an den Ticks des Symbols.
    //--- Auf einem Chart mit geschlossenem Markt heisst das: er laeuft nicht.
@@ -7398,7 +7590,7 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v13.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v14.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
@@ -7506,6 +7698,16 @@ void RunCycle(const bool fromTick)
 
    g_setupBar    = setupBar;
    g_lastPattern = (patName == "" ? "Rejection" : patName);
+
+   //--- Auf Wunsch bleibt auch fuer Setups ein Satz Level stehen, aus denen
+   //--- gar kein Trade wurde - sonst sieht man spaeter nur die Gewinner der
+   //--- Filterkette und nie, was knapp durchgefallen ist.
+   if(Lines_HistoryOnSignal)
+     {
+      double hPx = (g_allowedDir > 0) ? Ask : Bid;
+      DrawHistorySet(g_allowedDir, hPx, ComputeStopLoss(g_allowedDir, hPx),
+                     SlotTime(SLOT_SIGNAL, setupBar));
+     }
 
    if(InpCloseOnOpp) CloseOppositeTrades(g_allowedDir);
 
