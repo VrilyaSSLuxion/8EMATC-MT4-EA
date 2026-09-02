@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                   8EMATC_EA_UNIVERSAL_v8.00.mq4  |
+//|                                   8EMATC_EA_UNIVERSAL_v9.00.mq4  |
 //|                   8 EMA Trend Continuation EA (MT4) - UNIVERSAL  |
-//|                                                            v8.00 |
+//|                                                            v9.00 |
 //|                                                                  |
 //|  Grundgeruest: SL/TP-Manager V.134 (Dashboard, Button-Leiste,    |
 //|  BE-Stufen 1-10, TS-Stufen 1-10, Teil-Schluesse, ATR-SL, Strict- |
@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "8.00"
-#property description "-8EMATC-EA-V.800-UNIVERSAL-"
+#property version   "9.00"
+#property description "-8EMATC-EA-V.900-UNIVERSAL-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 2 (GBPUSD)-"
 #property strict
 
@@ -57,6 +57,13 @@ enum ENUM_TF_EXT
    TFX_W1      = 10080, // 10080 - W1
    TFX_MN1     = 43200, // 43200 - MN1
    TFX_OFF     =    -1  // -1 - Slot aus
+  };
+
+enum ENUM_HTF_MODE
+  {
+   HTF_PRICE = 0, // 0 - Close ueber / unter dem MA
+   HTF_SLOPE = 1, // 1 - Steigung des MA
+   HTF_BOTH  = 2  // 2 - beides muss uebereinstimmen
   };
 
 enum ENUM_ENTRY_MODE
@@ -344,8 +351,8 @@ input ENUM_TREND_MODE  InpTrendFilterMode= TRENDMODE_AUTO;          // [TREND] T
 input ENUM_TREND_METHOD InpTrendMethod   = TMETH_EMA;               // [TREND] Trendbestimmung
 input int              InpTrendEmaFast   = 20;                      // [TREND] Trend EMA fast
 input int              InpTrendEmaSlow   = 50;                      // [TREND] Trend EMA slow
-input ENUM_TF_EXT      InpTrendTf1       = TFX_M15;                 // [TREND] Trend Timeframe 1
-input ENUM_TF_EXT      InpTrendTf2       = TFX_M15;                 // [TREND] Trend Timeframe 2
+input ENUM_TF_EXT      InpTrendTf1       = TFX_H1;                  // [TREND] Trend Timeframe 1
+input ENUM_TF_EXT      InpTrendTf2       = TFX_H4;                  // [TREND] Trend Timeframe 2
 input bool             InpTrendUnclearNoEntry = true;               // [TREND] Bei unklarem Trend keine neuen Einstiege
 
 input string Note_09 = "  ===== 9. 8EMA - TAGESFILTER =====  ";     // ------------------------------
@@ -358,7 +365,32 @@ input bool             InpDailyMaSlopeMustAgree = false;            // [TAGESFIL
 input int              InpDailyMaSlopeBars = 3;                     // [TAGESFILTER] Messstrecke der Steigung in Kerzen
 input double           InpDailyMaSlopeMinPct = 0.0;                 // [TAGESFILTER] Mindeststeigung in % des MA-Werts (0 = jede Steigung zaehlt)
 
-input string Note_10 = "  ===== 10. 8EMA - POSITIONSGROESSE =====  "; // ------------------------------
+//+------------------------------------------------------------------+
+//| HTF-TRENDFILTER                                                   |
+//|                                                                   |
+//| Der grosse Blick von oben: ein gleitender Durchschnitt auf einem   |
+//| hoeheren Timeframe. Standard ist die MA 200 auf H4, gemessen am    |
+//| Close. Liegt der Kurs darueber, sind nur Longs erlaubt, darunter   |
+//| nur Shorts. Modus 1 fragt statt der Lage die Steigung ab, Modus 2  |
+//| verlangt beides.                                                   |
+//|                                                                   |
+//| Fehlen dem Broker die Kerzen fuer den MA, laesst der Filter beide  |
+//| Richtungen durch und meldet das im Journal. Ein Filter ohne Daten  |
+//| darf den EA nicht stumm schalten.                                  |
+//+------------------------------------------------------------------+
+input string Note_HTF = "  ===== 10. 8EMA - HTF-TRENDFILTER (HOEHERER TIMEFRAME) =====  "; // ------------------------------
+input bool             InpUseHtfFilter   = true;                    // [HTF] Master-Schalter: HTF-Trendfilter anwenden?
+input ENUM_TF_EXT      InpHtfTf          = TFX_H4;                  // [HTF] Timeframe des Filters
+input int              InpHtfMaPeriod    = 200;                     // [HTF] Periode des gleitenden Durchschnitts
+input ENUM_MA_METHOD   InpHtfMaMethod    = MODE_EMA;                // [HTF] MA-Methode
+input ENUM_APPLIED_PRICE InpHtfMaPrice   = PRICE_CLOSE;             // [HTF] Preisbasis des MA
+input ENUM_HTF_MODE    InpHtfMode        = HTF_PRICE;               // [HTF] Richtungsbestimmung
+input int              InpHtfSlopeBars   = 3;                       // [HTF] Messstrecke der Steigung in Kerzen
+input double           InpHtfSlopeMinPct = 0.0;                     // [HTF] Mindeststeigung in % des MA-Werts (0 = jede Steigung zaehlt)
+input bool             InpHtfUnclearNoEntry = true;                 // [HTF] Bei unklarer HTF-Richtung keine neuen Einstiege?
+input bool             InpHtfLog         = false;                   // [HTF] Richtungswechsel des HTF-Filters ins Journal schreiben?
+
+input string Note_10 = "  ===== 11. 8EMA - POSITIONSGROESSE =====  "; // ------------------------------
 input ENUM_LOT_MODE    InpLotMode        = LOT_FIXED;               // [LOT] Berechnung der Positionsgroesse
 input double           InpFixedLots      = 0.10;                    // [LOT] Feste Lotgroesse (nur bei Modus 0)
 input double           InpRiskPercent    = 1.0;                     // [LOT] Risiko in % vom Kontostand (nur bei Modus 1)
@@ -368,7 +400,7 @@ input int              InpMaxTrades      = 10;                      // [LOT] Max
 input bool             InpOneTradePerDir = false;                   // [LOT] Max. 1 Trade je Richtung
 input double           InpMaxDailyLossPct= 33.4;                    // [LOT] Max. Tagesverlust in % (0 = aus)
 
-input string Note_11 = "  ===== 11. 8EMA - STOP LOSS BEIM EINSTIEG =====  "; // ------------------------------
+input string Note_11 = "  ===== 12. 8EMA - STOP LOSS BEIM EINSTIEG =====  "; // ------------------------------
 //--- Modus 0 heisst: der EA traegt beim Oeffnen keinen eigenen SL ein,
 //--- der Manager-Motor unten setzt ihn. Alle anderen Modi rechnen den SL
 //--- aus dem Setup - der Manager verwaltet ihn danach trotzdem weiter.
@@ -379,13 +411,13 @@ input double           InpAtrSlMult      = 1.0;                     // [ENTRY-SL
 input double           InpSlFixedPips    = 50;                    // [ENTRY-SL] Fester SL in Pips
 input int              InpAtrPeriod      = 14;                      // [ENTRY-SL] ATR-Periode der Einstiegsrechnung
 
-input string Note_12 = "  ===== 12. 8EMA - TAKE PROFIT BEIM EINSTIEG =====  "; // ------------------------------
+input string Note_12 = "  ===== 13. 8EMA - TAKE PROFIT BEIM EINSTIEG =====  "; // ------------------------------
 input ENUM_ENTRY_TP_MODE InpEntryTpMode  = ETP_MANAGER;             // [ENTRY-TP] TP-Berechnung beim Einstieg
 input double           InpRiskReward     = 3.0;                     // [ENTRY-TP] Risk-Reward-Verhaeltnis
 input double           InpAtrTpMult      = 3.0;                     // [ENTRY-TP] ATR-Faktor fuer den TP
 input double           InpTpFixedPips    = 1000;                    // [ENTRY-TP] Fester TP in Pips
 
-input string Note_13 = "  ===== 13. 8EMA - CHART-PFEILE =====  ";   // ------------------------------
+input string Note_13 = "  ===== 14. 8EMA - CHART-PFEILE =====  ";   // ------------------------------
 input bool             InpDrawEntryArrows= true;                    // [PFEILE] Einstiegspfeile zeichnen
 input int              InpArrowSize      = 2;                       // [PFEILE] Pfeilgroesse (1-5)
 input color            InpArrowColorBuy  = clrLime;                 // [PFEILE] Pfeilfarbe Long
@@ -411,20 +443,20 @@ input int              InpPatternFontSize= 8;                       // [PFEILE] 
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_Base = "  ===== 14. MANAGER - ALLGEMEIN =====  "; // ------------------------------
+input string Note_Base = "  ===== 15. MANAGER - ALLGEMEIN =====  "; // ------------------------------
 input bool   ManageForeignTrades = false;  // [MANAGER] auch Positionen ohne die Magic dieses EA verwalten? (nur auf diesem Symbol)
 input int    CheckIntervalSec    = 3;      // [MANAGER] Pruefintervall des Timers in Sekunden
 input bool   DebugLog            = false;  // [MANAGER] detailliertes Logging
 input int    CleanupIntervalSec  = 300;    // [MANAGER] Abstand der Aufraeumlaeufe in Sekunden
 
-input string Note_CloseReason = "  ===== 15. MANAGER - SCHLIESS-PROTOKOLL UND REIHENFOLGE =====  "; // ------------------------------
+input string Note_CloseReason = "  ===== 16. MANAGER - SCHLIESS-PROTOKOLL UND REIHENFOLGE =====  "; // ------------------------------
 input bool   CloseReason_Log        = true;  // [MANAGER] jeden Voll-Schluss mit Grund, Ticket und ausloesendem Wert ins Journal schreiben?
 input bool   CycleOrder_StagesFirst = false; // [MANAGER] false = Geld-Schluesse VOR den Stufen | true = BE-/TS-Stufen zuerst
 
-input string Note_Strict = "  ===== 16. MANAGER - STRICT MODE =====  "; // ------------------------------
+input string Note_Strict = "  ===== 17. MANAGER - STRICT MODE =====  "; // ------------------------------
 input bool   StrictMode_Active = true;  // [STRICT] SL/TP-Werte erzwingen: von Hand verschobene Marken werden zurueckgeholt
 
-input string Note_SLTP = "  ===== 17. MANAGER - SL/TP (FESTE PIPS) =====  "; // ------------------------------
+input string Note_SLTP = "  ===== 18. MANAGER - SL/TP (FESTE PIPS) =====  "; // ------------------------------
 input double SL_Pips      = 50;   // [ALT-SL] fester SL in Pips. Gilt nur bei ATRSL_Mode = 0 und SL_UseATR = false
 input bool   SL_UseATR    = false;  // [ALT-SL] SL aus dem ATR. Wird ignoriert, solange ATRSL_Mode ungleich 0 ist
 input double SL_ATR_Mult  = 1.0;    // [ALT-SL] Faktor dazu. Nur wirksam bei SL_UseATR = true UND ATRSL_Mode = 0
@@ -432,7 +464,7 @@ input double TP_Pips      = 1000; // [ALT-TP] fester TP in Pips. Gilt nur bei AT
 input bool   TP_UseATR    = false;  // [ALT-TP] TP aus dem ATR. Wird ignoriert, solange ATRTP_Active greift
 input double TP_ATR_Mult  = 20.0;   // [ALT-TP] Faktor dazu. Nur wirksam bei TP_UseATR = true UND ATRSL_Mode = 0
 
-input string Note_Overshoot = "  ===== 18. MANAGER - SL-OVERSHOOT-SCHUTZ =====  "; // ------------------------------
+input string Note_Overshoot = "  ===== 19. MANAGER - SL-OVERSHOOT-SCHUTZ =====  "; // ------------------------------
 input bool   Overshoot_Active         = true;  // [OVERSHOOT] Schutz aktiv? Market-Schluss, wenn kein wirksamer SL da ist
 input int    Overshoot_GraceSeconds   = 180;   // [OVERSHOOT] Gnadenfrist in Sekunden ohne wirksamen SL
 input bool   Overshoot_HardMax_Active = true;  // [OVERSHOOT] harte Notbremse aktiv? (sofort)
@@ -443,14 +475,14 @@ input double Overshoot_HardMax_ATR    = 3.0;   // [OVERSHOOT] Notbremse als Viel
 input double Overshoot_SLPips         = 50;  // [OVERSHOOT] eigener Bezugswert in Pips (nur bei SLRef = 2)
 input bool   Overshoot_DebugLog       = false; // [OVERSHOOT] detailliertes Logging
 
-input string Note_ATR = "  ===== 19. MANAGER - ATR ROHWERT (SCHRITT 1 VON 2) =====  "; // ------------------------------
+input string Note_ATR = "  ===== 20. MANAGER - ATR ROHWERT (SCHRITT 1 VON 2) =====  "; // ------------------------------
 input bool   ATR_Enabled  = true;             // [ATR] ATR-Berechnung aktiv? Basis fuer SL, TP und alle BE-/TS-Stufen
 input ENUM_ATR_TF2 ATR_Timeframe = ATRTF_M5;  // [ATR] Timeframe des ATR. Dieser Rohwert steht im Dashboard als erste Zahl
 input int    ATR_Period   = 14;               // [ATR] Periode des ATR (Standard 14)
 input ENUM_ATR_SMOOTH2 ATR_Smoothing = ATR2_WILDER; // [ATR] Glaettung: 0 = Wilder (wie iATR) | 1 = SMA | 2 = EMA
 input double ATR_Multiplier = 1.0;            // [ATR] ALTER Faktor. Wirkt NUR bei ATRSL_Mode = 0 oder ATRSL_UseSlotMult = true
 
-input string Note_ATRSL = "  ===== 20. MANAGER - ATR ALS SL (SCHRITT 2 VON 2, HIER STEHT 1 R) =====  "; // ------------------------------
+input string Note_ATRSL = "  ===== 21. MANAGER - ATR ALS SL (SCHRITT 2 VON 2, HIER STEHT 1 R) =====  "; // ------------------------------
 input ENUM_ATRSL_MODE ATRSL_Mode = ATRSL_ENTRY_LIVE; // [ATR-SL] Ankerpunkt des SL: 0 = aus | 1+2 am EINSTIEG | 3 am PREIS (Trailing)
 input double ATRSL_Mult        = 0.5;   // [ATR-SL] >> HAUPTFAKTOR << 1 R = dieser Wert x ATR. Gilt fuer SL, TP und alle Stufen
 input bool   ATRSL_UseSlotMult = false; // [ATR-SL] ATR_Multiplier zusaetzlich draufrechnen? false = nur ATRSL_Mult zaehlt (empfohlen)
@@ -462,11 +494,11 @@ input bool   ATRSL_StagesFollow  = true; // [ATR-SL] BE-/TS-Stufen mit UseATR = 
 input bool   ATRSL_StagesLiveATR = true; // [ATR-SL] Stufen mit dem LAUFENDEN ATR rechnen? false = ATR vom Eroeffnungsmoment
 input bool   ATRSL_DebugLog      = false; // [ATR-SL] jeden Rechenschritt des SL ins Journal schreiben?
 
-input string Note_ATRTP = "  ===== 21. MANAGER - ATR ALS TP (VIELFACHES VON 1 R) =====  "; // ------------------------------
+input string Note_ATRTP = "  ===== 22. MANAGER - ATR ALS TP (VIELFACHES VON 1 R) =====  "; // ------------------------------
 input bool   ATRTP_Active = true;  // [ATR-TP] TP aus 1 R rechnen? Greift nur, solange ATRSL_Mode ungleich 0 ist
 input double ATRTP_Mult   = 20.0;  // [ATR-TP] TP = dieser Faktor x 1 R (20 = TP liegt 20x so weit weg wie der SL)
 
-input string Note_AbsLevels = "  ===== 22. MANAGER - ABSOLUTE KURSMARKEN STATT PIPS =====  "; // ------------------------------
+input string Note_AbsLevels = "  ===== 23. MANAGER - ABSOLUTE KURSMARKEN STATT PIPS =====  "; // ------------------------------
 input bool   AbsLevels_Active   = false;  // [KURSMARKEN] SL/TP als festen Kurs setzen? Ueberschreibt ATR-SL, Stufen, Kerzen- und EMA-SL
 input double AbsLevels_SL_Price = 1.03265;      // [KURSMARKEN] absoluter SL-Kurs (0 = aus)
 input double AbsLevels_TP_Price = 2.115;      // [KURSMARKEN] absoluter TP-Kurs (0 = aus)
@@ -477,7 +509,7 @@ input ENUM_ABS_STAGES AbsLevels_MaxTSStages = ABSST_10; // [KURSMARKEN] bis zu w
 input bool   AbsLevels_Log      = true;   // [KURSMARKEN] gesetzte und verworfene Marken ins Journal schreiben?
 input bool   AbsLevels_SuspendOvershoot = true; // [KURSMARKEN] Overshoot-Schutz aussetzen, solange eine SL-Marke gesetzt ist?
 
-input string Note_Stages = "  ===== 23. MANAGER - STUFEN-SYSTEM =====  "; // ------------------------------
+input string Note_Stages = "  ===== 24. MANAGER - STUFEN-SYSTEM =====  "; // ------------------------------
 input bool   Stages_Active = true;            // [STUFEN] 10 BE-/10 TS-Stufen aktiv? (false = nur Legacy BE/TS)
 input bool   Partial_RoundUpToMinLot = false; // [TEILSCHLUSS] Teil unter der Mindest-Lotgroesse: false = faellt aus | true = aufrunden
 input bool   Partial_LogSkipped      = false; // [TEILSCHLUSS] ausgefallene und aufgerundete Teil-Schluesse ins Journal schreiben?
@@ -488,7 +520,7 @@ input bool   StrictSL_LogRestore     = true;  // [SL-HALTEN] jede Rueckholung in
 input bool   StrictSL_CatchUpStages  = true;  // [SL-HALTEN] SL immer auf das Niveau ziehen, das der aktuelle Gewinn rechtfertigt
 input bool   StrictSL_LogCatchUp     = true;  // [SL-HALTEN] Nachziehen und blockierte Stufen ins Journal schreiben?
 
-input string Note_ManualSL = "  ===== 24. MANAGER - SL VON HAND VERSCHIEBEN =====  "; // ------------------------------
+input string Note_ManualSL = "  ===== 25. MANAGER - SL VON HAND VERSCHIEBEN =====  "; // ------------------------------
 input bool   ManualSL_Allow      = false; // [HAND-SL] von Hand gesetzten SL akzeptieren statt ihn zurueckzuholen?
 input bool   ManualSL_AllowWider = true;  // [HAND-SL] darf der SL von Hand WEITER weg vom Kurs geschoben werden?
 input bool   ManualSL_AllowCloser= true;  // [HAND-SL] darf der SL von Hand NAEHER an den Kurs geschoben werden?
@@ -499,7 +531,7 @@ input bool   StageState_PositionKeyed = true; // [MERKER] Erledigt-Markierung au
 input ENUM_STM_POSKEY StageState_KeyMode = STMKEY_TIME_PRICE; // [MERKER] Woran der Merker haengt
 input bool   StageState_Log = true;      // [MERKER] wiederhergestellte Merker ins Journal schreiben?
 
-input string Note_CandleSL = "  ===== 25. MANAGER - SL AN DER KERZE =====  "; // ------------------------------
+input string Note_CandleSL = "  ===== 26. MANAGER - SL AN DER KERZE =====  "; // ------------------------------
 input bool   CandleSL_Active     = false;  // [KERZEN-SL] SL an die letzte Gegenkerze legen? Long = Tief der roten Kerze
 input ENUM_ATR_TF2 CandleSL_Timeframe = ATRTF_M5; // [KERZEN-SL] Timeframe der Kerzen (unabhaengig vom ATR-Timeframe)
 input int    CandleSL_Count      = 1;      // [KERZEN-SL] 1 = naechste Gegenkerze | 2 = die vorletzte | usw.
@@ -511,7 +543,7 @@ input int    CandleSL_MaxBars    = 200;    // [KERZEN-SL] so viele Kerzen wird z
 input bool   CandleSL_OnlyTighten= true;   // [KERZEN-SL] SL darf nur enger werden. false = Modus fuehrt und darf aufweiten
 input bool   CandleSL_Log        = false;  // [KERZEN-SL] jede Verschiebung ins Journal schreiben?
 
-input string Note_EmaSL = "  ===== 26. MANAGER - SL AN DER GLEITENDEN LINIE =====  "; // ------------------------------
+input string Note_EmaSL = "  ===== 27. MANAGER - SL AN DER GLEITENDEN LINIE =====  "; // ------------------------------
 input bool   EmaSL_Active        = false;  // [EMA-SL] SL permanent auf dem Wert der gleitenden Linie halten?
 input ENUM_ATR_TF2 EmaSL_Timeframe = ATRTF_M1; // [EMA-SL] Timeframe der Linie (z.B. M1)
 input int    EmaSL_Period        = 8;      // [EMA-SL] Periode der Linie (z.B. 8)
@@ -522,7 +554,7 @@ input double EmaSL_BufferPips    = 0;      // [EMA-SL] zusaetzlicher Abstand in 
 input bool   EmaSL_OnlyTighten   = true;   // [EMA-SL] SL darf nur enger werden. false = SL haelt die Linie exakt
 input bool   EmaSL_Log           = false;  // [EMA-SL] jede Verschiebung ins Journal schreiben?
 
-input string Note_Legacy = "  ===== 27. MANAGER - LEGACY BE / TS (nur wenn Stufen aus) =====  "; // ------------------------------
+input string Note_Legacy = "  ===== 28. MANAGER - LEGACY BE / TS (nur wenn Stufen aus) =====  "; // ------------------------------
 input bool   BE_Active    = true;   // [LEGACY] einfaches Break-Even (nur wenn Stages_Active = false)
 input int    BE_Trigger   = 75;   // [LEGACY] BE-Ausloeser in Pips
 input int    BE_Shift     = 1;     // [LEGACY] BE-Verschiebung in Pips
@@ -768,13 +800,13 @@ input double TS10_GapATR     = 0.10;   // [TS10] SL-Abstand als Vielfaches von 1
 input double TS10_StepFixed  = 1;   // [TS10] Mindestbewegung in Pips vor dem SL-Nachzug (nur bei UseATR = false)
 input double TS10_StepATR    = 0.02;   // [TS10] Mindestbewegung als Vielfaches von 1 R (nur bei UseATR = true)
 
-input string Note_Single = "  ===== 28. MANAGER - EINZELNE ORDER SCHLIESSEN =====  "; // ------------------------------
+input string Note_Single = "  ===== 29. MANAGER - EINZELNE ORDER SCHLIESSEN =====  "; // ------------------------------
 input bool   SingleSL_Active = false;  // [EINZEL] einzelne Order bei Maximalverlust schliessen?
 input double SingleSL_Loss   = 100.0;  // [EINZEL] max. Verlust je Order in Kontowaehrung (positiv eintragen)
 input bool   SingleTP_Active = false;  // [EINZEL] einzelne Order bei Zielgewinn schliessen?
 input double SingleTP_Target = 100.0;  // [EINZEL] Ziel-Gewinn je Order in Kontowaehrung
 
-input string Note_CloseAll = "  ===== 29. MANAGER - ALLE POSITIONEN SCHLIESSEN =====  "; // ------------------------------
+input string Note_CloseAll = "  ===== 30. MANAGER - ALLE POSITIONEN SCHLIESSEN =====  "; // ------------------------------
 input bool   CloseAll_SL_Active = false;  // [SCHLIESSEN] alle Positionen dieses Symbols bei Gesamtverlust schliessen?
 input double CloseAll_SL_Loss   = 100.0;  // [SCHLIESSEN] max. Gesamtverlust in Kontowaehrung (positiv eintragen)
 input bool   CloseAll_Active    = false;  // [SCHLIESSEN] alle Positionen dieses Symbols bei Gesamtgewinn schliessen?
@@ -790,7 +822,7 @@ input double CloseAll_Profit    = 100.0;  // [SCHLIESSEN] Ziel-Gewinn in Kontowa
 //| MinBEStages haelt den Ausgleich zurueck, bis das Stufensystem     |
 //| seine Teil-Schluesse nehmen durfte.                               |
 //+------------------------------------------------------------------+
-input string Note_Recover = "  ===== 30. MANAGER - VERLUST-AUSGLEICH / PROFIT-ZIEL =====  "; // ------------------------------
+input string Note_Recover = "  ===== 31. MANAGER - VERLUST-AUSGLEICH / PROFIT-ZIEL =====  "; // ------------------------------
 input bool   Recover_Active = true;   // [AUSGLEICH] Verlust-Ausgleich aktivieren? (schliesst bei Referenzverlust + Puffer)
 input ENUM_REF_BASIS Ref_Basis = REF_ALL_LOSS_TODAY; // [AUSGLEICH] Referenzbasis: welcher vergangene Wert gilt als Bezug?
 input ENUM_MG_BUFFER_TYPE Recover_BufferType = BUF_PERCENT; // [AUSGLEICH] Pufferart: Prozent auf den Verlust oder fester Betrag
@@ -809,14 +841,14 @@ input bool   Recover_PartialOnly = true;  // [AUSGLEICH] nur so viele Lots schli
 //| Lotgroesse zusaetzlich den Einstieg steuern, wenn in Gruppe 10    |
 //| die Positionsgroesse auf Modus 3 gestellt wird.                   |
 //+------------------------------------------------------------------+
-input string Note_MG = "  ===== 31. MANAGER - MARTINGALE ALLGEMEIN =====  "; // ------------------------------
+input string Note_MG = "  ===== 32. MANAGER - MARTINGALE ALLGEMEIN =====  "; // ------------------------------
 input bool   MG_Active = false;              // [MG] MG-Tracking aktivieren?
 input ENUM_MG_MODE MG_Mode = MG_MANUAL;      // [MG] manuelle Stufen-Tabelle oder Formel-Modus verwenden?
 input bool   MG_ResetOnLast = true;          // [MG] nach der letzten aktiven Stufe auf Stufe 1 zuruecksetzen?
 input bool   MG_TradeOnlyActive = false;     // [MG] Trade-Only: nur eine feste Stufe nutzen (Verlustserie ignorieren)
 input int    MG_TradeOnlyStage  = 1;         // [MG] welche Stufe (1-20) bei Trade-Only?
 
-input string Note_MG_Formula = "  ===== 32. MANAGER - MARTINGALE FORMEL =====  "; // ------------------------------
+input string Note_MG_Formula = "  ===== 33. MANAGER - MARTINGALE FORMEL =====  "; // ------------------------------
 input double MG_F_StartLot    = 0.01;        // [MG-FORMEL] Start-Lot Stufe 1 (wird genutzt wenn > 0)
 input double MG_F_StartMoney  = 0;// [MG-FORMEL] Start-Betrag Stufe 1 (nur wenn StartLot = 0)
 input int    MG_F_Steps       = 10;          // [MG-FORMEL] Anzahl genutzter Stufen (1-20)
@@ -956,7 +988,7 @@ input double MG20_Money = 0;   // [MG20] Risikobetrag in Kontowaehrung (0 = Stuf
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_Time = "  ===== 33. ZEITFILTER =====  "; // ------------------------------
+input string Note_Time = "  ===== 34. ZEITFILTER =====  "; // ------------------------------
 input bool   TimeFilter_Active = false;             // [ZEIT] Hauptschalter: Zeitfilter ueberhaupt anwenden?
 input bool   Time_Mon_Active   = true;              // [ZEIT] Montag handeln?
 input string Time_Mon_Window   = "21:59-02:00";     // [ZEIT] Montag: Handelsfenster "HH:MM-HH:MM"
@@ -991,7 +1023,7 @@ input bool   TimeFilter_Log    = false;             // [ZEIT] abgelehnte Einstie
 //| ####################################################################
 //+------------------------------------------------------------------+
 
-input string Note_DbGeneral = "  ===== 34. DASHBOARD - ALLGEMEIN =====  "; // ------------------------------
+input string Note_DbGeneral = "  ===== 35. DASHBOARD - ALLGEMEIN =====  "; // ------------------------------
 input bool   ShowDashboard      = true;      // [DASHBOARD] Dashboard ueberhaupt anzeigen?
 input bool   Dashboard_KeepOnTop= true;      // [DASHBOARD] Panel im Vordergrund halten, wenn Indikatoren dazukommen?
 input int    Dashboard_TopCheckSec = 3;      // [DASHBOARD] wie oft auf neue Chart-Objekte geprueft wird (Sekunden)
@@ -999,7 +1031,7 @@ input bool   Dashboard_LogKeepOnTop = false; // [DASHBOARD] jedes Neuaufbauen in
 input int    Dashboard_X        = 20;        // [DASHBOARD] X-Position (Pixel von links)
 input int    Dashboard_Y        = 20;        // [DASHBOARD] Y-Position (Pixel von oben)
 input int    Dashboard_Width    = 405;       // [DASHBOARD] Breite in Pixeln
-input int    Dashboard_Height   = 735;       // [DASHBOARD] Hoehe in Pixeln
+input int    Dashboard_Height   = 820;       // [DASHBOARD] Hoehe in Pixeln
 input int    Dashboard_Height_Min = 28;      // [DASHBOARD] Hoehe im eingeklappten Zustand
 input color  Dashboard_BGColor  = clrBlack;  // [DASHBOARD] Hintergrundfarbe
 input color  Dashboard_BorderColor = clrGold;// [DASHBOARD] Rahmenfarbe
@@ -1009,13 +1041,13 @@ input int    Dashboard_MaxChars = 63;        // [DASHBOARD] Zeichen je Chart-Obj
 input bool   Dashboard_AutoWrap = true;      // [DASHBOARD] ueberlaufenden Teil der ATR-Zeile in einem Anschluss-Label weiterfuehren?
 input bool   Dashboard_WarnTooLong = true;   // [DASHBOARD] Journal-Warnung, wenn eine Zeile an MT4s Zeichengrenze stoesst?
 
-input string Note_DbTitle = "  ===== 35. DASHBOARD - TITEL =====  "; // ------------------------------
+input string Note_DbTitle = "  ===== 36. DASHBOARD - TITEL =====  "; // ------------------------------
 input bool   Show_DashboardTitle = true;                 // [TITEL] Dashboard-Titel einblenden?
 input string Text_DashboardTitle = "-8EMATC-UNI-";       // [TITEL] Beschriftung
 input color  Color_DashboardTitle = clrGold;             // [TITEL] Farbe
 input int    Size_DashboardTitle = 13;                   // [TITEL] Schriftgroesse
 
-input string Note_DbButtons = "  ===== 36. DASHBOARD - BUTTON-LEISTE =====  "; // ------------------------------
+input string Note_DbButtons = "  ===== 37. DASHBOARD - BUTTON-LEISTE =====  "; // ------------------------------
 input int    Button_Height      = 18;   // [BUTTONS] Hoehe aller Buttons (Pixel)
 input int    Button_Y_Offset    = 0;    // [BUTTONS] Y-Abstand von der Dashboard-Oberkante
 input int    Button_Gap         = 3;    // [BUTTONS] horizontaler Abstand zwischen den Buttons
@@ -1081,7 +1113,7 @@ input color  ColorTxt_ButtonMin   = clrWhite;    // [BTN MIN] Textfarbe wenn aus
 input color  Color_ButtonMinClosed = clrDimGray; // [BTN MIN] Hintergrund wenn eingeklappt
 input color  ColorTxt_ButtonMinClosed = clrWhite;// [BTN MIN] Textfarbe wenn eingeklappt
 
-input string Note_DbHeader = "  ===== 37. DASHBOARD - KOPFZEILE =====  "; // ------------------------------
+input string Note_DbHeader = "  ===== 38. DASHBOARD - KOPFZEILE =====  "; // ------------------------------
 input bool   Show_DashboardTitleSepTop = true;                            // [KOPF] Trennlinie unter dem Titel?
 input string Text_DashboardTitleSepTop = "-----------------------------"; // [KOPF] Trennlinie unter dem Titel
 input color  Color_DashboardTitleSepTop = clrDimGray;                     // [KOPF] Farbe der oberen Trennlinie
@@ -1119,7 +1151,7 @@ input string Text_DashboardTitleSep = "-----------------------------";    // [KO
 input color  Color_DashboardTitleSep = clrDimGray;                        // [KOPF] Farbe der Header-Trennlinie
 input int    Size_DashboardTitleSep = 8;                                  // [KOPF] Schriftgroesse der Header-Trennlinie
 
-input string Note_DbTrade = "  ===== 38. DASHBOARD - HANDEL / MODUS / SUFFIX / STRICT =====  "; // ------------------------------
+input string Note_DbTrade = "  ===== 39. DASHBOARD - HANDEL / MODUS / SUFFIX / STRICT =====  "; // ------------------------------
 input bool   Show_DashboardTrade = true;              // [HANDEL] "-Handel: On/Off" anzeigen?
 input string Text_DashboardTradeLabel = "-Handel:";   // [HANDEL] Beschriftung vor dem Zustand
 input color  Color_DashboardTradeLabel = clrWhite;    // [HANDEL] Farbe der Beschriftung
@@ -1156,7 +1188,7 @@ input string Text_DashboardSep1 = "-----------------------------";        // [TR
 input color  Color_DashboardSep1 = clrDimGray;                            // [TRENNER] Farbe dieser Trennlinie
 input int    Size_DashboardSep1 = 8;                                      // [TRENNER] Schriftgroesse dieser Trennlinie
 
-input string Note_DbSlot = "  ===== 39. DASHBOARD - SLOT-ZEILE (SYMBOL / SL / TP) =====  "; // ------------------------------
+input string Note_DbSlot = "  ===== 40. DASHBOARD - SLOT-ZEILE (SYMBOL / SL / TP) =====  "; // ------------------------------
 input bool   Show_DashboardSlot = true;               // [SLOT] Slot-Zeile einblenden?
 input string Text_SlotPrefix    = "-";                // [SLOT] Zeichen vor der Slot-Nummer
 input string Text_AssetPrefix   = "-";                // [SLOT] Zeichen vor dem Symbolnamen
@@ -1166,7 +1198,7 @@ input string Text_SlotON        = "ON";               // [SLOT] Text wenn der EA
 input string Text_SlotOFF       = "OFF";              // [SLOT] Text wenn der EA pausiert
 input int    Size_DashboardSlots = 9;                 // [SLOT] Schriftgroesse der Slot-Zeile
 
-input string Note_DbBETS = "  ===== 40. DASHBOARD - BE/TS ANZEIGE =====  "; // ------------------------------
+input string Note_DbBETS = "  ===== 41. DASHBOARD - BE/TS ANZEIGE =====  "; // ------------------------------
 input bool   Show_DashboardBETS = true;                  // [BE/TS] BE/TS-Zeile einblenden?
 input int    Size_DashboardBE = 8;                       // [BE-ANZEIGE] Schriftgroesse
 input string Text_DashboardBELabel = "-BE:";             // [BE-ANZEIGE] Beschriftung am Zeilenanfang
@@ -1195,7 +1227,7 @@ input color  Color_DashboardTS_Active = clrYellowGreen;  // [TS-ANZEIGE] Farbe w
 input color  Color_DashboardTS_Inactive = clrGray;       // [TS-ANZEIGE] Farbe wenn aus
 input string Text_DashboardTS_ButtonOff = " -AUS-";      // [TS-ANZEIGE] Marker wenn der TS-Button aus ist
 
-input string Note_DbPrice = "  ===== 41. DASHBOARD - PRICE, RANGE, SPREAD =====  "; // ------------------------------
+input string Note_DbPrice = "  ===== 42. DASHBOARD - PRICE, RANGE, SPREAD =====  "; // ------------------------------
 input bool   Dashboard_PriceInPips = false;              // [PRICE] Preis-Zeile: true = in Pips | false = in Kurswaehrung
 input bool   Dashboard_DChangeInPips = false;            // [PRICE] Tagesveraenderung: true = in Pips | false = in Kurswaehrung
 input bool   Dashboard_YDRangeInPips = true;             // [RANGE] Gestern-Range: true = in Pips | false = in Kurswaehrung
@@ -1228,7 +1260,7 @@ input color  Color_DashboardSpread = clrWhite;           // [SPREAD] Textfarbe d
 input color  Color_DashboardSpreadHigh = clrOrangeRed;   // [SPREAD] Textfarbe wenn der Spread ueber InpMaxSpreadPips liegt
 input int    Size_DashboardSpread = 8;                   // [SPREAD] Schriftgroesse der Spread-Zeile
 
-input string Note_DbATR = "  ===== 42. DASHBOARD - ATR-ZEILE MIT [SET] =====  "; // ------------------------------
+input string Note_DbATR = "  ===== 43. DASHBOARD - ATR-ZEILE MIT [SET] =====  "; // ------------------------------
 input bool   Show_DashboardATR = true;                   // [ATR-ANZEIGE] ATR-Zeile einblenden?
 input string Text_DashboardATRLabel = "-ATR";            // [ATR-ANZEIGE] Beschriftung am Zeilenanfang
 input bool   ATR_Show_Value1   = true;                   // [ATR-ANZEIGE] ersten Wert anzeigen?
@@ -1271,7 +1303,7 @@ input int    ATRSL_Mode_Width    = 62;                   // [ATR-ANZEIGE] Breite
 input int    ATRSL_Mode_X_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label horizontal verschieben
 input int    ATRSL_Mode_Y_Offset = 0;                    // [ATR-ANZEIGE] Modus-Label vertikal verschieben
 
-input string Note_DbStats = "  ===== 43. DASHBOARD - TRADE-STATS, WINRATE, DRAWDOWN =====  "; // ------------------------------
+input string Note_DbStats = "  ===== 44. DASHBOARD - TRADE-STATS, WINRATE, DRAWDOWN =====  "; // ------------------------------
 input bool   Show_DashboardTradeStats = true;                     // [STATS] Trade-Statistik-Zeile einblenden?
 input string Text_DashboardTradeStatsLabel = "-Trades:";          // [STATS] Beschriftung Trades
 input string Text_DashboardLossesLabel = " | -L:";                // [STATS] Beschriftung Verlierer
@@ -1307,7 +1339,7 @@ input int    Drawdown_CalcInterval = 5;                           // [DRAWDOWN] 
 input bool   Drawdown_ShowInPips = true;                          // [DRAWDOWN] true = in Pips | false = in Kontowaehrung
 input bool   Dashboard_ShowDrawdownUnit = true;                   // [DRAWDOWN] Einheit hinter den Werten anzeigen?
 
-input string Note_DbFloating = "  ===== 44. DASHBOARD - FLOATING, EST.LOSS, EST.PROFIT =====  "; // ------------------------------
+input string Note_DbFloating = "  ===== 45. DASHBOARD - FLOATING, EST.LOSS, EST.PROFIT =====  "; // ------------------------------
 input bool   Show_DashboardFloating = true;                    // [FLOATING] Floating-Zeile einblenden?
 input string Text_DashboardFloatingLabel = "-Floating:";       // [FLOATING] Beschriftung
 input color  Color_DashboardFloatingLabel = clrWhite;          // [FLOATING] Farbe der Beschriftung
@@ -1371,7 +1403,7 @@ input string Text_DashboardEstProfitPctSymbol = "-%";          // [EST.PROFIT] P
 //| oben im Manager-Block - hier kommt nichts davon ein zweites Mal.  |
 //+------------------------------------------------------------------+
 
-input string Note_DbMG = "  ===== 45. DASHBOARD - MARTINGALE-ANZEIGE =====  "; // ------------------------------
+input string Note_DbMG = "  ===== 46. DASHBOARD - MARTINGALE-ANZEIGE =====  "; // ------------------------------
 input bool   Show_DashboardMG = false;                  // [MG-ANZEIGE] Martingale-Zeile einblenden?
 input string Text_DashboardMGLabel = "-MG:";            // [MG-ANZEIGE] Beschriftung am Zeilenanfang
 input string Text_DashboardMGStageSep = "-Stufe-";      // [MG-ANZEIGE] Trenner vor der Stufennummer
@@ -1382,7 +1414,7 @@ input color  Color_DashboardMG_Inactive = clrGray;      // [MG-ANZEIGE] Farbe we
 input int    Size_DashboardMG = 8;                      // [MG-ANZEIGE] Schriftgroesse
 input int    Dashboard_MG_Decimals = 2;                 // [MG-ANZEIGE] Nachkommastellen der Lotgroesse
 
-input string Note_Db8Ema = "  ===== 46. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
+input string Note_Db8Ema = "  ===== 47. DASHBOARD - 8EMA-BLOCK =====  "; // ------------------------------
 input bool   Show_DashboardSep2 = true;                                 // [8EMA] Trennlinie vor dem 8EMA-Block?
 input string Text_DashboardSep2 = "-----------------------------";      // [8EMA] Trennlinie vor dem 8EMA-Block
 input color  Color_DashboardSep2 = clrDimGray;                          // [8EMA] Farbe dieser Trennlinie
@@ -1425,7 +1457,25 @@ input color  Color_DbStatusOk    = clrLime;           // [8EMA] Farbe wenn berei
 input color  Color_DbStatusBlock = clrOrange;         // [8EMA] Farbe wenn etwas blockiert
 input int    Size_DbStatus = 8;                       // [8EMA] Schriftgroesse der Status-Zeile
 
-input string Note_DbMatrix = "  ===== 47. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
+input bool   Show_DbHtf = true;                        // [8EMA] HTF-Trendfilter-Zeile einblenden?
+input string Text_DbHtfLabel  = "-HTF:";              // [8EMA] Beschriftung der HTF-Zeile
+input string Text_DbHtfOff    = "aus";                // [8EMA] Text wenn der HTF-Filter aus ist
+input string Text_DbHtfNoData = "keine Daten";        // [8EMA] Text wenn dem MA die Kerzen fehlen
+input int    Size_DbHtf = 8;                          // [8EMA] Schriftgroesse der HTF-Zeile
+input bool   Show_DbDirDiag = true;                   // [8EMA] Zeilen "Long / Short" mit dem Blockiergrund einblenden?
+input string Text_DbDirLongLabel  = "-Long: ";        // [8EMA] Beschriftung der Long-Zeile
+input string Text_DbDirShortLabel = "-Short:";        // [8EMA] Beschriftung der Short-Zeile
+input string Text_DbDirFree = "frei";                 // [8EMA] Text wenn die Richtung frei ist
+input color  Color_DbDirFree  = clrLime;              // [8EMA] Farbe wenn die Richtung frei ist
+input color  Color_DbDirBlock = clrOrange;            // [8EMA] Farbe wenn die Richtung blockiert ist
+input int    Size_DbDirDiag = 8;                      // [8EMA] Schriftgroesse der Richtungs-Zeilen
+input bool   Show_DbDirCount = true;                  // [8EMA] Zaehlzeile (freie Kerzen und Trades je Richtung)?
+input string Text_DbDirCountLabel = "-Frei:";         // [8EMA] Beschriftung der Zaehlzeile (Kerzen seit Start)
+input string Text_DbDirTradeLabel = " | -Trades:";    // [8EMA] Beschriftung der Trade-Zaehler
+input color  Color_DbDirCount = clrSilver;            // [8EMA] Farbe der Zaehlzeile
+input int    Size_DbDirCount = 8;                     // [8EMA] Schriftgroesse der Zaehlzeile
+
+input string Note_DbMatrix = "  ===== 48. DASHBOARD - TIMEFRAME-MATRIX =====  "; // ------------------------------
 input bool   Show_DashboardSep3 = true;                                 // [MATRIX] Trennlinie vor der Matrix?
 input string Text_DashboardSep3 = "-----------------------------";      // [MATRIX] Trennlinie vor der Matrix
 input color  Color_DashboardSep3 = clrDimGray;                          // [MATRIX] Farbe dieser Trennlinie
@@ -1444,7 +1494,7 @@ input string Text_DbAlignNone  = "  ->  kein Einstieg"; // [MATRIX] Text wenn ni
 input color  Color_DbAlign = clrWhite;                // [MATRIX] Farbe der Zusammenfassung
 input int    Size_DbAlign = 8;                        // [MATRIX] Schriftgroesse der Zusammenfassung
 
-input string Note_DbTotal = "  ===== 48. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
+input string Note_DbTotal = "  ===== 49. DASHBOARD - GESAMT-STATISTIK (Historie) =====  "; // ------------------------------
 input bool   Show_DashboardSep4 = true;                                 // [GESAMT] Trennlinie vor der Gesamt-Statistik?
 input string Text_DashboardSep4 = "-----------------------------";      // [GESAMT] Trennlinie vor der Gesamt-Statistik
 input color  Color_DashboardSep4 = clrDimGray;                          // [GESAMT] Farbe dieser Trennlinie
@@ -1461,7 +1511,7 @@ input color  Color_DbStatsPlus  = clrLime;            // [GESAMT] Farbe positive
 input color  Color_DbStatsMinus = clrRed;             // [GESAMT] Farbe negativer Werte
 input int    Size_DbStats = 8;                        // [GESAMT] Schriftgroesse
 
-input string Note_DbOffsets = "  ===== 49. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
+input string Note_DbOffsets = "  ===== 50. DASHBOARD - OFFSETS (PIXEL) =====  "; // ------------------------------
 input int    DB_LineHeight        = 17;   // [OFFSET] Zeilenhoehe des Dashboards
 input int    DateValueOffset      = 60;   // [OFFSET] Datum-Wert
 input int    TimeLabelOffset      = 150;  // [OFFSET] Zeit-Beschriftung
@@ -1502,7 +1552,7 @@ input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
 input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
 input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
 
-input string Note_DbDecimals = "  ===== 50. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
+input string Note_DbDecimals = "  ===== 51. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
 input int    Dashboard_Balance_Decimals = 2;  // [DEZIMAL] Balance
 input int    Dashboard_SLTP_Decimals    = 0;  // [DEZIMAL] SL-/TP-Pips in der Slot-Zeile und auf dem [SET]-Button
 input int    Dashboard_Pips_Decimals    = 1;  // [DEZIMAL] Pip-Werte (EMA-Abstand)
@@ -1519,7 +1569,7 @@ input int    Dashboard_Money_Decimals   = 2;  // [DEZIMAL] uebrige Geldwerte
 input int    Dashboard_Pct_Decimals     = 2;  // [DEZIMAL] Prozentwerte
 input int    Dashboard_SlotProfit_Decimals = 2; // [DEZIMAL] Profit in der Trade-Stats-Zeile
 
-input string Note_Popup = "  ===== 51. START-POPUPS =====  "; // ------------------------------
+input string Note_Popup = "  ===== 52. START-POPUPS =====  "; // ------------------------------
 input bool   Show_PopupMessage1 = false;                 // [POPUP] Meldung 1 beim Start zeigen?
 input string PopupMessage1_Title = "8EMATC EA UNIVERSAL";         // [POPUP] Titel der Meldung 1
 input string PopupMessage1_Text  = "EA gestartet.";      // [POPUP] Text der Meldung 1
@@ -1535,8 +1585,8 @@ input bool   PopupMessage1_ShowOnTFChange = false;       // [POPUP] auch nach ei
 
 //--- Ein "Slot" ist ein Timeframe, den der EA im Blick hat. Slot 0 ist
 //--- der Signal-Timeframe, 1-4 sind die Alignment-Timeframes, 5-6 die
-//--- Trend-Timeframes, 7 der Tagesfilter.
-#define MAX_SLOTS    8
+//--- Trend-Timeframes, 7 der Tagesfilter, 8 der HTF-Trendfilter.
+#define MAX_SLOTS    9
 #define SLOT_BARS  500
 
 #define SLOT_SIGNAL  0
@@ -1547,11 +1597,12 @@ input bool   PopupMessage1_ShowOnTFChange = false;       // [POPUP] auch nach ei
 #define SLOT_TREND1  5
 #define SLOT_TREND2  6
 #define SLOT_DAILY   7
+#define SLOT_HTF     8
 
 #define ARROW_PREFIX "EMA8TC_"
 #define DB_PREFIX    "EMA8DB_"
 #define STM_MAX_TRACK 400
-#define MATRIX_ROWS   7
+#define MATRIX_ROWS   8
 
 double   g_open [MAX_SLOTS][SLOT_BARS];
 double   g_high [MAX_SLOTS][SLOT_BARS];
@@ -1572,6 +1623,21 @@ int      g_structDir    = 0;
 int      g_trendDir     = 0;
 int      g_dailyDir     = 0;
 double   g_dailySlopePct= 0.0;
+int      g_htfDir       = 0;
+double   g_htfMa        = 0.0;
+double   g_htfSlopePct  = 0.0;
+bool     g_htfNoData    = false;
+datetime g_LastHtfWarn  = 0;
+
+//--- Richtungs-Diagnose: was haelt Long auf, was haelt Short auf.
+//--- Leerstring heisst frei. Die Zaehler laufen ab dem Start des EA
+//--- und beantworten die Frage "war die andere Seite ueberhaupt je frei?".
+string   g_blockLong    = "";
+string   g_blockShort   = "";
+int      g_barsLongFree = 0;
+int      g_barsShortFree= 0;
+int      g_cntTradeLong = 0;
+int      g_cntTradeShort= 0;
 int      g_allowedDir   = 0;
 string   g_rejectReason = "";
 string   g_lastPattern  = "-";
@@ -2118,6 +2184,71 @@ int ComputeDailyDir()
   }
 
 //+------------------------------------------------------------------+
+//| Richtung des uebergeordneten Timeframes (Standard H4 / MA 200)   |
+//|                                                                   |
+//| Liefert +1, -1 oder 0. Reichen die Kerzen fuer den MA nicht, wird |
+//| g_htfNoData gesetzt - der Filter haelt dann nichts auf. Ein       |
+//| Filter ohne Daten darf den EA nicht stumm schalten.               |
+//+------------------------------------------------------------------+
+int ComputeHtfDir()
+  {
+   g_htfNoData   = false;
+   g_htfMa       = 0.0;
+   g_htfSlopePct = 0.0;
+
+   if(!InpUseHtfFilter || g_min[SLOT_HTF] <= 0)
+      return(0);
+
+   int bars = InpHtfSlopeBars; if(bars < 1) bars = 1;
+   int need = InpHtfMaPeriod + bars + 2;
+
+   double ma  = SlotMa(SLOT_HTF, InpHtfMaPeriod, InpHtfMaMethod, InpHtfMaPrice, 1);
+   double ma2 = SlotMa(SLOT_HTF, InpHtfMaPeriod, InpHtfMaMethod, InpHtfMaPrice, 1 + bars);
+   if(ma <= 0.0 || g_bars[SLOT_HTF] < need)
+     {
+      g_htfNoData = true;
+      if(TimeCurrent() - g_LastHtfWarn >= 3600)
+        {
+         g_LastHtfWarn = TimeCurrent();
+         PrintFormat("HTF-FILTER: auf %s fehlen die Kerzen fuer MA%d (%d von %d da). "
+                     "Der Filter laesst solange beide Richtungen durch.",
+                     TfName(g_min[SLOT_HTF]), InpHtfMaPeriod, g_bars[SLOT_HTF], need);
+        }
+      return(0);
+     }
+
+   g_htfMa = ma;
+   if(ma2 > 0.0) g_htfSlopePct = (ma - ma2) / ma2 * 100.0;
+
+   //--- Lage des Kurses zum MA ...
+   double c  = g_close[SLOT_HTF][1];
+   int    dp = (c > ma) ? 1 : ((c < ma) ? -1 : 0);
+
+   //--- ... und die Steigung, in PROZENT des MA-Werts. Nur so bedeutet
+   //--- dieselbe Schwelle auf EURUSD bei 1.08 und auf Gold bei 3900 dasselbe.
+   double lim = MathAbs(InpHtfSlopeMinPct);
+   int    ds  = 0;
+   if(g_htfSlopePct >  lim) ds =  1;
+   else if(g_htfSlopePct < -lim) ds = -1;
+
+   int res = 0;
+   switch(InpHtfMode)
+     {
+      case HTF_PRICE: res = dp; break;
+      case HTF_SLOPE: res = ds; break;
+      case HTF_BOTH:  res = (dp == ds) ? dp : 0; break;
+     }
+
+   if(InpHtfLog && res != g_htfDir)
+      PrintFormat("HTF-FILTER: %s MA%d -> %s (Kurs %s / MA %s, Steigung %.3f%%)",
+                  TfName(g_min[SLOT_HTF]), InpHtfMaPeriod,
+                  (res > 0 ? "LONG" : (res < 0 ? "SHORT" : "unklar")),
+                  DoubleToString(c, g_digits), DoubleToString(ma, g_digits), g_htfSlopePct);
+
+   return(res);
+  }
+
+//+------------------------------------------------------------------+
 //| Marktbild neu berechnen (Cache fuer Signal + Dashboard)          |
 //+------------------------------------------------------------------+
 void RefreshMarketView()
@@ -2168,7 +2299,71 @@ void RefreshMarketView()
    g_trendDir  = ComputeTrendDir();
    g_dailyDir  = ComputeDailyDir();
 
+   //--- Der HTF-Filter hat einen eigenen Slot, damit er auch als Zeile
+   //--- in der Timeframe-Matrix erscheinen kann.
+   g_htfDir = ComputeHtfDir();
+   if(g_min[SLOT_HTF] > 0)
+     {
+      g_slotStruct[SLOT_HTF] = SlotStructure(SLOT_HTF);
+      g_slotEma[SLOT_HTF]    = (g_htfSlopePct > 0.0) ? 1 : ((g_htfSlopePct < 0.0) ? -1 : 0);
+      g_slotDir[SLOT_HTF]    = g_htfDir;
+     }
+
    g_allowedDir = ResolveDirection();
+  }
+
+//+------------------------------------------------------------------+
+//| Was haelt eine Richtung auf?                                     |
+//|                                                                   |
+//| Leerstring = die Richtung ist frei. Geprueft wird in genau der    |
+//| Reihenfolge, in der frueher ResolveDirection gearbeitet hat - nur |
+//| eben getrennt fuer Long und Short. Damit steht im Dashboard nicht |
+//| mehr nur, dass nichts geht, sondern woran welche Seite haengt.    |
+//+------------------------------------------------------------------+
+string DirBlockReason(const int dir)
+  {
+   if(dir > 0 && !InpAllowBuy)  return("gesperrt (Gruppe 4)");
+   if(dir < 0 && !InpAllowSell) return("gesperrt (Gruppe 4)");
+
+   int mine  = (dir > 0) ? g_alignUp   : g_alignDown;
+   int other = (dir > 0) ? g_alignDown : g_alignUp;
+   if(mine < InpMinAlignedTfs)
+      return("Alignment " + IntegerToString(mine) + " von " + IntegerToString(InpMinAlignedTfs));
+   if(mine <= other)
+      return("Alignment uneins " + IntegerToString(mine) + ":" + IntegerToString(other));
+
+   if(InpSignalTfMustAlign && g_slotDir[SLOT_SIGNAL] != dir)
+      return("Signal-TF laeuft nicht mit");
+
+   if(InpUseStructure && g_structDir != dir)
+      return((g_structDir == 0) ? "Struktur = Range" : "Struktur dagegen");
+
+   if(InpTrendFilterMode == TRENDMODE_BUYONLY  && dir != 1)  return("nur Buy erlaubt");
+   if(InpTrendFilterMode == TRENDMODE_SELLONLY && dir != -1) return("nur Sell erlaubt");
+   if(InpTrendFilterMode == TRENDMODE_AUTO)
+     {
+      if(g_trendDir == 0)
+        { if(InpTrendUnclearNoEntry) return("Trend unklar"); }
+      else if(g_trendDir != dir)
+         return("Trendfilter dagegen");
+     }
+
+   if(InpUseDailyFilter)
+     {
+      if(g_dailyDir == 0)   return("Tagesfilter unklar");
+      if(g_dailyDir != dir) return("Tagesfilter dagegen");
+     }
+
+   //--- Der HTF-Filter schweigt, solange ihm die Kerzen fehlen.
+   if(InpUseHtfFilter && !g_htfNoData)
+     {
+      if(g_htfDir == 0)
+        { if(InpHtfUnclearNoEntry) return("HTF-Trend unklar"); }
+      else if(g_htfDir != dir)
+         return("HTF-Trend dagegen");
+     }
+
+   return("");
   }
 
 //+------------------------------------------------------------------+
@@ -2176,58 +2371,20 @@ void RefreshMarketView()
 //+------------------------------------------------------------------+
 int ResolveDirection()
   {
-   int dir = g_alignDir;
+   g_blockLong  = DirBlockReason(1);
+   g_blockShort = DirBlockReason(-1);
 
-   if(dir == 0)
-     {
-      g_rejectReason = "TF-Alignment: nur " +
-                       IntegerToString(MathMax(g_alignUp, g_alignDown)) +
-                       " von " + IntegerToString(InpMinAlignedTfs);
-      return(0);
-     }
+   //--- Beide Seiten koennen nie gleichzeitig frei sein: das Alignment
+   //--- verlangt fuer jede Richtung eine echte Mehrheit der Timeframes.
+   if(g_blockLong  == "") { g_rejectReason = ""; return(1);  }
+   if(g_blockShort == "") { g_rejectReason = ""; return(-1); }
 
-   if(InpSignalTfMustAlign && g_slotDir[SLOT_SIGNAL] != dir)
-     {
-      g_rejectReason = "Signal-TF laeuft nicht mit";
-      return(0);
-     }
-
-   if(InpUseStructure && g_structDir != dir)
-     {
-      g_rejectReason = (g_structDir == 0) ? "Struktur = Range" : "Struktur gegen Alignment";
-      return(0);
-     }
-
-   //--- Trendfilter-Modus ------------------------------------------
-   if(InpTrendFilterMode == TRENDMODE_BUYONLY && dir != 1)
-     { g_rejectReason = "Trendfilter: nur Buy erlaubt"; return(0); }
-   if(InpTrendFilterMode == TRENDMODE_SELLONLY && dir != -1)
-     { g_rejectReason = "Trendfilter: nur Sell erlaubt"; return(0); }
-
-   if(InpTrendFilterMode == TRENDMODE_AUTO)
-     {
-      if(g_trendDir == 0)
-        {
-         if(InpTrendUnclearNoEntry)
-           { g_rejectReason = "Trend unklar"; return(0); }
-        }
-      else if(g_trendDir != dir)
-        { g_rejectReason = "Trendfilter gegen Setup"; return(0); }
-     }
-
-   //--- Tagesfilter -------------------------------------------------
-   if(InpUseDailyFilter)
-     {
-      if(g_dailyDir == 0)
-        { g_rejectReason = "Tagesfilter unklar"; return(0); }
-      if(g_dailyDir != dir)
-        { g_rejectReason = "Tagesfilter gegen Setup"; return(0); }
-     }
-
-   if(dir > 0 && !InpAllowBuy)  { g_rejectReason = "Long gesperrt";  return(0); }
-   if(dir < 0 && !InpAllowSell) { g_rejectReason = "Short gesperrt"; return(0); }
-
-   return(dir);
+   //--- Fuer die Status-Zeile den Grund der Seite nehmen, die dem Einstieg
+   //--- am naechsten war - sonst steht dort etwas voellig Belangloses.
+   g_rejectReason = (g_alignUp >= g_alignDown)
+                    ? ("Long: "  + g_blockLong)
+                    : ("Short: " + g_blockShort);
+   return(0);
   }
 
 //+------------------------------------------------------------------+
@@ -2985,6 +3142,7 @@ bool OpenTrade(const int dir)
 
       if(ticket > 0)
         {
+         if(dir > 0) g_cntTradeLong++; else g_cntTradeShort++;
          PrintFormat("TRADE OPEN #%d %s %.2f Lots @ %s | SL %s%s | TP %s | Setup: %s",
                      ticket, (dir > 0 ? "BUY" : "SELL"), lots,
                      DoubleToString(entry, g_digits),
@@ -5446,6 +5604,16 @@ void DrawDashboard()
       r++;
      }
 
+   if(Show_DbHtf) { SetLabel("HTF", x, y + lh * r, "", Color_DbTrendFlat, Size_DbHtf); r++; }
+
+   if(Show_DbDirDiag)
+     {
+      SetLabel("DIRL", x, y + lh * r, "", Color_DbDirFree, Size_DbDirDiag); r++;
+      SetLabel("DIRS", x, y + lh * r, "", Color_DbDirFree, Size_DbDirDiag); r++;
+     }
+
+   if(Show_DbDirCount) { SetLabel("DIRC", x, y + lh * r, "", Color_DbDirCount, Size_DbDirCount); r++; }
+
    if(Show_DbMatrix)
      {
       if(Show_DashboardSep3)
@@ -5805,16 +5973,49 @@ void UpdateDashboard()
               blocked ? Color_DbStatusBlock : Color_DbStatusOk, Size_DbStatus);
      }
 
+   if(Show_DbHtf)
+     {
+      string htxt;
+      if(!InpUseHtfFilter)
+         htxt = Text_DbHtfLabel + " " + Text_DbHtfOff;
+      else if(g_htfNoData)
+         htxt = Text_DbHtfLabel + " " + TfName(g_min[SLOT_HTF]) + " " + Text_DbHtfNoData;
+      else
+         htxt = Text_DbHtfLabel + " " + TfName(g_min[SLOT_HTF]) +
+                " MA" + IntegerToString(InpHtfMaPeriod) + " " + DirText(g_htfDir) +
+                " | " + DoubleToString(g_htfSlopePct, 2) + "%";
+      SetText("HTF", htxt,
+              (InpUseHtfFilter && !g_htfNoData) ? DirColor(g_htfDir) : Color_DbTrendFlat,
+              Size_DbHtf);
+     }
+
+   if(Show_DbDirDiag)
+     {
+      bool freeL = (g_blockLong  == "");
+      bool freeS = (g_blockShort == "");
+      SetText("DIRL", Text_DbDirLongLabel  + " " + (freeL ? Text_DbDirFree : g_blockLong),
+              freeL ? Color_DbDirFree : Color_DbDirBlock, Size_DbDirDiag);
+      SetText("DIRS", Text_DbDirShortLabel + " " + (freeS ? Text_DbDirFree : g_blockShort),
+              freeS ? Color_DbDirFree : Color_DbDirBlock, Size_DbDirDiag);
+     }
+
+   if(Show_DbDirCount)
+      SetText("DIRC", Text_DbDirCountLabel + " L " + IntegerToString(g_barsLongFree) +
+                      " / S " + IntegerToString(g_barsShortFree) +
+                      Text_DbDirTradeLabel + " L " + IntegerToString(g_cntTradeLong) +
+                      " / S " + IntegerToString(g_cntTradeShort),
+              Color_DbDirCount, Size_DbDirCount);
+
    if(Show_DbMatrix)
      {
       int slots[MATRIX_ROWS];
       slots[0] = SLOT_SIGNAL; slots[1] = SLOT_ALIGN1; slots[2] = SLOT_ALIGN2;
       slots[3] = SLOT_ALIGN3; slots[4] = SLOT_ALIGN4; slots[5] = SLOT_TREND1;
-      slots[6] = SLOT_TREND2;
+      slots[6] = SLOT_TREND2; slots[7] = SLOT_HTF;
       string labels[MATRIX_ROWS];
       labels[0] = "Signal";  labels[1] = "Align 1"; labels[2] = "Align 2";
       labels[3] = "Align 3"; labels[4] = "Align 4"; labels[5] = "Trend 1";
-      labels[6] = "Trend 2";
+      labels[6] = "Trend 2"; labels[7] = "HTF";
 
       for(int m = 0; m < MATRIX_ROWS; m++)
         {
@@ -6011,6 +6212,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
       g_TotalSkipped   = 0;
       g_AtrSLOverride  = 0.0;
       g_MG_ResetTime   = TimeCurrent();
+      g_barsLongFree = 0; g_barsShortFree = 0;
+      g_cntTradeLong = 0; g_cntTradeShort = 0;
       g_MinSpread = 999999; g_MaxSpread = 0; g_SumSpread = 0.0; g_SpreadCount = 0;
       g_LastDrawdownCalc = 0;
       RefreshStats(true);
@@ -6057,6 +6260,15 @@ int OnInit()
      { Print("FEHLER: Fraktal-Staerke muss >= 1 sein."); return(INIT_PARAMETERS_INCORRECT); }
    if(InpMinAlignedTfs < 1)
      { Print("FEHLER: Min. uebereinstimmende Timeframes muss >= 1 sein."); return(INIT_PARAMETERS_INCORRECT); }
+   if(InpUseHtfFilter && InpHtfMaPeriod < 1)
+     { Print("FEHLER: HTF-MA-Periode muss >= 1 sein."); return(INIT_PARAMETERS_INCORRECT); }
+   int htfBars = (InpHtfSlopeBars > 1) ? InpHtfSlopeBars : 1;
+   if(InpUseHtfFilter && InpHtfMaPeriod + htfBars + 2 > SLOT_BARS)
+     {
+      PrintFormat("FEHLER: HTF-MA-Periode %d passt nicht in den Puffer von %d Kerzen (max. %d).",
+                  InpHtfMaPeriod, SLOT_BARS, SLOT_BARS - htfBars - 2);
+      return(INIT_PARAMETERS_INCORRECT);
+     }
 
    //--- Slots belegen
    for(int s = 0; s < MAX_SLOTS; s++) { g_min[s] = 0; g_bars[s] = 0; }
@@ -6069,6 +6281,7 @@ int OnInit()
    g_min[SLOT_TREND1] = TfxMinutes(InpTrendTf1);
    g_min[SLOT_TREND2] = TfxMinutes(InpTrendTf2);
    g_min[SLOT_DAILY]  = InpUseDailyFilter ? TfxMinutes(InpDailyTf) : 0;
+   g_min[SLOT_HTF]    = InpUseHtfFilter   ? TfxMinutes(InpHtfTf)   : 0;
 
    if(g_min[SLOT_SIGNAL] <= 0)
      { Print("FEHLER: Signal-Timeframe darf nicht 'aus' sein."); return(INIT_PARAMETERS_INCORRECT); }
@@ -6126,11 +6339,16 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v8.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v9.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
                InpMinAlignedTfs, (g_Powered ? "AN" : "AUS"));
+   PrintFormat("Richtungsfilter | Trend %s + %s | Tagesfilter %s | HTF-Filter %s | Long %s / Short %s",
+               TfName(g_min[SLOT_TREND1]), TfName(g_min[SLOT_TREND2]),
+               (InpUseDailyFilter ? TfName(g_min[SLOT_DAILY]) : "aus"),
+               (InpUseHtfFilter ? (TfName(g_min[SLOT_HTF]) + " MA" + IntegerToString(InpHtfMaPeriod)) : "aus"),
+               (InpAllowBuy ? "erlaubt" : "gesperrt"), (InpAllowSell ? "erlaubt" : "gesperrt"));
 
    return(INIT_SUCCEEDED);
   }
@@ -6182,6 +6400,11 @@ void RunCycle(const bool fromTick)
      {
       BuildAllSlots();
       RefreshMarketView();
+      //--- Einmal je Kerze mitschreiben, welche Richtung ueberhaupt frei war.
+      //--- Steht hier spaeter L 0, war Long nie an der Reihe - dann liegt es
+      //--- an den Filtern und nicht daran, dass kein Setup kam.
+      if(g_blockLong  == "") g_barsLongFree++;
+      if(g_blockShort == "") g_barsShortFree++;
      }
 
    RefreshStats(false);
