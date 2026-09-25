@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "15.00"
-#property description "-8EMATC-EA-V.1500-BITCOIN-"
+#property version   "16.00"
+#property description "-8EMATC-EA-V.1600-BITCOIN-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 1 (BTCUSD)-"
 #property strict
 
@@ -685,7 +685,7 @@ input bool   Comment_Custom     = true;      // [KOMMENTAR] Kommentar aus Bauste
 input string Comment_Sep        = "-";       // [KOMMENTAR] Trennzeichen zwischen den Bausteinen
 input string Comment_Wrap       = "";        // [KOMMENTAR] Zeichen vor und hinter dem ganzen Kommentar ("" = ohne)
 input string Comment_Name       = "8EMATC";  // [KOMMENTAR] Baustein 1: Kurzname des EA ("" = weglassen)
-input string Comment_Version    = "v15";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
+input string Comment_Version    = "v16";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
 input bool   Comment_ShowSymbol = true;      // [KOMMENTAR] Baustein 3: Symbolkuerzel anzeigen?
 input string Comment_Symbol     = "BTC";       // [KOMMENTAR] Baustein 3: Kuerzel ("" = automatisch die ersten 3 Zeichen des Symbols)
 input bool   Comment_ShowDir    = true;      // [KOMMENTAR] Baustein 4: Richtung anzeigen?
@@ -1304,7 +1304,7 @@ input bool   Dashboard_LogKeepOnTop = false; // [DASHBOARD] jedes Neuaufbauen in
 input int    Dashboard_X        = 20;        // [DASHBOARD] X-Position (Pixel von links)
 input int    Dashboard_Y        = 20;        // [DASHBOARD] Y-Position (Pixel von oben)
 input int    Dashboard_Width    = 405;       // [DASHBOARD] Breite in Pixeln
-input int    Dashboard_Height   = 973;       // [DASHBOARD] Hoehe in Pixeln
+input int    Dashboard_Height   = 990;       // [DASHBOARD] Hoehe in Pixeln
 input int    Dashboard_Height_Min = 28;      // [DASHBOARD] Hoehe im eingeklappten Zustand
 input color  Dashboard_BGColor  = clrBlack;  // [DASHBOARD] Hintergrundfarbe
 input color  Dashboard_BorderColor = clrGold;// [DASHBOARD] Rahmenfarbe
@@ -1870,7 +1870,7 @@ input int    EquityValueOffset    = 55;   // [OFFSET] Equity-Wert
 input int    FreeMarginLabelOffset= 115;  // [OFFSET] Beschriftung freie Margin
 input int    FreeMarginValueOffset= 155;  // [OFFSET] Wert freie Margin
 input int    StatusValueOffset    = 55;   // [OFFSET] Status-Wert
-input int    ATR_Button_Width     = 54;   // [OFFSET] Breite des [SET]-Buttons
+input int    ATR_Button_Width     = 64;   // [OFFSET] Breite des [SET]-Buttons
 input int    ATR_Button_RightGap  = 14;   // [OFFSET] Abstand des [SET]-Buttons zum rechten Rand
 
 input string Note_DbDecimals = "  ===== 55. DASHBOARD - DEZIMALSTELLEN (-1 = automatisch) =====  "; // ------------------------------
@@ -1896,6 +1896,51 @@ input string PopupMessage1_Title = "8EMATC EA BITCOIN";         // [POPUP] Titel
 input string PopupMessage1_Text  = "EA gestartet.";      // [POPUP] Text der Meldung 1
 input ENUM_POPUP_STYLE PopupMessage1_Style = POPUP_ALERT;// [POPUP] Art der Meldung 1
 input bool   PopupMessage1_ShowOnTFChange = false;       // [POPUP] auch nach einem Timeframe-Wechsel zeigen?
+
+//+------------------------------------------------------------------+
+//| RUECKFRAGEN BEIM KNOPFDRUCK                                       |
+//|                                                                   |
+//| Ein Fehlklick auf AUS kostet im Zweifel Geld. Deshalb fragt der   |
+//| EA vorher nach - nach dem Vorbild des Managers V.241 und des      |
+//| WealthWarriors V.49.                                              |
+//|                                                                   |
+//| Im Strategietester und im visuellen Modus wird NICHT gefragt,     |
+//| sonst bliebe der Testlauf an der ersten Abfrage stehen.           |
+//+------------------------------------------------------------------+
+input string Note_Ask = "  ===== 57. RUECKFRAGEN BEIM KNOPFDRUCK =====  "; // ------------------------------
+input bool   Ask_Active      = true;   // [RUECKFRAGE] Rueckfragen ueberhaupt stellen?
+input bool   Ask_OnlyWhenOff = true;   // [RUECKFRAGE] nur fragen, wenn etwas AUSgeschaltet wird? false = immer
+input bool   Ask_Power       = true;   // [RUECKFRAGE] beim ON/OFF-Knopf fragen?
+input bool   Ask_BE          = true;   // [RUECKFRAGE] beim BE-Knopf fragen?
+input bool   Ask_TS          = true;   // [RUECKFRAGE] beim TS-Knopf fragen?
+input bool   Ask_Reset       = true;   // [RUECKFRAGE] beim R-Knopf fragen?
+input bool   Ask_AtrSet      = false;  // [RUECKFRAGE] beim [SET]-Knopf der ATR-Zeile fragen?
+input string Ask_Title       = "8EMATC EA"; // [RUECKFRAGE] Titel des Fensters
+input string Ask_PowerOff    = "Handel wirklich AUSSCHALTEN?\n\nDer EA eroeffnet dann keine neuen Positionen mehr.\nOffene Positionen werden weiter verwaltet."; // [RUECKFRAGE] Text beim Ausschalten des Handels
+input string Ask_PowerOn     = "Handel wieder einschalten?"; // [RUECKFRAGE] Text beim Einschalten des Handels
+input string Ask_BEOff       = "Break-Even wirklich abschalten?\n\nDie BE-Stufen ziehen den Stop dann nicht mehr nach.\nOffene Positionen behalten ihren jetzigen Stop."; // [RUECKFRAGE] Text beim Abschalten von BE
+input string Ask_BEOn        = "Break-Even wieder einschalten?"; // [RUECKFRAGE] Text beim Einschalten von BE
+input string Ask_TSOff       = "Trailing-Stop wirklich abschalten?\n\nDer Stop laeuft dann nicht mehr mit dem Kurs mit."; // [RUECKFRAGE] Text beim Abschalten des Trailings
+input string Ask_TSOn        = "Trailing-Stop wieder einschalten?"; // [RUECKFRAGE] Text beim Einschalten des Trailings
+input string Ask_ResetText   = "Reset ausfuehren?\n\nZurueckgesetzt werden: ATR-Uebernahme, Spread-Statistik,\nZaehler, Martingale-Serie und die Linien-Historie.\nOffene Positionen bleiben unberuehrt."; // [RUECKFRAGE] Text beim Reset
+input string Ask_AtrSetText  = "Den aktuellen ATR-Wert als festen SL uebernehmen?"; // [RUECKFRAGE] Text beim [SET]-Knopf
+
+input string Note_DbMagic = "  ===== 58. DASHBOARD - MAGIC NUMBER =====  "; // ------------------------------
+input bool   Show_DashboardMagic = true;                  // [MAGIC] Magic-Number-Zeile einblenden?
+input string Text_DashboardMagicLabel = "-Magic:";        // [MAGIC] Beschriftung
+input color  Color_DashboardMagicLabel = clrSilver;       // [MAGIC] Farbe der Beschriftung
+input color  Color_DashboardMagicValue = clrWhite;        // [MAGIC] Farbe des Wertes
+input int    Size_DashboardMagic = 8;                     // [MAGIC] Schriftgroesse
+input int    MagicValueOffset = 65;                       // [MAGIC] X-Versatz des Wertes
+input string Text_DashboardCommentLabel = " | -Kommentar:"; // [MAGIC] Beschriftung des Order-Kommentars
+input bool   Show_DashboardComment = true;                // [MAGIC] den fertigen Order-Kommentar mitzeigen?
+input int    CommentLabelOffset = 130;                    // [MAGIC] X-Versatz der Kommentar-Beschriftung
+input int    CommentValueOffset = 205;                    // [MAGIC] X-Versatz des Kommentar-Wertes
+
+input string Note_DbFrame = "  ===== 59. DASHBOARD - RAHMEN =====  "; // ------------------------------
+input bool   Dashboard_BorderOn    = true;   // [RAHMEN] Rahmen ueberhaupt zeichnen?
+input int    Dashboard_BorderWidth = 1;      // [RAHMEN] Staerke des Rahmens in Pixeln
+input bool   ATR_Button_ShowValue  = true;   // [RAHMEN] ATR-Wert auch dann im [SET]-Knopf zeigen, wenn nichts uebernommen ist?
 //+------------------------------------------------------------------+
 //| ####################################################################
 //| #                                                                  #
@@ -6559,8 +6604,13 @@ void ATR_UpdateLine()
 
    color btnCol = (g_AtrSLOverride > 0.0) ? Color_DashboardATRApplyOn : Color_DashboardATRApply;
    string btnTx = Text_DashboardATRApply;
-   if(g_AtrSLOverride > 0.0)
-      btnTx = Text_DashboardATRApply + " " + DoubleToString(g_AtrSLOverride, GetDec(Dashboard_SLTP_Decimals, 0));
+   //--- Uebernommen gilt der eingefrorene Wert, sonst der lebende ATR.
+   //--- So steht die Zahl schon im Knopf, bevor man ihn drueckt - man
+   //--- sieht also vorher, was man uebernehmen wuerde.
+   double atrZeig = (g_AtrSLOverride > 0.0) ? g_AtrSLOverride
+                                            : (ATR_Button_ShowValue ? MathRound(ATR_GetPips()) : 0.0);
+   if(atrZeig > 0.0)
+      btnTx = Text_DashboardATRApply + " " + DoubleToString(atrZeig, GetDec(Dashboard_SLTP_Decimals, 0));
    ObjectSetString (0, DB_PREFIX + "ATRBTN", OBJPROP_TEXT, btnTx);
    ObjectSetInteger(0, DB_PREFIX + "ATRBTN", OBJPROP_BGCOLOR, btnCol);
   }
@@ -6583,7 +6633,13 @@ void DrawDashboard()
    ObjectSetInteger(0, bg, OBJPROP_XSIZE, Dashboard_Width);
    ObjectSetInteger(0, bg, OBJPROP_YSIZE, Dashboard_Height);
    ObjectSetInteger(0, bg, OBJPROP_BGCOLOR, Dashboard_BGColor);
+   //--- Ohne ausdruecklichen Rahmentyp zeichnet MT4 gar keinen Rand -
+   //--- die Farbe allein reicht nicht.
+   ObjectSetInteger(0, bg, OBJPROP_BORDER_TYPE, BORDER_FLAT);
    ObjectSetInteger(0, bg, OBJPROP_BORDER_COLOR, Dashboard_BorderColor);
+   ObjectSetInteger(0, bg, OBJPROP_COLOR, Dashboard_BorderColor);
+   ObjectSetInteger(0, bg, OBJPROP_WIDTH,
+                    Dashboard_BorderOn ? (Dashboard_BorderWidth > 0 ? Dashboard_BorderWidth : 1) : 0);
    ObjectSetInteger(0, bg, OBJPROP_BACK, false);
    ObjectSetInteger(0, bg, OBJPROP_SELECTABLE, false);
 
@@ -6650,6 +6706,18 @@ void DrawDashboard()
       SetLabel("STRICT_VAL", x + StrictValueOffset, y + lh * r, "",                        Color_DashboardStrictOn,    Size_DashboardStrictValue);
      }
    r++;
+
+   if(Show_DashboardMagic)
+     {
+      SetLabel("MAGIC_LBL", x,                    y + lh * r, Text_DashboardMagicLabel,   Color_DashboardMagicLabel, Size_DashboardMagic);
+      SetLabel("MAGIC_VAL", x + MagicValueOffset, y + lh * r, "",                         Color_DashboardMagicValue, Size_DashboardMagic);
+      if(Show_DashboardComment)
+        {
+         SetLabel("OCOM_LBL", x + CommentLabelOffset, y + lh * r, Text_DashboardCommentLabel, Color_DashboardMagicLabel, Size_DashboardMagic);
+         SetLabel("OCOM_VAL", x + CommentValueOffset, y + lh * r, "",                         Color_DashboardMagicValue, Size_DashboardMagic);
+        }
+      r++;
+     }
 
    if(Show_DashboardSep1)
       SetLabel("SEP1", x, y + lh * r, Text_DashboardSep1, Color_DashboardSep1, Size_DashboardSep1);
@@ -6890,6 +6958,16 @@ void UpdateDashboard()
    if(Show_DashboardStrict)
       SetText("STRICT_VAL", StrictMode_Active ? Text_DashboardStrictOn : Text_DashboardStrictOff,
               StrictMode_Active ? Color_DashboardStrictOn : Color_DashboardStrictOff, Size_DashboardStrictValue);
+
+   if(Show_DashboardMagic)
+     {
+      SetText("MAGIC_VAL", IntegerToString(InpMagic), Color_DashboardMagicValue, Size_DashboardMagic);
+      //--- Der Kommentar wird mit der Richtung gebaut, die gerade erlaubt
+      //--- ist. Steht keine fest, wird Long gezeigt - nur als Muster.
+      if(Show_DashboardComment)
+         SetText("OCOM_VAL", BuildOrderComment((g_allowedDir != 0 ? g_allowedDir : 1), 0.0, 0.0, 0.0),
+                 Color_DashboardMagicValue, Size_DashboardMagic);
+     }
 
    if(Show_DashboardSlot)
      {
@@ -7395,6 +7473,21 @@ void DashboardKeepOnTop()
   }
 
 //+------------------------------------------------------------------+
+//| Rueckfrage vor einem Knopfdruck                                  |
+//|                                                                   |
+//| Liefert true, wenn weitergemacht werden darf. Im Tester und im    |
+//| visuellen Modus wird nie gefragt - sonst bliebe ein Testlauf an   |
+//| der ersten Abfrage haengen und liefe nie durch.                   |
+//+------------------------------------------------------------------+
+bool Rueckfrage(const bool an, const bool schaltetAus, const string text)
+  {
+   if(!Ask_Active || !an) return(true);
+   if(Ask_OnlyWhenOff && !schaltetAus) return(true);
+   if(IsTesting() || IsOptimization() || IsVisualMode()) return(true);
+   return(MessageBox(text, Ask_Title, MB_YESNO | MB_ICONQUESTION) == IDYES);
+  }
+
+//+------------------------------------------------------------------+
 //| Klicks auf die Button-Leiste und auf [SET]                       |
 //+------------------------------------------------------------------+
 void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam)
@@ -7403,7 +7496,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
 
    if(sparam == DB_PREFIX + "ATRBTN")
      {
-      if(ATR_AllowSLApply)
+      if(ATR_AllowSLApply &&
+         Rueckfrage(Ask_AtrSet, (g_AtrSLOverride > 0.0), Ask_AtrSetText))
         {
          //--- Taster: einmal klicken friert den aktuellen ATR als festen SL
          //--- ein, nochmal klicken gibt ihn wieder frei.
@@ -7432,6 +7526,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
      }
    if(sparam == DB_PREFIX + "PWRBTN")
      {
+      if(!Rueckfrage(Ask_Power, g_Powered, g_Powered ? Ask_PowerOff : Ask_PowerOn))
+        { ObjectSetInteger(0, sparam, OBJPROP_STATE, false); ChartRedraw(); return; }
       g_Powered = !g_Powered;
       UpdateButtons(); SaveButtonStates();
       Print("HANDEL ", g_Powered ? "EINGESCHALTET" : "AUSGESCHALTET");
@@ -7442,6 +7538,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
      }
    if(sparam == DB_PREFIX + "BEBTN")
      {
+      if(!Rueckfrage(Ask_BE, g_BE_On, g_BE_On ? Ask_BEOff : Ask_BEOn))
+        { ObjectSetInteger(0, sparam, OBJPROP_STATE, false); ChartRedraw(); return; }
       g_BE_On = !g_BE_On;
       UpdateButtons(); SaveButtonStates();
       Print("Break-Even ", g_BE_On ? "EINGESCHALTET" : "AUSGESCHALTET");
@@ -7452,6 +7550,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
      }
    if(sparam == DB_PREFIX + "TSBTN")
      {
+      if(!Rueckfrage(Ask_TS, g_TS_On, g_TS_On ? Ask_TSOff : Ask_TSOn))
+        { ObjectSetInteger(0, sparam, OBJPROP_STATE, false); ChartRedraw(); return; }
       g_TS_On = !g_TS_On;
       UpdateButtons(); SaveButtonStates();
       Print("Trailing-Stop ", g_TS_On ? "EINGESCHALTET" : "AUSGESCHALTET");
@@ -7462,6 +7562,8 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
      }
    if(sparam == DB_PREFIX + "RESETBTN")
      {
+      if(!Rueckfrage(Ask_Reset, true, Ask_ResetText))
+        { ObjectSetInteger(0, sparam, OBJPROP_STATE, false); ChartRedraw(); return; }
       g_ResetClickTime = TimeCurrent();
       g_TotalModified  = 0;
       g_TotalSkipped   = 0;
@@ -7596,7 +7698,7 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v15.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v16.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
