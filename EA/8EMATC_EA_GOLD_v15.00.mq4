@@ -17,8 +17,8 @@
 //|                 offen ist, gehoert der SL ihm.                    |
 //+------------------------------------------------------------------+
 #property copyright "8 EMA Trend Continuation EA - Manager-Edition"
-#property version   "14.00"
-#property description "-8EMATC-EA-V.1400-GOLD-"
+#property version   "15.00"
+#property description "-8EMATC-EA-V.1500-GOLD-"
 #property description "-Grundgeruest SL/TP-Manager V.134 Slot 3 (XAUUSD)-"
 #property strict
 
@@ -685,7 +685,7 @@ input bool   Comment_Custom     = true;      // [KOMMENTAR] Kommentar aus Bauste
 input string Comment_Sep        = "-";       // [KOMMENTAR] Trennzeichen zwischen den Bausteinen
 input string Comment_Wrap       = "";        // [KOMMENTAR] Zeichen vor und hinter dem ganzen Kommentar ("" = ohne)
 input string Comment_Name       = "8EMATC";  // [KOMMENTAR] Baustein 1: Kurzname des EA ("" = weglassen)
-input string Comment_Version    = "v14";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
+input string Comment_Version    = "v15";     // [KOMMENTAR] Baustein 2: Version ("" = weglassen)
 input bool   Comment_ShowSymbol = true;      // [KOMMENTAR] Baustein 3: Symbolkuerzel anzeigen?
 input string Comment_Symbol     = "XAU";       // [KOMMENTAR] Baustein 3: Kuerzel ("" = automatisch die ersten 3 Zeichen des Symbols)
 input bool   Comment_ShowDir    = true;      // [KOMMENTAR] Baustein 4: Richtung anzeigen?
@@ -5620,10 +5620,16 @@ void ManagePositions()
                                                        : open + slPipsEff * pip, g_digits);
 
       double finalSL = (curSL > 0.0) ? curSL : initialSL;
+      //--- Hat der Manager keinen eigenen TP (ATR-TP aus und TP_Pips = 0),
+      //--- bleibt der TP stehen, der schon an der Order haengt. Vorher schrieb
+      //--- er hier eine 0 und loeschte damit bei jedem Tick genau den TP, den
+      //--- der Einstieg aus Gruppe 13 gerade gesetzt hatte. Der SL wird zwei
+      //--- Zeilen darueber schon immer so behandelt.
+      //--- Einen TP bewusst WEGNEHMEN geht ueber Gruppe 13, Modus 4.
       double finalTP = (tpPipsEff > 0.0)
                        ? NormalizeDouble((otype == OP_BUY) ? open + tpPipsEff * pip
                                                            : open - tpPipsEff * pip, g_digits)
-                       : 0.0;
+                       : curTP;
 
       //--- Ziel-SL des Modus: 3 haengt am aktuellen Preis, 1 und 2 am Einstieg
       double atrslTarget = 0.0;
@@ -7590,7 +7596,7 @@ int OnInit()
       if(g_Minimized) ApplyMinimizedState();
      }
 
-   PrintFormat("8EMATC EA v14.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
+   PrintFormat("8EMATC EA v15.00 gestartet | %s | Signal-TF %s | Alignment %s/%s/%s/%s (min. %d) | Handel %s",
                _Symbol, TfName(g_min[SLOT_SIGNAL]),
                TfName(g_min[SLOT_ALIGN1]), TfName(g_min[SLOT_ALIGN2]),
                TfName(g_min[SLOT_ALIGN3]), TfName(g_min[SLOT_ALIGN4]),
