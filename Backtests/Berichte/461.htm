@@ -1,0 +1,140 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+  <head>
+    <meta charset="iso-8859-1">
+    <title>Strategy Tester: 8EMATC_BTC_v16_T</title>
+    <meta name="version" content="Build 1492">
+    <meta name="server" content="">
+    <style type="text/css" media="screen">
+    <!--
+    td { font: 8pt Tahoma,Arial; }
+    //-->
+    </style>
+    <style type="text/css" media="print">
+    <!--
+    td { font: 7pt Tahoma,Arial; }
+    //-->
+    </style>
+    <style type="text/css">
+    <!--
+    .msdate { mso-number-format:"General Date"; }
+    .mspt   { mso-number-format:\#\,\#\#0\.00;  }
+    //-->
+    </style>
+  </head>
+<body topmargin=1 marginheight=1>
+<div align=center>
+<div style="font: 20pt Times New Roman"><b>Strategy Tester Report - Test Nr. 461</b></div>
+<div style="font: 16pt Times New Roman"><b>8EMATC_BTC_v16_T</b></div>
+<div style="font: 10pt Times New Roman"><b> (Build 1492)</b></div><br>
+
+<table width=820 cellspacing=1 cellpadding=3 border=0>
+<tr align=left><td colspan=2>Symbol</td><td colspan=4>BTCUSD (BitCoin vs US Dollar)</td></tr>
+<tr align=left><td colspan=2>Periode</td><td colspan=4>15 Minuten (M15)  2026.04.18 00:00 - 2026.07.26 23:45    (2026.04.18 - 2026.07.27)</td></tr>
+<tr align=left><td colspan=2>Modell</td><td colspan=4>Jeder Tick (präziseste Methode, die auf allen verfügbaren kleinsten Zeitrahmen basiert)</td></tr>
+<tr align=left><td colspan=2>Parameter</td><td colspan=4>Note_01="  ===== 1. 8EMA - ALLGEMEIN =====  "; InpMagic=801; InpComment="8EMATC_BTC"; InpSignalTf=0; InpSlippage=30; InpMaxSpreadPips=0; InpNewBarOnly=true; 
+Note_02="  ===== 2. 8EMA - TIMEFRAME-ALIGNMENT =====  "; InpAlignTf1=1; InpAlignTf2=3; InpAlignTf3=5; InpAlignTf4=-1; InpMinAlignedTfs=2; InpAlignMethod=2; InpSignalTfMustAlign=true; 
+InpDirMode=1; Note_03="  ===== 3. 8EMA - EMA8 / REJECTION =====  "; InpEmaPeriod=8; InpEmaPrice=0; InpSlopeBars=3; InpMinSlopePips=0; InpTouchTolPips=0; InpMaxBodyBeyondEmaPct=25; InpInvalidateBodyPct=50; InpMaxWickPierceAtr=0; InpRequireCloseBeyondEma=false; 
+Note_04="  ===== 4. 8EMA - EINSTIEG =====  "; InpEntryMode=2; InpColorMode=0; InpPatternAsFilter=false; 
+InpRequireBreakConfirm=false; 
+InpMaxWaitBars=3; InpAllowBuy=true; 
+InpAllowSell=true; 
+InpCloseOnOpp=false; 
+Note_05="  ===== 5. 8EMA - KERZENMUSTER: AUSWAHL =====  "; InpPatHammer=true; 
+InpPatShootingStar=true; 
+InpPatEngulfing=true; 
+InpPatInvHammer=true; 
+InpPatHangingMan=true; 
+InpPatPiercing=true; 
+InpPatStar=true; 
+InpPatHarami=true; 
+InpPatMarubozu=true; 
+InpPatThreeSoldiers=true; 
+Note_06="  ===== 6. 8EMA - KERZENMUSTER: GEOMETRIE (% DER KERZE) =====  "; InpMinLowerWickPct=60; InpMaxUpperWickPct=15; InpMaxBodyPct=35; InpMinBodyPct=55; InpMarubozuMaxWickPct=8; InpDojiMaxBodyPct=10; InpEngulfMinPct=100; InpHaramiMaxBodyPct=60; InpMinRangeAtrRatio=0.5; InpPatternMustTouchEma=true; 
+Note_07="  ===== 7. 8EMA - MARKTSTRUKTUR (HH/HL) =====  "; InpUseStructure=true; 
+InpFractalStrength=2; InpStructureLookback=120; InpRequireHHandHL=true; 
+InpMinSwingPips=0; Note_08="  ===== 8. 8EMA - TRENDFILTER =====  "; InpTrendFilterMode=0; InpTrendMethod=0; InpTrendEmaFast=20; InpTrendEmaSlow=50; InpTrendTf1=60; InpTrendTf2=240; InpTrendUnclearNoEntry=true; 
+Note_09="  ===== 9. 8EMA - TAGESFILTER =====  "; InpUseDailyFilter=false; 
+InpDailyTf=1440; InpDailyMaPeriod=21; InpDailyMaMethod=1; InpDailyMaPrice=0; InpDailyMaSlopeMustAgree=false; 
+InpDailyMaSlopeBars=3; InpDailyMaSlopeMinPct=0; Note_HTF="  ===== 10. 8EMA - HTF-TRENDFILTER (HOEHERER TIMEFRAME) =====  "; InpUseHtfFilter=true; 
+InpHtfTf=240; InpHtfMaPeriod=200; InpHtfMaMethod=1; InpHtfMaPrice=0; InpHtfMode=0; InpHtfSlopeBars=3; InpHtfSlopeMinPct=0; InpHtfUnclearNoEntry=true; 
+InpHtfLog=false; 
+Note_10="  ===== 11. 8EMA - POSITIONSGROESSE =====  "; InpLotMode=3; InpFixedLots=0.1; InpRiskPercent=1; InpRiskMoney=100; InpMaxTrades=1; InpOneTradePerDir=false; 
+InpMaxDailyLossPct=0; Note_11="  ===== 12. 8EMA - STOP LOSS BEIM EINSTIEG =====  "; InpEntrySlMode=4; InpSwingLookback=10; InpSlBufferPips=1.5; InpAtrSlMult=1.5; InpSlFixedPips=6000; InpAtrPeriod=14; SLPick_Rule=1; SLPick_UseSwing=true; 
+SLPick_UseSetup=true; 
+SLPick_UseStructure=true; 
+SLPick_UseATR=true; 
+SLPick_UseFixed=false; 
+SLPick_UseEma=false; 
+SLPick_Log=false; 
+Note_12="  ===== 13. 8EMA - TAKE PROFIT BEIM EINSTIEG =====  "; InpEntryTpMode=1; InpRiskReward=5; InpAtrTpMult=3; InpTpFixedPips=120000; Note_13="  ===== 14. 8EMA - CHART-PFEILE =====  "; InpDrawEntryArrows=false; 
+InpArrowSize=2; InpArrowColorBuy=Lime; InpArrowColorSell=Red; InpArrowOffsetPips=2; InpDrawPatterns=true; 
+InpPatternFontSize=8; Note_Lines="  ===== 15. 8EMA - CHART-LINIEN (ENTRY / SL / R-LEVEL) =====  "; Show_Lines=false; 
+Lines_Source=2; Lines_BarsBack=10; Lines_EntryMode=0; Lines_EntryOffPips=0; Lines_ExtendMode=2; Lines_BarsForward=12; Lines_Width=1; Lines_Font="Arial"; Lines_FontSize=8; Show_LineEntry=true; 
+Color_LineEntry=Orange; Style_LineEntry=3; Text_LineEntry="Entry"; Show_LineSL=true; 
+Color_LineSL=Red; Style_LineSL=0; Text_LineSL="SL"; Show_LineTP=true; 
+Color_LineTP=DeepSkyBlue; Style_LineTP=0; Text_LineTP="TP"; Show_LineSLCand=false; 
+Color_LineSLCand=DimGray; Style_LineSLCand=2; Text_SlCandSwing="SL Swing"; Text_SlCandSetup="SL Setup-Kerze"; Text_SlCandStructure="SL Struktur"; Text_SlCandATR="SL ATR"; Text_SlCandFixed="SL fest"; Text_SlCandEma="SL EMA8"; Lines_SkipDuplicateSL=true; 
+Lines_History=true; 
+Lines_HistoryOnSignal=false; 
+Lines_MaxSets=10; Lines_HistWidth=1; Lines_HistLabels=true; 
+Lines_HistBarsForward=6; Style_LineR=0; </td></tr>
+<tr align=left><td colspan=2><tr align=left><td>Getestete Kerzen</td><td align=right>10598</td><td>Modellierte Ticks</td><td align=right>3673075</td><td>Modellierungsqualität</td><td align=right>n/a</td></tr>
+<tr align=left><td>Fehler in Chartanpassung</td><td align=right><font color="red"><strong>2707</strong></font></td><td></td><td align=right></td><td></td><td align=right></td></tr>
+<tr height=8><td colspan=6></td></tr>
+<tr align=left><td>Ursprüngliche Einzahlung</td><td align=right>10000.00</td><td></td><td align=right></td><td>Spread</td><td align=right>1500</td></tr>
+<tr align=left><td>Nettoprofit gesamt</td><td align=right>-5007.82</td><td>Bruttoprofit</td><td align=right>882.54</td><td>Bruttoverlust</td><td align=right>-5890.36</td></tr>
+<tr align=left><td>Profitfaktor</td><td align=right>0.15</td><td>Erwartetes Ergebnis</td><td align=right>-278.21</td><td></td><td align=right></td></tr>
+<tr align=left><td>Absoluter Rückgang</td><td align=right>5007.82</td><td>Maximaler Rückgang</td><td align=right>6587.16 (56.89%)</td><td>Relativer Rückgang</td><td align=right>56.89% (6587.16)</td></tr>
+<tr height=8><td colspan=6></td></tr>
+<tr align=left><td>Anzahl an Trades</td><td align=right>18</td><td>Sell-Positionen (davon gewonnen %)</td><td align=right>10 (20.00%)</td><td>Buy-Positionen (davon gewonnen %)</td><td align=right>8 (12.50%)</td></tr>
+<tr align=left><td colspan=2 align=right></td><td>Gewonne Trades (in % von Gesamt)</td><td align=right>3 (16.67%)</td><td>Verlorene Trades (in % von Gesamt)</td><td align=right>15 (83.33%)</td></tr>
+<tr align=left><td colspan=2 align=right>Größter</td><td>Gewinntrade</td><td align=right>463.75</td><td>Verlusttrade</td><td align=right>-2490.07</td></tr>
+<tr align=left><td colspan=2 align=right>Durchschnitt</td><td>Gewinntrade</td><td align=right>294.18</td><td>Verlusttrade</td><td align=right>-392.69</td></tr>
+<tr align=left><td colspan=2 align=right>Maximum</td><td>Gewinntrades in Folge (Profit in Geld)</td><td align=right>1 (463.75)</td><td>Verlusttrades in Folge (Verlust in Geld)</td><td align=right>10 (-5737.01)</td></tr>
+<tr align=left><td colspan=2 align=right>Maximum</td><td>Gewinn aufeinanderfolgender Gewinntrades (Anzahl)</td><td align=right>463.75 (1)</td><td>Verlust aufeinanderfolgender Verlusttrades (Anzahl)</td><td align=right>-5737.01 (10)</td></tr>
+<tr align=left><td colspan=2 align=right>Durchschnitt</td><td>Gewinntrades in Folge</td><td align=right>1</td><td>Verlusttrades in Folge</td><td align=right>4</td></tr>
+
+</table>
+<img src="461.gif" width=820 height=200 border=0 alt="Graph"><br>
+<table width=820 cellspacing=1 cellpadding=3 border=0>
+<tr bgcolor="#C0C0C0" align=right><td>Nr.</td><td>Zeit</td><td>Typ</td><td>Ordernummer</td><td>Volumen</td><td>Preis</td><td>S / L</td><td>T/P</td><td>Gewinn</td><td>Kontostand</td></tr>
+<tr align=right><td>1</td><td class=msdate>2026.04.18 00:45</td><td>buy</td><td>1</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77448.95</td><td style="mso-number-format:0\.00;" align=right>77121.53</td><td style="mso-number-format:0\.00;" align=right>79086.05</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>2</td><td class=msdate>2026.04.18 02:16</td><td>s/l</td><td>1</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77121.53</td><td style="mso-number-format:0\.00;" align=right>77121.53</td><td style="mso-number-format:0\.00;" align=right>79086.05</td><td class=mspt>-32.74</td><td class=mspt>9967.26</td></tr>
+<tr align=right><td>3</td><td class=msdate>2026.04.18 04:45</td><td>sell</td><td>2</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77223.95</td><td style="mso-number-format:0\.00;" align=right>77472.44</td><td style="mso-number-format:0\.00;" align=right>75981.50</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>4</td><td class=msdate>2026.04.18 14:08</td><td>t/p</td><td>2</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">75981.50</td><td style="mso-number-format:0\.00;" align=right>77472.44</td><td style="mso-number-format:0\.00;" align=right>75981.50</td><td class=mspt>124.25</td><td class=mspt>10091.51</td></tr>
+<tr align=right><td>5</td><td class=msdate>2026.04.18 15:15</td><td>buy</td><td>3</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">76248.96</td><td style="mso-number-format:0\.00;" align=right>75917.88</td><td style="mso-number-format:0\.00;" align=right>77904.36</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>6</td><td class=msdate>2026.04.18 16:38</td><td>s/l</td><td>3</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">75917.88</td><td style="mso-number-format:0\.00;" align=right>75917.88</td><td style="mso-number-format:0\.00;" align=right>77904.36</td><td class=mspt>-33.11</td><td class=mspt>10058.40</td></tr>
+<tr align=right><td>7</td><td class=msdate>2026.04.18 17:00</td><td>buy</td><td>4</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">76156.34</td><td style="mso-number-format:0\.00;" align=right>75851.32</td><td style="mso-number-format:0\.00;" align=right>77681.44</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>8</td><td class=msdate>2026.04.18 19:17</td><td>s/l</td><td>4</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">75851.32</td><td style="mso-number-format:0\.00;" align=right>75851.32</td><td style="mso-number-format:0\.00;" align=right>77681.44</td><td class=mspt>-30.50</td><td class=mspt>10027.90</td></tr>
+<tr align=right><td>9</td><td class=msdate>2026.04.18 19:30</td><td>sell</td><td>5</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">76107.65</td><td style="mso-number-format:0\.00;" align=right>76402.19</td><td style="mso-number-format:0\.00;" align=right>74634.95</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>10</td><td class=msdate>2026.04.19 21:26</td><td>t/p</td><td>5</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">74634.95</td><td style="mso-number-format:0\.00;" align=right>76402.19</td><td style="mso-number-format:0\.00;" align=right>74634.95</td><td class=mspt>294.54</td><td class=mspt>10322.44</td></tr>
+<tr align=right><td>11</td><td class=msdate>2026.04.20 05:30</td><td>buy</td><td>6</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">74492.25</td><td style="mso-number-format:0\.00;" align=right>74153.50</td><td style="mso-number-format:0\.00;" align=right>76186.00</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>12</td><td class=msdate>2026.04.20 08:30</td><td>s/l</td><td>6</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">74153.50</td><td style="mso-number-format:0\.00;" align=right>74153.50</td><td style="mso-number-format:0\.00;" align=right>76186.00</td><td class=mspt>-33.88</td><td class=mspt>10288.56</td></tr>
+<tr align=right><td>13</td><td class=msdate>2026.04.20 09:15</td><td>sell</td><td>7</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">74321.40</td><td style="mso-number-format:0\.00;" align=right>74552.59</td><td style="mso-number-format:0\.00;" align=right>73165.45</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>14</td><td class=msdate>2026.04.20 09:34</td><td>s/l</td><td>7</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">74552.59</td><td style="mso-number-format:0\.00;" align=right>74552.59</td><td style="mso-number-format:0\.00;" align=right>73165.45</td><td class=mspt>-23.12</td><td class=mspt>10265.44</td></tr>
+<tr align=right><td>15</td><td class=msdate>2026.04.20 12:15</td><td>buy</td><td>8</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">75074.76</td><td style="mso-number-format:0\.00;" align=right>74607.00</td><td style="mso-number-format:0\.00;" align=right>77413.56</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>16</td><td class=msdate>2026.04.22 05:52</td><td>t/p</td><td>8</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">77413.56</td><td style="mso-number-format:0\.00;" align=right>74607.00</td><td style="mso-number-format:0\.00;" align=right>77413.56</td><td class=mspt>463.75</td><td class=mspt>10729.19</td></tr>
+<tr align=right><td>17</td><td class=msdate>2026.04.22 07:30</td><td>buy</td><td>9</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77534.86</td><td style="mso-number-format:0\.00;" align=right>77135.09</td><td style="mso-number-format:0\.00;" align=right>79533.71</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>18</td><td class=msdate>2026.04.23 20:41</td><td>s/l</td><td>9</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77135.09</td><td style="mso-number-format:0\.00;" align=right>77135.09</td><td style="mso-number-format:0\.00;" align=right>79533.71</td><td class=mspt>-41.02</td><td class=mspt>10688.17</td></tr>
+<tr align=right><td>19</td><td class=msdate>2026.04.23 22:00</td><td>sell</td><td>10</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">77688.01</td><td style="mso-number-format:0\.00;" align=right>78243.90</td><td style="mso-number-format:0\.00;" align=right>74908.56</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>20</td><td class=msdate>2026.04.24 01:18</td><td>s/l</td><td>10</td><td class=mspt>0.10</td><td style="mso-number-format:0\.00;">78243.90</td><td style="mso-number-format:0\.00;" align=right>78243.90</td><td style="mso-number-format:0\.00;" align=right>74908.56</td><td class=mspt>-56.62</td><td class=mspt>10631.56</td></tr>
+<tr align=right><td>21</td><td class=msdate>2026.04.24 02:15</td><td>sell</td><td>11</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">78109.50</td><td style="mso-number-format:0\.00;" align=right>78398.78</td><td style="mso-number-format:0\.00;" align=right>76663.10</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>22</td><td class=msdate>2026.04.24 03:20</td><td>s/l</td><td>11</td><td class=mspt>0.20</td><td style="mso-number-format:0\.00;">78398.78</td><td style="mso-number-format:0\.00;" align=right>78398.78</td><td style="mso-number-format:0\.00;" align=right>76663.10</td><td class=mspt>-57.86</td><td class=mspt>10573.70</td></tr>
+<tr align=right><td>23</td><td class=msdate>2026.04.24 04:15</td><td>sell</td><td>12</td><td class=mspt>0.40</td><td style="mso-number-format:0\.00;">78175.87</td><td style="mso-number-format:0\.00;" align=right>78453.60</td><td style="mso-number-format:0\.00;" align=right>76787.22</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>24</td><td class=msdate>2026.04.24 04:52</td><td>s/l</td><td>12</td><td class=mspt>0.40</td><td style="mso-number-format:0\.00;">78453.60</td><td style="mso-number-format:0\.00;" align=right>78453.60</td><td style="mso-number-format:0\.00;" align=right>76787.22</td><td class=mspt>-111.09</td><td class=mspt>10462.61</td></tr>
+<tr align=right><td>25</td><td class=msdate>2026.04.24 05:00</td><td>buy</td><td>13</td><td class=mspt>0.60</td><td style="mso-number-format:0\.00;">78465.61</td><td style="mso-number-format:0\.00;" align=right>78180.10</td><td style="mso-number-format:0\.00;" align=right>79893.16</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>26</td><td class=msdate>2026.04.24 05:53</td><td>s/l</td><td>13</td><td class=mspt>0.60</td><td style="mso-number-format:0\.00;">78180.10</td><td style="mso-number-format:0\.00;" align=right>78180.10</td><td style="mso-number-format:0\.00;" align=right>79893.16</td><td class=mspt>-171.31</td><td class=mspt>10291.30</td></tr>
+<tr align=right><td>27</td><td class=msdate>2026.04.24 06:00</td><td>sell</td><td>14</td><td class=mspt>1.10</td><td style="mso-number-format:0\.00;">78143.71</td><td style="mso-number-format:0\.00;" align=right>78473.19</td><td style="mso-number-format:0\.00;" align=right>76496.31</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>28</td><td class=msdate>2026.04.24 16:10</td><td>s/l</td><td>14</td><td class=mspt>1.10</td><td style="mso-number-format:0\.00;">78473.19</td><td style="mso-number-format:0\.00;" align=right>78473.19</td><td style="mso-number-format:0\.00;" align=right>76496.31</td><td class=mspt>-362.43</td><td class=mspt>9928.87</td></tr>
+<tr align=right><td>29</td><td class=msdate>2026.04.24 16:30</td><td>sell</td><td>15</td><td class=mspt>1.70</td><td style="mso-number-format:0\.00;">78185.98</td><td style="mso-number-format:0\.00;" align=right>78487.86</td><td style="mso-number-format:0\.00;" align=right>76676.58</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>30</td><td class=msdate>2026.04.26 22:15</td><td>s/l</td><td>15</td><td class=mspt>1.70</td><td style="mso-number-format:0\.00;">78487.86</td><td style="mso-number-format:0\.00;" align=right>78487.86</td><td style="mso-number-format:0\.00;" align=right>76676.58</td><td class=mspt>-548.08</td><td class=mspt>9380.78</td></tr>
+<tr align=right><td>31</td><td class=msdate>2026.04.27 02:00</td><td>sell</td><td>16</td><td class=mspt>2.90</td><td style="mso-number-format:0\.00;">78302.71</td><td style="mso-number-format:0\.00;" align=right>78693.14</td><td style="mso-number-format:0\.00;" align=right>76350.56</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>32</td><td class=msdate>2026.04.27 02:46</td><td>s/l</td><td>16</td><td class=mspt>2.90</td><td style="mso-number-format:0\.00;">78693.14</td><td style="mso-number-format:0\.00;" align=right>78693.14</td><td style="mso-number-format:0\.00;" align=right>76350.56</td><td class=mspt>-1132.25</td><td class=mspt>8248.53</td></tr>
+<tr align=right><td>33</td><td class=msdate>2026.04.27 03:45</td><td>buy</td><td>17</td><td class=mspt>4.60</td><td style="mso-number-format:0\.00;">78840.81</td><td style="mso-number-format:0\.00;" align=right>78299.49</td><td style="mso-number-format:0\.00;" align=right>81547.41</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>34</td><td class=msdate>2026.04.27 08:16</td><td>s/l</td><td>17</td><td class=mspt>4.60</td><td style="mso-number-format:0\.00;">78299.49</td><td style="mso-number-format:0\.00;" align=right>78299.49</td><td style="mso-number-format:0\.00;" align=right>81547.41</td><td class=mspt>-2490.07</td><td class=mspt>5758.46</td></tr>
+<tr align=right><td>35</td><td class=msdate>2026.04.27 11:15</td><td>sell</td><td>18</td><td class=mspt>7.50</td><td style="mso-number-format:0\.00;">77636.38</td><td style="mso-number-format:0\.00;" align=right>77981.67</td><td style="mso-number-format:0\.00;" align=right>75909.93</td><td colspan=2></td></tr>
+<tr bgcolor="#E0E0E0" align=right><td>36</td><td class=msdate>2026.04.27 11:47</td><td>close at stop</td><td>18</td><td class=mspt>7.50</td><td style="mso-number-format:0\.00;">77738.55</td><td style="mso-number-format:0\.00;" align=right>77981.67</td><td style="mso-number-format:0\.00;" align=right>75909.93</td><td class=mspt>-766.28</td><td class=mspt>4992.18</td></tr>
+
+</table>
+</div></body></html>

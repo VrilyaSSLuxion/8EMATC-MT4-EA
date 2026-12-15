@@ -1,0 +1,92 @@
+[
+  {
+    "id": "S1",
+    "title": "Stufe 1: jede Einstiegslogik EINZELN (7 Modi x Gold/BTC x M1/M5/M15/M30/H1)",
+    "period": "Gold 01.07.-09.10.2026 (100 Tage) / BTC 28.07.-10.10.2026 (74 Tage)",
+    "created": "2026-10-11T01:53:38"
+  },
+  {
+    "id": "S2",
+    "title": "Stufe 2: die 5 besten je Symbol aus Stufe 1 (Score, mind. 40 Trades) mit CRV 1:1/1:2/1:5/1:7/1:10, Martingale 10 Stufen x2,34 und x1,618, Leiter 10 und 15 Stufen x1,167 (CRV 1:3 steht in Stufe 1)",
+    "period": "gleicher Zeitraum wie Stufe 1",
+    "created": "2026-10-11T08:28:30"
+  },
+  {
+    "id": "S4",
+    "title": "Stufe 4A: SUCHE BTC M5/M15 fuer 2-5 Trades/Tag - Richtung (nur EMA8 / volle Filterkette) x Einstieg (Rejection, Muster, Rej.+Muster, Rej. oder Muster) x Stop (1,5 / 3 x ATR) x CRV (1:1,5 / 1:3)",
+    "period": "BTC 28.07.-10.10.2026 (74 Tage, M1-Daten)",
+    "created": "2026-10-11T13:40:12"
+  },
+  {
+    "id": "S4C",
+    "title": "Stufe 4C: SUCHE - einzelne Filter und Einstiegsdetails (HTF-, Trend-, Struktur-Filter, Ausrichtung, Bestaetigung, Kerzenfarbe, Manager-Stufen, Gegensignal, EMA21, Muster ohne EMA-Beruehrung) - Grundwerte SL 2 x ATR, CRV 1:2",
+    "period": "BTC 28.07.-10.10.2026 (74 Tage) / Gold 01.07.-09.10.2026 (100 Tage)",
+    "created": "2026-10-11T13:53:22"
+  },
+  {
+    "id": "S2B",
+    "title": "Stufe 2B: FEINSUCHE Martingale/Leiter auf BTC M15 · 5 Rejection oder Muster - Faktor x Stufen x Start-Lot, Leiter +10/30/50 %, CRV bei Martingale x1,618",
+    "period": "gleicher Zeitraum wie Stufe 1",
+    "created": "2026-10-11T13:58:39"
+  },
+  {
+    "id": "S2C",
+    "title": "Stufe 2C: FEINSUCHE Martingale/Leiter auf BTC M15 · 2 Kerzenmuster - Faktor x Stufen x Start-Lot, Leiter +10/30/50 %, CRV bei Martingale x1,618",
+    "period": "gleicher Zeitraum wie Stufe 1",
+    "created": "2026-10-11T14:12:19"
+  },
+  {
+    "id": "S4D",
+    "title": "Stufe 4D: FEINSUCHE um BTC M5 Rejection oder Muster (nur EMA8, SL 3 x ATR, CRV 1:1,5) - Stop, CRV, Einstieg, Manager-Stufen, HTF- und Trendfilter",
+    "period": "BTC 28.07.-10.10.2026 (74 Tage)",
+    "created": "2026-10-11T17:11:08"
+  },
+  {
+    "id": "S4E",
+    "title": "Stufe 4E: FEINSUCHE EMA-Laenge BTC M15 Rejection oder Muster - EMA 13/21/34/50 x SL 2/3 x ATR x CRV 1:1,5/1:2",
+    "period": "BTC 28.07.-10.10.2026 (74 Tage)",
+    "created": "2026-10-11T18:11:16"
+  },
+  {
+    "id": "SL",
+    "title": "Stufe L: SUCHE AUF LANGEM ZEITRAUM - nur was in BEIDEN Haelften im Plus ist, zaehlt (BTC M15: Einstieg x EMA 8/21 x SL 2/3 x ATR x CRV 1:1,5/2/3 - Gold M15: Muster-Einstiege)",
+    "period": "BTC 18.04.-10.10.2026 (175 Tage, bis 27.07. Ticks aus M5) / Gold 18.02.-09.10.2026 (233 Tage, M1)",
+    "created": "2026-10-11T18:41:25"
+  },
+  {
+    "id": "S5G",
+    "title": "Stufe 5G: der erste Kandidat mit bestandener Gegenprobe (Gold M15, Rejection und Muster, Manager-Stufen an, SL 2 x ATR, CRV 1:3) - langer Zeitraum, Jahr 2025, Varianten, Hochrechnung, dasselbe auf BTC",
+    "period": "siehe je Test",
+    "created": "2026-10-11T20:19:12"
+  },
+  {
+    "id": "S5H",
+    "title": "Stufe 5H: festes CRV ohne Leiter (bis 1:5), Trendfilter des EA einzeln (Trend H1/H4, Kurs ueber Trend-EMA, Tages-EMA21, HTF EMA200 H4/H1) und Verlust-Ausgleich - auf Nr. 338 (Gold M15) und Nr. 375 (BTC M15), langer Zeitraum",
+    "period": "Gold 18.02.-09.10.2026 / BTC 18.04.-10.10.2026",
+    "created": "2026-10-11T21:20:44"
+  },
+  {
+    "id": "S5M",
+    "title": "Stufe 5M: Martingale/Leiter auf dem langen Zeitraum - Abbruch erst bei 90 % Verlust (statt 50 %), dazu Tagesverlust-Bremse 10/20 % - wie tief sind die Einbrueche, erholt sich das Konto?",
+    "period": "BTC 18.04.-10.10.2026 (175 Tage, bis 27.07. Ticks aus M5)",
+    "created": "2026-10-11T21:50:39"
+  },
+  {
+    "id": "S3V",
+    "title": "Vorgezogene GEGENPROBE der aussichtsreichsten Einstellungen auf einem unbekannten Zeitraum davor",
+    "period": "Gold 18.02.-29.05.2026 (M1-Daten) / BTC 18.04.-27.07.2026 (Ticks aus M5 - ungenauer)",
+    "created": "2026-10-12T00:19:47"
+  },
+  {
+    "id": "S3",
+    "title": "Stufe 3: GEGENPROBE der 10 besten aus Stufe 1+2 (Score, mind. 50 Trades) auf einem unbekannten Zeitraum davor",
+    "period": "Gold 18.02.-29.05.2026 (100 Tage, M1-Daten) / BTC 18.04.-27.07.2026 (100 Tage, Ticks aus M5 - ungenauer)",
+    "created": "2026-10-12T08:52:12"
+  },
+  {
+    "id": "S6",
+    "title": "Stufe 6: die neuen Spitzenreiter vom langen Zeitraum - dritter Zeitraum (Gold Juni-Dez. 2025) und Hochrechnung mit 2 % / 3 % Risiko",
+    "period": "siehe je Test",
+    "created": "2026-10-15T13:28:50"
+  }
+]
