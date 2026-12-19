@@ -13,6 +13,7 @@ Expert Advisor für Gold und BTC. Er steigt in Trendrichtung ein, wenn der Kurs 
 | [`EA/`](EA) | aktuelle Version v16 für Gold, BTC und Universal (`.mq4` Quellcode, `.ex4` fertig) |
 | [`Versionen/`](Versionen) | alle Versionen v1 bis v16, auch als [Tags](../../tags), Änderungen in [VERSIONS.md](VERSIONS.md) |
 | [`Kamikaze_BTCUSD_M15/`](Kamikaze_BTCUSD_M15/BERICHT.md) | 🔥 Kamikaze-Test (nur Demo): 5 Varianten mit hohem Risiko auf Nr. 359, Sets, Trades, Bericht. Ergebnis: keine Variante überzeugt |
+| [`Zeitrahmen_Test_Gold_BTC/`](Zeitrahmen_Test_Gold_BTC/BERICHT.md) | 🕒 Zeitrahmen-Test v16 (181 Läufe): Gold M5–H4 und BTC H1/M30, mit Gegenprobe auf älteren Jahren. Ergebnis: kein belastbarer Vorteil, am wenigsten schlecht Gold H4 ATR 1.5 / RR 5 |
 | [`Sets/`](Sets) | 474 Set-Dateien, eine je Backtest, dazu eine Übersicht als CSV |
 | [`Backtests/Berichte/`](Backtests/Berichte) | die Original-Berichte aus dem MT4-Strategietester |
 | [`Backtests/Testsystem/`](Backtests/Testsystem) | Skripte, mit denen die Tests liefen |
