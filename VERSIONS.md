@@ -871,3 +871,10 @@ Einen TP bewusst wegnehmen geht ueber Gruppe 13, Modus `4 - kein TakeProfit`.
 - **Magic-Nummer und Order-Kommentar im Dashboard** (Gruppe 58).
 - **Rahmen des Dashboards** einstellbar, ATR-Wert steht schon im [SET]-Knopf (Gruppe 59).
 - An der Handelslogik wurde gegenueber v15 nichts geaendert. Mit v16 sind alle Backtests in `Backtests/` gemacht.
+
+## v17.00 - Kamikaze-Eingaben (nur für Tests)
+
+- Nur für den Kamikaze-Test, Ordner `Versionen/v17`. Bericht: [`Kamikaze_BTCUSD_M15/BERICHT.md`](Kamikaze_BTCUSD_M15/BERICHT.md).
+- v16 plus neue Eingaben in Gruppe 60 (`KZ_…`): Spielkapital je Monat oder Tag, Crash-Stopp, Monatsziel, Martingale, Lot-Obergrenze, Margin-Prüfung.
+- Alle neuen Eingaben stehen in der Vorgabe auf AUS. Dann rechnet v17 genau wie v16 (geprüft: Gold Nr. 73 und BTC Nr. 359 auf den Cent gleich).
+- Kompiliert: 0 Fehler, 0 Warnungen. Die aktuelle Version für den normalen Einsatz bleibt v16 im Ordner `EA/`.
