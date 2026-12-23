@@ -878,3 +878,12 @@ Einen TP bewusst wegnehmen geht ueber Gruppe 13, Modus `4 - kein TakeProfit`.
 - v16 plus neue Eingaben in Gruppe 60 (`KZ_…`): Spielkapital je Monat oder Tag, Crash-Stopp, Monatsziel, Martingale, Lot-Obergrenze, Margin-Prüfung.
 - Alle neuen Eingaben stehen in der Vorgabe auf AUS. Dann rechnet v17 genau wie v16 (geprüft: Gold Nr. 73 und BTC Nr. 359 auf den Cent gleich).
 - Kompiliert: 0 Fehler, 0 Warnungen. Die aktuelle Version für den normalen Einsatz bleibt v16 im Ordner `EA/`.
+
+## v18.00 - Marktphasen-Filter
+
+- Neue Gruppe 61 (`Phase_…`), Vorlage: WealthWarriors V.50, Filter 14. Fragt, ob der Markt läuft oder pendelt, und sperrt in der falschen Phase nur neue Einstiege.
+- 10 Methoden: ADX, Choppiness, Kaufman-Effizienz, R-Quadrat, ATR-Verhältnis, Bollinger-Breite, Kanalbreite, Autokorrelation, Varianz-Verhältnis, Regressions-Steigung.
+- Bis zu drei Messungen, jede mit eigenem Timeframe, Periode, Vergleich und Schwelle, verknüpft mit UND oder ODER. Schwelle wahlweise als Rang.
+- Gilt auch im Roh-Modus. Neue Zeile „8-Marktphase“ in der Filter-Übersicht, der Sperrgrund steht in der Status-Zeile.
+- In der Vorgabe AUS. Dann rechnet v18 genau wie v16 (geprüft: Gold H4 2005–2019, 482 Trades, auf den Cent gleich).
+- Kompiliert: 0 Fehler, 0 Warnungen. Test: `Phasenfilter_Test_v18/BERICHT.md` im GitHub-Ordner. Ergebnis: ADX über 20 hilft etwas, ist aber kein belastbarer Vorteil.
