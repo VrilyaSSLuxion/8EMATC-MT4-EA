@@ -15,7 +15,7 @@
 - Gold M15: gemischt, beste ATR1.5/RR8 +117R, DD 36 %
 - Gold H1: um PF 1.0, mehrere Konto leer
 - Gold M30: alle 8 Konto leer
-- BTC H1/M30: praktisch alles Minus
+- BTC H1/M30: 17 von 18 im Minus, 10 davon Konto leer
 
 ## Runde 2 (unberührte ältere Daten + Jahr für Jahr)
 - Gold H4 2005–2019: keine Kombi klar im Plus (PF 0.89–1.02)
@@ -23,7 +23,7 @@
 - Gold M15 06/2022–05/2023: alle Minus
 - Gold H1 2005–2019: Konto leer
 - BTC H1 2018–2020: Konto leer
-- Gold M5 ATR1.5/RR6 und ATR1.0/RR8: 2013–2024 JEDES Jahr Konto leer, 2025 ±0 mit 68 % DD.
+- Gold M5 ATR1.5/RR6 und ATR1.0/RR8: 2013–2024 JEDES Jahr Konto leer. 2025: ATR1.5/RR6 +34R bei 68 % DD, ATR1.0/RR8 Konto leer.
   Nur 12/2025–09/2026 stark im Plus (+195R / +216R) – der Zeitraum, auf dem die M5-Empfehlung beruhte.
 
 ## Fazit
